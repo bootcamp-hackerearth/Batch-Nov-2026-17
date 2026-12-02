@@ -38,3 +38,22 @@ class WindowFeature:
     temperature_slope: Optional[float] = None
     current_mean: Optional[float] = None
     anomaly_score: Optional[float] = None
+
+@dataclass
+class Alert:
+    alert_id: str
+    asset_id: str
+    alert_type: str
+    indicator: str
+    raised_at: datetime
+    status: str
+    work_order_id: Optional[str] = None
+    reviewed_by: Optional[str] = None
+
+
+@dataclass
+class FailureEvent:
+    failure_id: str
+    asset_id: str
+    failed_at: datetime
+    failure_mode: str
