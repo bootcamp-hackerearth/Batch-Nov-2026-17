@@ -1,4 +1,4 @@
-# Day 4 Notes: Basic Python Building Blocks
+# Day 3 Notes: Basic Python Building Blocks
 
 - Variable: A name (label) you give to a value so you can reuse it later, like `score = 92` or `name = "Alice"`. In Python, changing what a variable points to only moves the label—it does not change the original value object in memory.
 - String (`str`): Text wrapped in quotes like `'Hello'`, `"World"`, or `"""multi-line"""`. You cannot edit a character directly inside a string, and you can format values cleanly with f-strings (`f"{name}: {score}"`) or combine lines using `"\n".join(lines)`.
