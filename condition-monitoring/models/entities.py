@@ -15,6 +15,84 @@ class Sensor:
         self.indicator = indicator.strip().lower()
         self.unit = unit.strip()
 
+class Reading:
+    def __init__(self, sensor_id, ts, value, valid):
+        self.sensor_id = sensor_id.strip().upper()
+        self.ts = ts
+        self.value = value
+        self.valid = valid
+
+    def get_primary_key(self):
+        return (self.sensor_id, self.ts)
+
+
+class WindowFeature:
+    def __init__(self, asset_id, window_end,
+                 vibration_rms, vibration_peak,
+                 vibration_kurtosis, temperature_mean,
+                 temperature_slope, current_mean,
+                 anomaly_score):
+        self.asset_id = asset_id.strip().upper()
+        self.window_end = window_end
+        self.vibration_rms = vibration_rms
+        self.vibration_peak = vibration_peak
+        self.vibration_kurtosis = vibration_kurtosis
+        self.temperature_mean = temperature_mean
+        self.temperature_slope = temperature_slope
+        self.current_mean = current_mean
+        self.anomaly_score = anomaly_score
+
+
+def get_valid_values(readings):
+    return [
+        reading.value
+        for reading in readings
+        if reading.valid
+    ]
+
+
+def display_readings():
+    readings = [
+        Reading("S001", "2026-11-20T10:00:00+05:30", 5.2, True),
+        Reading("S001", "2026-11-20T10:00:01+05:30", 6.1, True),
+        Reading("S001", "2026-11-20T10:00:02+05:30", -2.0, False)
+    ]
+
+    print("\nREADING DETAILS")
+
+    for reading in readings:
+        print(f"Key: {reading.get_primary_key()}")
+        print(f"Value: {reading.value}")
+        print(f"Valid: {reading.valid}")
+
+    valid_values = get_valid_values(readings)
+
+    print(f"\nValid Values: {valid_values}")
+    print(f"Valid Reading Count: {len(valid_values)}")
+
+    feature = WindowFeature(
+        "A001",
+        "2026-11-20T11:00:00+05:30",
+        5.2,
+        6.8,
+        3.1,
+        65.0,
+        0.5,
+        12.4,
+        0.35
+    )
+
+    print("\nWINDOW FEATURE DETAILS")
+    print(f"Asset ID: {feature.asset_id}")
+    print(f"Window End: {feature.window_end}")
+    print(f"Vibration RMS: {feature.vibration_rms}")
+    print(f"Vibration Peak: {feature.vibration_peak}")
+    print(f"Vibration Kurtosis: {feature.vibration_kurtosis}")
+    print(f"Temperature Mean: {feature.temperature_mean}")
+    print(f"Temperature Slope: {feature.temperature_slope}")
+    print(f"Current Mean: {feature.current_mean}")
+    print(f"Anomaly Score: {feature.anomaly_score}")
+
 
 if __name__ == "__main__":
     asset = Asset(
@@ -49,3 +127,4 @@ if __name__ == "__main__":
             sensor_count += 1
 
     print(f"\nTotal Sensors: {sensor_count}")
+    display_readings()
