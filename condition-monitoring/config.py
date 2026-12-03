@@ -28,3 +28,4 @@ ANOMALY_SCORE = float(os.environ.get("ANOMALY_SCORE", "0.70"))
 SILENT_MINUTES = int(os.environ.get("SILENT_MINUTES", "30"))
 STUCK_MINUTES = int(os.environ.get("STUCK_MINUTES", "60"))
 FALSE_ALARM_BUDGET_WEEK = int(os.environ.get("FALSE_ALARM_BUDGET_WEEK", "2"))
+
