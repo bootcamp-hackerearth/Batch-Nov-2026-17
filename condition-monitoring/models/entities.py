@@ -43,6 +43,41 @@ class WindowFeature:
         self.anomaly_score = anomaly_score
 
 
+class Alert:
+    def __init__(self, alert_id, asset_id, type,
+                 indicator, raised_at, status="new",
+                 work_order_id=None, reviewed_by=None):
+        self.alert_id = alert_id.strip().upper()
+        self.asset_id = asset_id.strip().upper()
+        self.type = type.strip().lower()
+        self.indicator = indicator.strip().lower()
+        self.raised_at = raised_at
+        self.status = status.strip().lower()
+        self.work_order_id = work_order_id
+        self.reviewed_by = reviewed_by
+
+class FailureEvent:
+    def __init__(self, failure_id, asset_id,
+                 failed_at, failure_mode):
+        self.failure_id = failure_id.strip().upper()
+        self.asset_id = asset_id.strip().upper()
+        self.failed_at = failed_at
+        self.failure_mode = failure_mode.strip().lower()
+
+class ModelVersion:
+    def __init__(self, version, trained_on_to,
+                 threshold, recall_at_budget,
+                 precision_test, median_lead_hours,
+                 promoted):
+        self.version = version.strip()
+        self.trained_on_to = trained_on_to
+        self.threshold = threshold
+        self.recall_at_budget = recall_at_budget
+        self.precision_test = precision_test
+        self.median_lead_hours = median_lead_hours
+        self.promoted = promoted
+
+
 def get_valid_values(readings):
     return [
         reading.value
