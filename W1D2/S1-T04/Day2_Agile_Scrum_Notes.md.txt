@@ -1,0 +1,96 @@
+# Day 2 – Agile & Scrum Essentials
+
+## 1. What is Agile?
+
+Agile is a software development approach in which a project is divided into small tasks and completed through repeated cycles. It focuses on continuous improvement, teamwork, customer feedback, and delivering working software frequently.
+
+Instead of developing the entire project at once, Agile allows teams to develop and improve the product step by step.
+
+## 2. Why is Agile Used?
+
+Agile is used because:
+
+- It helps teams adapt to changing requirements.
+- It improves communication and collaboration.
+- It allows faster delivery of working software.
+- It helps identify and fix problems early.
+- It encourages continuous feedback and improvement.
+
+## 3. What is Scrum?
+
+Scrum is an Agile framework used to manage and complete work in small time periods called Sprints.
+
+A Scrum team plans its work, develops the required features, reviews progress, and improves its process after each Sprint.
+
+Scrum helps the team organize tasks and complete project goals efficiently.
+
+## 4. Scrum Roles
+
+Scrum has three main accountabilities:
+
+### Product Owner
+- Defines product goals.
+- Manages and prioritizes the Product Backlog.
+- Ensures the team works on valuable features.
+
+### Scrum Master
+- Helps the team follow Scrum practices.
+- Removes obstacles that affect progress.
+- Supports communication and teamwork.
+
+### Developers
+- Design, develop, and test the product.
+- Complete the Sprint tasks.
+- Deliver a usable product increment.
+
+## 5. Scrum Events
+
+1. **Sprint:** A fixed period during which the team works to complete selected tasks.
+2. **Sprint Planning:** The team decides what work will be completed during the Sprint.
+3. **Daily Scrum:** A short daily meeting to discuss progress and identify blockers.
+4. **Sprint Review:** The team demonstrates completed work and collects feedback.
+5. **Sprint Retrospective:** The team discusses what went well and what can be improved.
+
+## 6. Scrum Workflow
+
+1. Create the Product Backlog.
+2. Prioritize the requirements.
+3. Conduct Sprint Planning.
+4. Move selected tasks into the Sprint Backlog.
+5. Develop and test the selected features.
+6. Conduct Daily Scrum meetings.
+7. Demonstrate completed work during the Sprint Review.
+8. Conduct a Sprint Retrospective.
+9. Start the next Sprint with improvements.
+
+## 7. How Agile and Scrum Are Applied in MFG-CP-05
+
+In the MFG-CP-05 project, Agile and Scrum are used to organize development activities into smaller and manageable tasks.
+
+- Project requirements are divided into individual features.
+- User stories are created to describe the requirements from the user's perspective.
+- Acceptance criteria are defined to specify when each story is complete.
+- Tasks are organized using a GitHub Projects board.
+- Team members work on assigned tasks using separate Git branches.
+- Daily stand-ups are used to discuss progress and blockers.
+- Completed work is committed and pushed to GitHub.
+- The team reviews completed work and identifies improvements.
+
+## 8. Key Terms
+
+| Term | Meaning |
+|---|---|
+| Agile | Flexible software development approach |
+| Scrum | Agile project management framework |
+| Sprint | Fixed development period |
+| Product Backlog | List of all required product work |
+| Sprint Backlog | Tasks selected for a Sprint |
+| User Story | Requirement written from the user's perspective |
+| Acceptance Criteria | Conditions that define successful completion |
+| Daily Scrum | Short daily progress meeting |
+| Retrospective | Meeting to identify improvements |
+| Increment | Usable completed product work |
+
+## 9. Summary
+
+Agile helps software teams develop products through continuous improvement and feedback. Scrum provides a structured way to organize this work through roles, events, and Sprints. In MFG-CP-05, these practices help the team manage requirements, track progress, collaborate, and deliver features systematically.
