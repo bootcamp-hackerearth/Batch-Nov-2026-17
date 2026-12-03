@@ -1,6 +1,7 @@
 from dataclasses import dataclass
-from datetime import date
-from datetime import datetime
+from datetime import date, datetime
+
+
 @dataclass
 class Asset:
     """
@@ -55,6 +56,8 @@ class Sensor:
 
         if not self.unit.strip():
             raise ValueError("Sensor unit cannot be empty")
+
+
 @dataclass
 class Reading:
     """Represents an individual sensor reading."""
@@ -78,3 +81,27 @@ class WindowFeature:
     temperature_slope: float
     current_mean: float
     anomaly_score: float | None = None
+
+
+@dataclass
+class Alert:
+    """Represents a condition monitoring alert."""
+
+    alert_id: str
+    asset_id: str
+    type: str
+    indicator: str
+    raised_at: datetime
+    status: str = "new"
+    work_order_id: str | None = None
+    reviewed_by: str | None = None
+
+
+@dataclass
+class FailureEvent:
+    """Represents a labelled machine failure."""
+
+    failure_id: str
+    asset_id: str
+    failed_at: datetime
+    failure_mode: str
