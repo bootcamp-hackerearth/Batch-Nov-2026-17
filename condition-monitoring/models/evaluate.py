@@ -2,14 +2,20 @@
 from __future__ import annotations
 
 from collections import Counter
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from statistics import median
-from typing import Optional
+from typing import Iterable, Optional
 
 HORIZON = timedelta(days=14)   # alert/failure matching window
 BUDGET_PER_WEEK = 2            # R-05: false alarms per asset per week
 
 # An alert is (asset_id, raised_at). A failure is (asset_id, failed_at).
+
+
+def _utc(ts: datetime) -> datetime:
+    if ts.tzinfo is None:
+        return ts.replace(tzinfo=timezone.utc)
+    return ts.astimezone(timezone.utc)
 
 
 def evaluate(alerts, failures) -> dict:
@@ -43,6 +49,28 @@ def evaluate(alerts, failures) -> dict:
         "median_lead_hours": median(leads) if leads else None,  # caught failures only
         "false_alarms": false_alarms,
     }
+
+
+def evaluate_in_period(
+    alerts: Iterable[tuple[str, datetime]],
+    failures: Iterable[tuple[str, datetime]],
+    test_from: datetime,
+    test_to: datetime,
+) -> dict:
+    """Filter alerts and failures to [test_from, test_to] and compute evaluation metrics."""
+    start = _utc(test_from)
+    end = _utc(test_to)
+    period_alerts = [
+        (asset, _utc(raised))
+        for asset, raised in alerts
+        if start <= _utc(raised) <= end
+    ]
+    period_failures = [
+        (asset, _utc(failed))
+        for asset, failed in failures
+        if start <= _utc(failed) <= end
+    ]
+    return evaluate(period_alerts, period_failures)
 
 
 def within_budget(false_alarms, test_from: datetime, budget: int = BUDGET_PER_WEEK) -> bool:
