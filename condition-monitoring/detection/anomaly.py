@@ -1,7 +1,11 @@
 """F-04 / R-03 Anomaly alert (TDD section 15). Decision logic is pure: no DB, no clock."""
 from __future__ import annotations
 
+import uuid
+from datetime import datetime
 from typing import Optional, Sequence
+
+from entities import Alert, WindowFeature
 
 ANOMALY_SCORE = 0.70       # R-03 default threshold (config: ANOMALY_SCORE)
 CONSECUTIVE_WINDOWS = 3    # R-03: 3 consecutive anomalous windows
@@ -42,3 +46,33 @@ def should_raise_anomaly_alert(
     if len(last) < windows:
         return False
     return all(is_anomalous(s, threshold) for s in last)
+
+
+def check_anomaly_windows(
+    asset_id: str,
+    recent_windows: Sequence[WindowFeature],
+    threshold: float = ANOMALY_SCORE,
+    has_open_anomaly_alert: bool = False,
+    windows: int = CONSECUTIVE_WINDOWS,
+) -> Optional[Alert]:
+    """Return an 'anomaly' Alert if the last `windows` WindowFeatures meet R-03."""
+    last = list(recent_windows[-windows:])
+    if len(last) < windows:
+        return None
+    scores = [w.anomaly_score for w in last]
+    if not should_raise_anomaly_alert(
+        recent_scores=scores,
+        threshold=threshold,
+        has_open_anomaly_alert=has_open_anomaly_alert,
+        windows=windows,
+    ):
+        return None
+    raised_at: datetime = last[-1].window_end
+    return Alert(
+        alert_id=str(uuid.uuid4()),
+        asset_id=asset_id,
+        alert_type="anomaly",
+        indicator="anomaly_score",
+        raised_at=raised_at,
+        status="new",
+    )
