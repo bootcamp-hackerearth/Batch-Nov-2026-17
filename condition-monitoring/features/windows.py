@@ -126,3 +126,42 @@ def calculate_window_features(
         ),
         current_mean=_mean(current_values),
     )
+
+def calculate_feature_windows(
+    asset_id: str,
+    readings: list[Reading],
+    sensors: list[Sensor],
+    first_window_end: datetime,
+    number_of_windows: int,
+    interval_minutes: int = 10
+) -> list[WindowFeature]:
+    """
+    Calculate features at successive window-end times.
+
+    Each calculation uses the preceding one-hour sliding window.
+    By default, calculations are spaced 10 minutes apart.
+    """
+
+    if number_of_windows < 1:
+        raise ValueError("Number of windows must be at least 1")
+
+    if interval_minutes < 1:
+        raise ValueError("Window interval must be at least 1 minute")
+
+    results = []
+
+    for index in range(number_of_windows):
+        window_end = first_window_end + timedelta(
+            minutes=index * interval_minutes
+        )
+
+        feature = calculate_window_features(
+            asset_id=asset_id,
+            readings=readings,
+            sensors=sensors,
+            window_end=window_end
+        )
+
+        results.append(feature)
+
+    return results
