@@ -93,6 +93,45 @@ def demonstrate_generators():
     for metric, value in results.items():
         print(f"{metric.title()}: {value:.2%}")
 
+def should_promote_model(
+    current_recall: float,
+    candidate_recall: float,
+    current_false_alarm_rate: float,
+    candidate_false_alarm_rate: float
+) -> bool:
+
+    metrics = [
+        current_recall,
+        candidate_recall,
+        current_false_alarm_rate,
+        candidate_false_alarm_rate
+    ]
+
+    if not all(0 <= value <= 1 for value in metrics):
+        raise ValueError("Metrics must be between 0 and 1")
+
+    return (
+        candidate_recall > current_recall
+        and candidate_false_alarm_rate == current_false_alarm_rate
+    )
+
+
+def demonstrate_promotion() -> None:
+    print("\nMODEL PROMOTION - SAMPLE METRICS")
+
+    promoted = should_promote_model(
+        current_recall=0.80,
+        candidate_recall=0.90,
+        current_false_alarm_rate=0.10,
+        candidate_false_alarm_rate=0.10
+    )
+
+    print("Current recall: 80%")
+    print("Candidate recall: 90%")
+    print("False alarm rate: 10%")
+    print("Eligible for promotion:", promoted)
+
 if __name__ == "__main__":
     demonstrate_evaluation()
     demonstrate_generators()
+    demonstrate_promotion()

@@ -1,6 +1,9 @@
 from collections import Counter, defaultdict, namedtuple
 from statistics import mean
 from models.entities import Alert, ModelVersion, WindowFeature
+from datetime import datetime
+from models.entities import Reading
+from ingest.validity import is_valid_reading
 
 def count_characters(asset_name):
     return Counter(asset_name.lower())
@@ -195,6 +198,61 @@ def demonstrate_window_features():
             print(f"{key}: {value:.2f}")
         else:
             print(f"{key}: {value}")
+
+def calculate_valid_window_features(
+    asset_id: str,
+    window_end: str,
+    vibration_readings: list[Reading],
+    temperature_readings: list[Reading],
+    current_readings: list[Reading]
+) -> WindowFeature:
+
+    vibration_values = [
+        reading.value
+        for reading in vibration_readings
+        if reading.valid
+        and is_valid_reading("vibration_rms", reading.value)
+    ]
+
+    valid_temperatures = [
+        reading
+        for reading in temperature_readings
+        if reading.valid
+        and is_valid_reading("temperature", reading.value)
+    ]
+
+    temperature_values = [
+        reading.value for reading in valid_temperatures
+    ]
+
+    temperature_hours = []
+
+    if valid_temperatures:
+        start = datetime.fromisoformat(
+            valid_temperatures[0].ts
+        )
+
+        temperature_hours = [
+            (
+                datetime.fromisoformat(reading.ts) - start
+            ).total_seconds() / 3600
+            for reading in valid_temperatures
+        ]
+
+    current_values = [
+        reading.value
+        for reading in current_readings
+        if reading.valid
+    ]
+
+    return calculate_window_features(
+        asset_id,
+        window_end,
+        vibration_values,
+        temperature_values,
+        current_values,
+        temperature_hours
+    )
 
 if __name__ == "__main__":
     demonstrate_collections()
