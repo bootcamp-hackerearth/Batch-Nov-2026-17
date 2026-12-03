@@ -5,7 +5,7 @@ import math
 from datetime import datetime, timedelta
 from typing import Iterable, Optional
 
-from models import Reading, WindowFeatures
+from entities import Reading, WindowFeatures
 
 WINDOW = timedelta(minutes=60)  # "valid readings in the last 60 minutes"
 
