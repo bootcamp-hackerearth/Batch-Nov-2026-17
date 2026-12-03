@@ -1,0 +1,98 @@
+# Git & GitHub – Commands and Learning Report
+
+## 1. Objective
+
+To understand and practice essential Git and GitHub commands, including directory navigation, repository initialization, file management, branching, and remote repository operations.
+
+## 2. Directory Navigation Commands
+
+| Command | Description |
+|---|---|
+| `pwd` | Displays the current working directory. |
+| `ls` | Lists files and folders (Linux/Git Bash). |
+| `cd folder-name` | Navigates into a folder. |
+| `cd ..` | Moves to the parent directory. |
+| `mkdir folder-name` | Creates a new folder. |
+| `clear` | Clears the terminal screen. |
+
+## 3. Git Configuration
+
+| Command | Description |
+|---|---|
+| `git --version` | Checks the installed Git version. |
+| `git config --global user.name "Name"` | Configures Git username. |
+| `git config --global user.email "email"` | Configures Git email. |
+| `git config --list` | Displays Git configuration. |
+
+## 4. Repository Management
+
+| Command | Description |
+|---|---|
+| `git init` | Initializes a Git repository. |
+| `git clone URL` | Clones a remote repository. |
+| `git status` | Checks repository status. |
+| `git remote -v` | Displays remote repository URLs. |
+
+## 5. File Management Commands
+
+| Command | Description |
+|---|---|
+| `git add filename` | Stages a specific file. |
+| `git add .` | Stages all changes. |
+| `git commit -m "message"` | Saves staged changes. |
+| `git log` | Displays commit history. |
+| `git diff` | Displays file changes. |
+| `git restore filename` | Discards unstaged changes. |
+
+## 6. Branching Commands
+
+| Command | Description |
+|---|---|
+| `git branch` | Lists local branches. |
+| `git branch branch-name` | Creates a new branch. |
+| `git switch branch-name` | Switches to another branch. |
+| `git switch -c branch-name` | Creates and switches to a new branch. |
+| `git branch -m new-name` | Renames the current branch. |
+| `git merge branch-name` | Merges another branch. |
+| `git branch -d branch-name` | Deletes a local branch. |
+| `git branch -a` | Lists local and remote-tracking branches. |
+
+## 7. Remote Repository Commands
+
+| Command | Description |
+|---|---|
+| `git remote add origin URL` | Connects a remote repository. |
+| `git push` | Uploads commits to GitHub. |
+| `git pull` | Fetches and integrates remote changes. |
+| `git fetch` | Downloads remote updates. |
+| `git push -u origin branch-name` | Pushes a branch and sets its upstream. |
+
+## 8. Basic Git Workflow
+
+```bash
+# Check current directory
+pwd
+
+# Navigate to project folder
+cd project-folder
+
+# Initialize repository
+git init
+
+# Check repository status
+git status
+
+# Stage and commit files
+git add .
+git commit -m "Initial commit"
+
+# Create and switch to a branch
+git switch -c feature
+
+# Push branch to GitHub
+git push -u origin feature
+```
+
+## 9. Conclusion
+
+Studied the essential Git and GitHub commands, starting from directory navigation to repository management and branching. Understood how to track changes, create commits, switch branches, merge changes, and synchronize local repositories with GitHub. These commands provide a foundation for effective version control and collaborative development.
