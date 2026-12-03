@@ -56,3 +56,5 @@ condition-monitoring/
 | api | Reserved for future sprint implementation |
 | tests | Automated tests |
 | data | Dataset and simulator resources |
+
+
