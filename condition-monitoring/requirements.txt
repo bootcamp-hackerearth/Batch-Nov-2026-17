@@ -1,1 +1,1 @@
-# Sprint 1 CLI uses Python standard library modules.
+requests

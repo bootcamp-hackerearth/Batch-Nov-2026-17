@@ -42,5 +42,57 @@ def demonstrate_evaluation():
         print(f"{metric.title()}: {value:.2%}")
 
 
+def generate_labelled_records(records):
+    for asset_id, failed, alerted in records:
+        yield {
+            "asset_id": asset_id,
+            "failed": failed,
+            "alerted": alerted
+        }
+
+
+def evaluate_records(records):
+    true_alerts = 0
+    total_alerts = 0
+    detected_failures = 0
+    total_failures = 0
+
+    for record in records:
+        if record["alerted"]:
+            total_alerts += 1
+
+        if record["failed"]:
+            total_failures += 1
+
+        if record["failed"] and record["alerted"]:
+            true_alerts += 1
+            detected_failures += 1
+
+    return evaluate_model(
+        true_alerts,
+        total_alerts,
+        detected_failures,
+        total_failures
+    )
+
+
+def demonstrate_generators():
+    print("\nGENERATOR-BASED EVALUATION")
+
+    sample_records = (
+        [("A001", True, True)] * 8
+        + [("A001", True, False)] * 2
+        + [("A002", False, True)] * 2
+        + [("A002", False, False)] * 3
+    )
+
+    records = generate_labelled_records(sample_records)
+
+    results = evaluate_records(records)
+
+    for metric, value in results.items():
+        print(f"{metric.title()}: {value:.2%}")
+
 if __name__ == "__main__":
     demonstrate_evaluation()
+    demonstrate_generators()
