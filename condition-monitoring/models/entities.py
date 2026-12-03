@@ -1,5 +1,6 @@
 from dataclasses import dataclass
 from datetime import date
+from datetime import datetime
 @dataclass
 class Asset:
     """
@@ -54,3 +55,26 @@ class Sensor:
 
         if not self.unit.strip():
             raise ValueError("Sensor unit cannot be empty")
+@dataclass
+class Reading:
+    """Represents an individual sensor reading."""
+
+    sensor_id: str
+    ts: datetime
+    value: float
+    valid: bool
+
+
+@dataclass
+class WindowFeature:
+    """Stores calculated features for a 10-minute window."""
+
+    asset_id: str
+    window_end: datetime
+    vibration_rms: float
+    vibration_peak: float
+    vibration_kurtosis: float
+    temperature_mean: float
+    temperature_slope: float
+    current_mean: float
+    anomaly_score: float | None = None
