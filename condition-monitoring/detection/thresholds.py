@@ -1,10 +1,10 @@
-"""F-03 Threshold alerts: vibration.
+"""F-03 Threshold alerts: vibration and temperature.
 
 Pure decision logic plus a thin helper over the in-memory FeatureStore:
 no DB, no API, no clock (raised_at is the newest window_end).
 
-Alert when vibration_rms exceeds the asset-class limit for 3 consecutive
-10-minute windows (Class II: 7.1 mm/s, Class I: 4.5 mm/s).
+R-01: vibration_rms exceeds asset-class limit for 3 consecutive 10-minute
+windows (Class II: 7.1 mm/s, Class I: 4.5 mm/s).
 """
 from __future__ import annotations
 
@@ -28,13 +28,12 @@ def vibration_limit(asset_class: str) -> float:
     raise ValueError(f"unknown asset class for vibration limit: {asset_class!r}")
 
 
-def should_raise_vibration_alert(recent: Sequence[WindowFeature], limit: float,
-                                 windows: int = CONSECUTIVE_WINDOWS) -> bool:
-    """True if the last 3 windows are back-to-back (10 min apart) and all exceed limit.
-
-    recent: one asset's WindowFeatures, oldest first. A window with no
-    vibration_rms never counts as exceeding the limit.
-    """
+def should_raise_vibration_alert(
+    recent: Sequence[WindowFeature],
+    limit: float,
+    windows: int = CONSECUTIVE_WINDOWS,
+) -> bool:
+    """True if the last `windows` windows are back-to-back (10 min apart) and all exceed limit."""
     last = list(recent[-windows:])
     if len(last) < windows:
         return False
