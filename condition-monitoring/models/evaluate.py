@@ -4,7 +4,7 @@ from __future__ import annotations
 from collections import Counter
 from datetime import datetime, timedelta, timezone
 from statistics import median
-from typing import Iterable, Optional
+from typing import Iterable, Mapping, Optional
 
 HORIZON = timedelta(days=14)   # alert/failure matching window
 BUDGET_PER_WEEK = 2            # R-05: false alarms per asset per week
@@ -106,3 +106,21 @@ def should_promote(new_recall_at_budget: Optional[float],
     if current_recall_at_budget is None:   # no current model to beat
         return True
     return new_recall_at_budget > current_recall_at_budget
+
+
+def can_promote_at_same_rate(
+    candidate: Mapping[str, Optional[float]],
+    current: Mapping[str, Optional[float]],
+    rate_tolerance: float = 0.0,
+) -> bool:
+    """Promote only if candidate and current share the same false_alarm_rate and candidate recall is higher."""
+    cand_rate = candidate.get("false_alarm_rate")
+    curr_rate = current.get("false_alarm_rate")
+    if cand_rate is None or curr_rate is None:
+        return False
+    if abs(cand_rate - curr_rate) > rate_tolerance:
+        return False
+    return should_promote(
+        candidate.get("recall_at_budget"),
+        current.get("recall_at_budget"),
+    )
