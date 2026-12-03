@@ -1,5 +1,6 @@
 from collections import Counter, defaultdict, namedtuple
-from models.entities import Alert, ModelVersion
+from statistics import mean
+from models.entities import Alert, ModelVersion, WindowFeature
 
 def count_characters(asset_name):
     return Counter(asset_name.lower())
@@ -108,6 +109,92 @@ def demonstrate_collections():
     for key, value in vars(model).items():
         print(f"{key}: {value}")
 
+
+def calculate_kurtosis(values):
+    if not values:
+        return None
+
+    average = mean(values)
+
+    variance = mean(
+        (value - average) ** 2 for value in values
+    )
+
+    if variance == 0:
+        return None
+
+    fourth_moment = mean(
+        (value - average) ** 4 for value in values
+    )
+
+    return fourth_moment / variance ** 2
+
+
+def calculate_temperature_slope(hours, temperatures):
+    if len(hours) != len(temperatures):
+        raise ValueError("Hours and temperatures must match")
+
+    if len(hours) < 2:
+        return None
+
+    mean_hour = mean(hours)
+    mean_temperature = mean(temperatures)
+
+    numerator = sum(
+        (hour - mean_hour) * (temperature - mean_temperature)
+        for hour, temperature in zip(hours, temperatures)
+    )
+
+    denominator = sum(
+        (hour - mean_hour) ** 2 for hour in hours
+    )
+
+    if denominator == 0:
+        return None
+
+    return numerator / denominator
+
+
+def calculate_window_features(
+    asset_id, window_end, vibration_values,
+    temperature_values, current_values, temperature_hours
+):
+    return WindowFeature(
+        asset_id=asset_id,
+        window_end=window_end,
+        vibration_rms=mean(vibration_values)
+        if vibration_values else None,
+        vibration_peak=max(vibration_values)
+        if vibration_values else None,
+        vibration_kurtosis=calculate_kurtosis(vibration_values),
+        temperature_mean=mean(temperature_values)
+        if temperature_values else None,
+        temperature_slope=calculate_temperature_slope(
+            temperature_hours, temperature_values
+        ),
+        current_mean=mean(current_values)
+        if current_values else None,
+        anomaly_score=None
+    )
+
+
+def demonstrate_window_features():
+    print("WINDOW FEATURE CALCULATIONS")
+
+    feature = calculate_window_features(
+        asset_id="A001",
+        window_end="2026-11-27T11:00:00+05:30",
+        vibration_values=[5.0, 6.0, 7.0, 8.0],
+        temperature_values=[60.0, 62.0, 64.0, 66.0],
+        current_values=[12.0, 13.0, 14.0, 15.0],
+        temperature_hours=[0.0, 0.25, 0.5, 0.75]
+    )
+
+    for key, value in vars(feature).items():
+        if isinstance(value, float):
+            print(f"{key}: {value:.2f}")
+        else:
+            print(f"{key}: {value}")
 
 if __name__ == "__main__":
     demonstrate_collections()
