@@ -64,6 +64,18 @@ class FailureEvent:
         self.failed_at = failed_at
         self.failure_mode = failure_mode.strip().lower()
 
+class ModelVersion:
+    def __init__(self, version, trained_on_to,
+                 threshold, recall_at_budget,
+                 precision_test, median_lead_hours,
+                 promoted):
+        self.version = version.strip()
+        self.trained_on_to = trained_on_to
+        self.threshold = threshold
+        self.recall_at_budget = recall_at_budget
+        self.precision_test = precision_test
+        self.median_lead_hours = median_lead_hours
+        self.promoted = promoted
 
 
 def get_valid_values(readings):
