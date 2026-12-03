@@ -105,3 +105,15 @@ class FailureEvent:
     asset_id: str
     failed_at: datetime
     failure_mode: str
+    
+@dataclass
+class ModelVersion:
+    """Stores performance and promotion details for a trained model."""
+
+    version: str
+    trained_on_to: datetime
+    threshold: float
+    recall_at_budget: float
+    precision_test: float
+    median_lead_hours: float
+    promoted: bool = False
