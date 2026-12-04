@@ -1,28 +1,22 @@
+"""Explainable rule-based anomaly scoring; no machine-learning model is used."""
 
-def is_anomaly_alert_triggered(
-    anomaly_scores: list[float],
-    threshold: float = 0.70,
-    consecutive_windows: int = 3
-) -> bool:
-    """
-    Check whether the latest consecutive windows exceed
-    the anomaly score threshold.
+from config import ANOMALY_SCORE, TEMP_LIMIT_C, VIB_LIMIT_CLASS_I, VIB_LIMIT_CLASS_II
+from models.entities import WindowFeature
 
-    F-04: Alert when 3 consecutive windows have scores >= 0.70.
-    """
 
-    if threshold < 0 or threshold > 1:
-        raise ValueError("Threshold must be between 0 and 1")
+def calculate_anomaly_score(feature: WindowFeature, machine_class: str) -> float:
+    """Return a 0..1 severity score; normal values score 0 and limit breaches start at 0.70."""
+    vibration_limit = VIB_LIMIT_CLASS_I if machine_class == "I" else VIB_LIMIT_CLASS_II
+    ratios = []
+    if vibration_limit and feature.vibration_rms > vibration_limit:
+        ratios.append(feature.vibration_rms / vibration_limit)
+    if TEMP_LIMIT_C and feature.temperature_mean > TEMP_LIMIT_C:
+        ratios.append(feature.temperature_mean / TEMP_LIMIT_C)
+    if not ratios:
+        return 0.0
+    highest_ratio = max(ratios)
+    return min(1.0, ANOMALY_SCORE + (highest_ratio - 1.0) * (1.0 - ANOMALY_SCORE))
 
-    if consecutive_windows < 1:
-        raise ValueError("Consecutive windows must be at least 1")
 
-    if len(anomaly_scores) < consecutive_windows:
-        return False
-
-    latest_scores = anomaly_scores[-consecutive_windows:]
-
-    return all(
-        score >= threshold
-        for score in latest_scores
-    )
+def is_anomalous(score: float, threshold: float = ANOMALY_SCORE) -> bool:
+    return score >= threshold
