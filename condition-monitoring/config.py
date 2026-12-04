@@ -1,30 +1,28 @@
+"""Application settings for MFG-CP-05."""
+
 import os
 from pathlib import Path
 
+BASE_DIR = Path(__file__).resolve().parent
+DATA_DIR = BASE_DIR / "data"
 
-def _load_env_file(path):
-    path = Path(path)
+# The Sprint 1 CLI uses JSON files. DATABASE_URL is retained as a configuration
+# key because it is explicitly listed in the supplied trainee task.
+DATABASE_URL = os.getenv("DATABASE_URL", "json://data")
 
-    if not path.is_file():
-        return
+VIB_LIMIT_CLASS_II = float(os.getenv("VIB_LIMIT_CLASS_II", "7.1"))
+VIB_LIMIT_CLASS_I = float(os.getenv("VIB_LIMIT_CLASS_I", "4.5"))
+TEMP_LIMIT_C = float(os.getenv("TEMP_LIMIT_C", "85"))
+ANOMALY_SCORE = float(os.getenv("ANOMALY_SCORE", "0.70"))
+SILENT_MINUTES = int(os.getenv("SILENT_MINUTES", "30"))
+STUCK_MINUTES = int(os.getenv("STUCK_MINUTES", "60"))
+FALSE_ALARM_BUDGET_WEEK = int(os.getenv("FALSE_ALARM_BUDGET_WEEK", "2"))
 
-    for line in path.read_text(encoding="utf-8").splitlines():
-        line = line.strip()
-
-        if not line or line.startswith("#") or "=" not in line:
-            continue
-
-        key, value = line.split("=", 1)
-        os.environ.setdefault(key.strip(), value.strip())
-
-
-_load_env_file(Path(__file__).with_name(".env"))
-
-DATABASE_URL = os.environ.get("DATABASE_URL", "postgresql://localhost/condition")
-VIB_LIMIT_CLASS_II = float(os.environ.get("VIB_LIMIT_CLASS_II", "7.1"))
-VIB_LIMIT_CLASS_I = float(os.environ.get("VIB_LIMIT_CLASS_I", "4.5"))
-TEMP_LIMIT_C = float(os.environ.get("TEMP_LIMIT_C", "85"))
-ANOMALY_SCORE = float(os.environ.get("ANOMALY_SCORE", "0.70"))
-SILENT_MINUTES = int(os.environ.get("SILENT_MINUTES", "30"))
-STUCK_MINUTES = int(os.environ.get("STUCK_MINUTES", "60"))
-FALSE_ALARM_BUDGET_WEEK = int(os.environ.get("FALSE_ALARM_BUDGET_WEEK", "2"))
+DATA_FILES = {
+    "assets": DATA_DIR / "assets.json",
+    "readings": DATA_DIR / "readings.json",
+    "alerts": DATA_DIR / "alerts.json",
+    "failures": DATA_DIR / "failures.json",
+    "work_orders": DATA_DIR / "work_orders.json",
+    "model_versions": DATA_DIR / "model_versions.json",
+}

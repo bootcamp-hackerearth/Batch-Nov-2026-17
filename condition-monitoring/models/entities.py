@@ -1,119 +1,109 @@
+"""Simple domain classes used by the condition-monitoring application."""
+
 from dataclasses import dataclass
-from datetime import date, datetime
+from datetime import datetime
+from typing import Optional
 
 
 @dataclass
 class Asset:
-    """
-    Represents a machine monitored by the
-    Predictive Maintenance system.
-    """
-
     asset_id: str
     name: str
-    asset_class: str
+    machine_class: str
     criticality: str
-    installed_on: date
+    installed_on: str
 
-    def __post_init__(self):
-        if not self.asset_id.strip():
-            raise ValueError("Asset ID cannot be empty")
-
-        if not self.name.strip():
-            raise ValueError("Asset name cannot be empty")
-
-        if self.asset_class not in ("I", "II"):
-            raise ValueError("Asset class must be I or II")
-
-        if self.criticality not in ("A", "B", "C"):
-            raise ValueError("Criticality must be A, B or C")
+    def __str__(self) -> str:
+        return f"{self.asset_id} - {self.name} (Class {self.machine_class}, Criticality {self.criticality})"
 
 
 @dataclass
 class Sensor:
-    """
-    Represents a sensor installed on a monitored asset.
-    """
-
     sensor_id: str
     asset_id: str
     indicator: str
     unit: str
 
-    def __post_init__(self):
-        if not self.sensor_id.strip():
-            raise ValueError("Sensor ID cannot be empty")
-
-        if not self.asset_id.strip():
-            raise ValueError("Asset ID cannot be empty")
-
-        if self.indicator not in (
-            "vibration_rms",
-            "temperature",
-            "current"
-        ):
-            raise ValueError("Invalid sensor indicator")
-
-        if not self.unit.strip():
-            raise ValueError("Sensor unit cannot be empty")
-
 
 @dataclass
 class Reading:
-    """Represents an individual sensor reading."""
-
     sensor_id: str
-    ts: datetime
+    asset_id: str
+    indicator: str
+    ts: str
     value: float
-    valid: bool
+    valid: bool = True
 
 
 @dataclass
 class WindowFeature:
-    """Stores calculated features for a 10-minute window."""
-
     asset_id: str
-    window_end: datetime
+    window_end: str
     vibration_rms: float
     vibration_peak: float
     vibration_kurtosis: float
     temperature_mean: float
     temperature_slope: float
     current_mean: float
-    anomaly_score: float | None = None
+    anomaly_score: float = 0.0
 
 
 @dataclass
 class Alert:
-    """Represents a condition monitoring alert."""
-
     alert_id: str
     asset_id: str
-    type: str
+    alert_type: str
     indicator: str
-    raised_at: datetime
+    raised_at: str
     status: str = "new"
-    work_order_id: str | None = None
-    reviewed_by: str | None = None
+    work_order_id: Optional[str] = None
+    reviewed_by: Optional[str] = None
+
+    def __str__(self) -> str:
+        return f"{self.alert_id}: {self.alert_type} on {self.asset_id} ({self.status})"
+
+    def __eq__(self, other: object) -> bool:
+        if not isinstance(other, Alert):
+            return NotImplemented
+        return self.alert_id == other.alert_id
 
 
 @dataclass
 class FailureEvent:
-    """Represents a labelled machine failure."""
-
     failure_id: str
     asset_id: str
-    failed_at: datetime
+    failed_at: str
     failure_mode: str
-    
+
+
 @dataclass
 class ModelVersion:
-    """Stores performance and promotion details for a trained model."""
-
     version: str
-    trained_on_to: datetime
+    trained_on_to: str
     threshold: float
     recall_at_budget: float
     precision_test: float
     median_lead_hours: float
     promoted: bool = False
+
+
+@dataclass
+class WorkOrder:
+    work_order_id: str
+    alert_id: str
+    asset_id: str
+    description: str
+    created_at: str
+    due_by: str
+    status: str = "open"
+
+    def __str__(self) -> str:
+        return f"{self.work_order_id}: {self.description} (due {self.due_by})"
+
+
+class MaintenanceWorkOrder(WorkOrder):
+    """A corrective maintenance work order."""
+
+    def __init__(self, *args, technician_note: str = "Inspect the machine condition.", **kwargs):
+        super().__init__(*args, **kwargs)
+        self.technician_note = technician_note
