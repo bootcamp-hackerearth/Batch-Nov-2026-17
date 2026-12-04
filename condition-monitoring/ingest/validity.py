@@ -1,31 +1,25 @@
+"""Physical-range validation for incoming sensor readings."""
 
-from math import isfinite
-
-from models.entities import Sensor
+from models.entities import Reading
 
 
-def is_reading_valid(value: float, sensor: Sensor) -> bool:
-    """
-    Validate a sensor reading according to F-01.
+class InvalidReadingError(ValueError):
+    """Raised when a reading has an invalid value or indicator."""
 
-    Vibration RMS: 0 to 100 mm/s
-    Temperature: -20 to 150 degrees Celsius
-    Current: no physical range specified in the BRD.
-    """
 
-    if not isinstance(value, (int, float)) or isinstance(value, bool):
+VALID_INDICATORS = {"vibration_rms", "temperature", "current"}
+
+
+def is_valid_reading(reading: Reading) -> bool:
+    if reading.indicator not in VALID_INDICATORS:
         return False
+    if reading.indicator == "vibration_rms":
+        return 0 <= reading.value <= 100
+    if reading.indicator == "temperature":
+        return -20 <= reading.value <= 150
+    return reading.value >= 0
 
-    if not isfinite(value):
-        return False
 
-    if sensor.indicator == "vibration_rms":
-        return 0 <= value <= 100
-
-    if sensor.indicator == "temperature":
-        return -20 <= value <= 150
-
-    if sensor.indicator == "current":
-        return True
-
-    return False
+def validate_reading(reading: Reading) -> Reading:
+    reading.valid = is_valid_reading(reading)
+    return reading

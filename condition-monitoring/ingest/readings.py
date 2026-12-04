@@ -1,39 +1,33 @@
+"""Batch ingestion functions."""
 
-from datetime import datetime
+from typing import Iterable, Iterator
+from models.entities import Reading
+from ingest.validity import validate_reading
+from storage import load_records, save_records
 
-from models.entities import Reading, Sensor
-from ingest.validity import is_reading_valid
+
+def reading_batch(readings: Iterable[Reading]) -> Iterator[Reading]:
+    """Yield validated readings one at a time instead of making another list."""
+    for reading in readings:
+        yield validate_reading(reading)
 
 
-def ingest_reading(
-    sensor_id: str,
-    timestamp: datetime,
-    value: float,
-    sensors: list[Sensor]
-) -> Reading:
-    """
-    Ingest one sensor reading.
-
-    Valid readings are stored with valid=True.
-    Invalid readings are retained with valid=False.
-    """
-
-    sensor = next(
-        (
-            item for item in sensors
-            if item.sensor_id == sensor_id
-        ),
-        None
-    )
-
-    if sensor is None:
-        raise ValueError(f"Unknown sensor ID: {sensor_id}")
-
-    valid = is_reading_valid(value, sensor)
-
-    return Reading(
-        sensor_id=sensor_id,
-        ts=timestamp,
-        value=value,
-        valid=valid
-    )
+def ingest_readings(readings: Iterable[Reading]) -> tuple[int, int]:
+    existing = load_records("readings")
+    accepted = 0
+    invalid = 0
+    for reading in reading_batch(readings):
+        existing.append({
+            "sensor_id": reading.sensor_id,
+            "asset_id": reading.asset_id,
+            "indicator": reading.indicator,
+            "ts": reading.ts,
+            "value": reading.value,
+            "valid": reading.valid,
+        })
+        if reading.valid:
+            accepted += 1
+        else:
+            invalid += 1
+    save_records("readings", existing)
+    return accepted, invalid
