@@ -2,7 +2,7 @@
 from __future__ import annotations
 
 from datetime import datetime, timedelta, timezone
-from typing import Iterable
+from typing import Iterable, Optional
 
 from config import ANOMALY_SCORE, FALSE_ALARM_BUDGET_WEEK
 from entities import Alert
@@ -46,6 +46,14 @@ def has_reached_false_alarm_budget(
     return count_weekly_false_alarms(alerts, asset_id, as_of, window_days) >= budget
 
 
+def _bump_trigger_times(alerts, asset_id, budget):
+    """Times at which an asset's false alarms first exceeded the weekly budget."""
+    times = sorted(_utc(a.raised_at) for a in alerts
+                   if a.asset_id == asset_id and a.status == "false_alarm")
+    return [times[i] for i in range(budget, len(times))
+            if times[i] - times[i - budget] < BUMP_WINDOW]
+
+
 def effective_anomaly_threshold(
     alerts: Iterable[Alert],
     asset_id: str,
@@ -54,8 +62,20 @@ def effective_anomaly_threshold(
     budget: int = FALSE_ALARM_BUDGET_WEEK,
     bump: float = THRESHOLD_BUMP,
 ) -> float:
-    """Return base_threshold + bump if asset has more than `budget` false alarms in the past 7 days."""
-    count = count_weekly_false_alarms(alerts, asset_id, as_of, window_days=7)
-    if count > budget:
+    """base_threshold + bump for 7 days after false alarms exceed the weekly budget (R-05)."""
+    ref = _utc(as_of)
+    alerts = list(alerts)
+    if any(t <= ref < t + BUMP_WINDOW for t in _bump_trigger_times(alerts, asset_id, budget)):
         return round(base_threshold + bump, 10)
     return float(base_threshold)
+
+
+def create_review_task(alerts: Iterable[Alert], asset_id: str, as_of: datetime,
+                       budget: int = FALSE_ALARM_BUDGET_WEEK) -> Optional[dict]:
+    """T-06: a review task for the asset when its weekly false alarms exceed the budget."""
+    alerts = list(alerts)
+    if count_weekly_false_alarms(alerts, asset_id, as_of) <= budget:
+        return None
+    return {"task_type": "threshold_review", "asset_id": asset_id,
+            "created_at": _utc(as_of), "status": "open",
+            "reason": f"more than {budget} false alarms in 7 days"}
