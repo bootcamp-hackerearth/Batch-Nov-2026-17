@@ -1,0 +1,22 @@
+[
+  {
+    "sensor_id": "S-DEMO",
+    "value": 5.2,
+    "indicator": "vibration_rms"
+  },
+  {
+    "sensor_id": "S-DEMO",
+    "value": 8.0,
+    "indicator": "vibration_rms"
+  },
+  {
+    "sensor_id": "S-DEMO",
+    "value": 8.2,
+    "indicator": "vibration_rms"
+  },
+  {
+    "sensor_id": "S-DEMO",
+    "value": 8.4,
+    "indicator": "vibration_rms"
+  }
+]
