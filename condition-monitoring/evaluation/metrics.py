@@ -1,105 +1,63 @@
+"""Evaluate alerts against labelled equipment failures."""
 
+from datetime import datetime, timedelta
 from statistics import median
 
-from models.entities import Alert, Asset, FailureEvent
 
-
-def evaluate_model(
-    alerts: list[Alert],
-    failures: list[FailureEvent],
-    assets: list[Asset]
-) -> dict:
-    """
-    Calculate precision, recall and median lead time.
-
-    A confirmed alert is matched to the earliest unmatched
-    subsequent failure for the same asset.
-
-    Lead time = failure time - first matched alert time.
-    """
-
-    confirmed_alerts = sorted(
-        [
-            alert for alert in alerts
-            if alert.status == "confirmed"
-        ],
-        key=lambda alert: alert.raised_at
-    )
-
-    sorted_failures = sorted(
-        failures,
-        key=lambda failure: failure.failed_at
-    )
-
-    asset_classes = {
-        asset.asset_id: asset.asset_class
-        for asset in assets
-    }
-
-    matched_alert_ids = set()
-    matched_failure_ids = set()
-    lead_times_by_class = {}
-
-    for failure in sorted_failures:
-        # Find the first unmatched confirmed alert
-        # for this asset, raised before the failure.
-        matching_alert = next(
-            (
-                alert for alert in confirmed_alerts
-                if alert.asset_id == failure.asset_id
-                and alert.alert_id not in matched_alert_ids
-                and alert.raised_at <= failure.failed_at
-            ),
-            None
+def evaluate_alerts(alerts: list[dict], failures: list[dict]) -> dict[str, float | int]:
+    """Use the TDD's 14-day matching window for precision, recall and lead time."""
+    condition_alerts = [a for a in alerts if a.get("type") in {"threshold", "anomaly"} or "type" not in a]
+    true_alerts = 0
+    false_alerts = 0
+    for alert in condition_alerts:
+        raised = datetime.fromisoformat(alert["raised_at"])
+        matched = alert.get("status") != "false_alarm" and any(
+            failure["asset_id"] == alert["asset_id"]
+            and raised <= datetime.fromisoformat(failure["failed_at"]) <= raised + timedelta(days=14)
+            for failure in failures
         )
+        if matched:
+            true_alerts += 1
+        else:
+            false_alerts += 1
 
-        if matching_alert is None:
-            continue
+    lead_hours: list[float] = []
+    detected_failures = 0
+    for failure in failures:
+        failed_at = datetime.fromisoformat(failure["failed_at"])
+        matching = [
+            datetime.fromisoformat(alert["raised_at"])
+            for alert in condition_alerts
+            if alert["asset_id"] == failure["asset_id"]
+            and failed_at - timedelta(days=14) <= datetime.fromisoformat(alert["raised_at"]) <= failed_at
+        ]
+        if matching:
+            detected_failures += 1
+            first_alert = min(matching)
+            lead_hours.append((failed_at - first_alert).total_seconds() / 3600)
 
-        matched_alert_ids.add(matching_alert.alert_id)
-        matched_failure_ids.add(failure.failure_id)
-
-        lead_hours = (
-            failure.failed_at - matching_alert.raised_at
-        ).total_seconds() / 3600
-
-        asset_class = asset_classes.get(failure.asset_id)
-
-        if asset_class is not None:
-            lead_times_by_class.setdefault(
-                asset_class, []
-            ).append(lead_hours)
-
-    true_positives = len(matched_alert_ids)
-
-    false_positives = (
-        len(confirmed_alerts) - true_positives
-    )
-
-    false_negatives = (
-        len(sorted_failures) - len(matched_failure_ids)
-    )
-
-    precision = (
-        true_positives / len(confirmed_alerts)
-        if confirmed_alerts else 0.0
-    )
-
-    recall = (
-        true_positives / len(sorted_failures)
-        if sorted_failures else 0.0
-    )
-
-    median_lead_hours = {
-        asset_class: median(hours)
-        for asset_class, hours in lead_times_by_class.items()
-    }
-
+    total_alerts = true_alerts + false_alerts
+    precision = true_alerts / total_alerts if total_alerts else 0.0
+    recall = detected_failures / len(failures) if failures else 0.0
+    # Count false alarms by asset-week using ISO calendar weeks.
+    weekly_false_alarms: dict[tuple[str, int, int], int] = {}
+    for alert in condition_alerts:
+        if alert.get("status") == "false_alarm":
+            stamp = datetime.fromisoformat(alert["raised_at"])
+            year, week, _ = stamp.isocalendar()
+            key = (alert["asset_id"], year, week)
+            weekly_false_alarms[key] = weekly_false_alarms.get(key, 0) + 1
+    false_alarm_rate = false_alerts / total_alerts if total_alerts else 0.0
     return {
-        "true_positives": true_positives,
-        "false_positives": false_positives,
-        "false_negatives": false_negatives,
+        "true_alerts": true_alerts,
+        "false_alerts": false_alerts,
+        "detected_failures": detected_failures,
+        "total_alerts": total_alerts,
+        "total_failures": len(failures),
         "precision": precision,
         "recall": recall,
-        "median_lead_hours_by_asset_class": median_lead_hours,
+        "false_alarm_rate": false_alarm_rate,
+        "false_alarms_per_asset_week": max(weekly_false_alarms.values(), default=0),
+        "median_lead_hours": median(lead_hours) if lead_hours else 0.0,
+        "recall_at_budget": recall if max(weekly_false_alarms.values(), default=0) <= 2 else 0.0,
     }
