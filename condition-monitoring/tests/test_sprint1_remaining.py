@@ -83,7 +83,7 @@ def test_vibration_and_temperature_rules() -> None:
                 asset_id="M1",
                 window_end=t0 + STEP * idx,
                 vibration_rms=7.2,
-                temperature_mean=85.0,
+                temperature_mean=85.1,
             )
         )
 
@@ -95,6 +95,18 @@ def test_vibration_and_temperature_rules() -> None:
     assert temp_alert is not None
     assert temp_alert.indicator == "temperature"
 
+@pytest.mark.parametrize("values, expected", [
+    ([130, 70, 70], False),      # single spike
+    ([85, 85, 85], False),       # exactly at limit
+    ([85.1, 85.1, 85.1], True),
+    ([86, 90, 95], True),
+    ([86, 90, 84.9], False),     # last window dips below
+])
+def test_temperature_requires_each_window_to_exceed_limit(values, expected):
+    from detection.thresholds import should_raise_temperature_alert
+    t0 = _ts(0.0)
+    wins = [WindowFeature("M1", t0 + STEP * i, temperature_mean=v) for i, v in enumerate(values)]
+    assert should_raise_temperature_alert(wins) is expected
 
 def test_anomaly_evaluation_promotion_and_validity() -> None:
     assert should_raise_anomaly_alert([0.70, 0.72, 0.80], threshold=0.70) is True

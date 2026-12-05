@@ -5,7 +5,7 @@ no DB, no API, no clock (raised_at is the newest window_end).
 
 R-01: vibration_rms exceeds asset-class limit for 3 consecutive 10-minute
 windows (Class II: 7.1 mm/s, Class I: 4.5 mm/s).
-R-02: temperature_mean over 3 consecutive 10-minute windows is >= 85 deg C.
+R-02: temperature_mean exceeds 85 deg C in each of 3 consecutive 10-minute windows.
 """
 from __future__ import annotations
 
@@ -63,16 +63,13 @@ def should_raise_temperature_alert(
     limit: float = TEMP_LIMIT_C,
     windows: int = CONSECUTIVE_WINDOWS,
 ) -> bool:
-    """True if the last `windows` windows are consecutive (10 min step) and their mean temp >= limit."""
+    """True if the last `windows` windows are back-to-back (10 min apart) and EACH exceeds limit (F-03)."""
     last = list(recent[-windows:])
     if len(last) < windows:
         return False
     if any(b.window_end - a.window_end != STEP for a, b in zip(last, last[1:])):
         return False
-    if any(w.temperature_mean is None for w in last):
-        return False
-    mean_over_windows = sum(w.temperature_mean for w in last if w.temperature_mean is not None) / windows
-    return mean_over_windows >= limit
+    return all(w.temperature_mean is not None and w.temperature_mean > limit for w in last)
 
 
 def check_temperature_threshold(
