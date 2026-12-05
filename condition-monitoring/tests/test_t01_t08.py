@@ -268,7 +268,19 @@ def test_t07_kurtosis_through_window_features() -> None:
 def test_t07_kurtosis_of_constant_signal_is_none_not_zero() -> None:
     assert _kurtosis([2.0] * 100) is None
 
-
+@pytest.mark.parametrize("indicator, check_text", [
+    ("vibration_rms", "Inspect bearing and shaft alignment; check lubrication."),
+    ("temperature", "Check cooling, lubrication and bearing wear."),
+    ("anomaly_score", "Full condition inspection; compare to healthy baseline."),
+    ("something_else", "Inspect the sensor and cabling."),
+])
+def test_f07_work_order_has_trend_chart_ref_and_recommended_check(indicator, check_text):
+    raised = datetime(2026, 12, 4, 10, 0, tzinfo=timezone.utc)
+    alert = Alert("al-1", "M1", "threshold", indicator, raised, "confirmed")
+    wo = create_corrective_work_order(alert, criticality="A", created_at=raised)
+    assert wo["asset_id"] == "M1" and wo["indicator"] == indicator
+    assert wo["recommended_check"] == check_text
+    assert wo["trend_chart_ref"] == f"trend/M1/{indicator}/2026-12-04T10:00"
 # --------------------------------------------------------------------------- T-08
 def _store_with_vibration_sensor() -> tuple[ReadingStore, Sensor]:
     store = ReadingStore()
