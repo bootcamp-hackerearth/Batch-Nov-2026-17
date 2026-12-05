@@ -1,0 +1,6 @@
+pump vibration high
+motor temperature high
+pump bearing inspection
+motor vibration normal
+pump maintenance required
+bearing maintenance required
