@@ -1,3 +1,5 @@
+from datetime import datetime, date
+
 class Asset:
     def __init__(self, asset_id, name, machine_class,
                  criticality, installed_on):
@@ -5,8 +7,17 @@ class Asset:
         self.name = name.strip().title()
         self.machine_class = machine_class.strip().upper()
         self.criticality = criticality.strip().upper()
-        self.installed_on = installed_on.strip()
 
+        installation_date = datetime.strptime(
+            installed_on.strip(), "%Y-%m-%d"
+        ).date()
+
+        if installation_date > date.today():
+            raise ValueError(
+                "Installation date cannot be in the future"
+            )
+
+        self.installed_on = installation_date.isoformat()
 
 class Sensor:
     def __init__(self, sensor_id, asset_id, indicator, unit):
@@ -43,16 +54,45 @@ class WindowFeature:
         self.anomaly_score = anomaly_score
 
 
+
 class Alert:
+    VALID_TYPES = (
+        "threshold",
+        "anomaly",
+        "sensor_silent",
+        "sensor_stuck"
+    )
+
+    VALID_STATUSES = (
+        "new",
+        "confirmed",
+        "false_alarm",
+        "auto_closed"
+    )
+
     def __init__(self, alert_id, asset_id, type,
                  indicator, raised_at, status="new",
                  work_order_id=None, reviewed_by=None):
+
+        alert_type = type.strip().lower()
+        alert_status = status.strip().lower()
+
+        if alert_type not in self.VALID_TYPES:
+            raise ValueError(
+                f"Invalid alert type: {alert_type}"
+            )
+
+        if alert_status not in self.VALID_STATUSES:
+            raise ValueError(
+                f"Invalid alert status: {alert_status}"
+            )
+
         self.alert_id = alert_id.strip().upper()
         self.asset_id = asset_id.strip().upper()
-        self.type = type.strip().lower()
+        self.type = alert_type
         self.indicator = indicator.strip().lower()
         self.raised_at = raised_at
-        self.status = status.strip().lower()
+        self.status = alert_status
         self.work_order_id = work_order_id
         self.reviewed_by = reviewed_by
 
