@@ -14,6 +14,13 @@ def build_reading(sensor, ts, value):
     except ValueError as error:
         raise InvalidReadingError(str(error)) from error
 
+    # BUG-006: "2026-12-03 08:00" has no time zone; it would crash later when
+    # compared with normal readings, so reject it here.
+    if parsed.tzinfo is None:
+        raise InvalidReadingError(
+            f"Timestamp needs a time zone offset, e.g. 2026-12-03T08:00:00+05:30 (got {ts!r})"
+        )
+
     if isinstance(value, bool) or not isinstance(value, (int, float)):
         raise InvalidReadingError(f"Value is not a number: {value!r}")
 

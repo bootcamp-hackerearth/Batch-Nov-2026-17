@@ -5,13 +5,56 @@ Run from the condition-monitoring folder:   python main.py
 from datetime import datetime, timedelta, timezone
 
 from data.simulator import simulate_readings
-from ingest.readings import ReadingStore
+from errors import InvalidReadingError
+from ingest.readings import ReadingStore, build_reading
 from models.entities import Asset, FailureEvent, Sensor
 from models.report import evaluate_detector
 from pipeline import run_pipeline
 from workorders.create import confirm_alert
 
 IST = timezone(timedelta(hours=5, minutes=30))
+
+
+def add_readings(store, sensors_by_id, ask=input, show=print):
+    """Type readings in by hand. Enter 'done' as the sensor id to stop.
+
+    BUG-006: every timestamp is validated; a bad one is rejected with a message
+    and nothing is stored. `ask` and `show` can be replaced in tests.
+    Returns how many readings were stored.
+    """
+    added = 0
+    while True:
+        sensor_id = ask("Sensor id (or 'done'): ").strip().upper()
+        if sensor_id == "DONE":
+            return added
+
+        sensor = sensors_by_id.get(sensor_id)
+        if sensor is None:
+            show(f"Rejected: unknown sensor {sensor_id!r}")
+            continue
+
+        timestamp = ask("Timestamp (e.g. 2026-12-03T08:00:00+05:30): ").strip()
+        value_text = ask("Value: ").strip()
+
+        try:
+            value = float(value_text)
+        except ValueError:
+            show(f"Rejected: value must be a number (got {value_text!r})")
+            continue
+
+        try:
+            reading = build_reading(sensor, timestamp, value)     # validates the timestamp
+        except InvalidReadingError as error:
+            show(f"Rejected: {error}")
+            continue
+
+        if not store.add(reading):
+            show("Rejected: a reading for this sensor and time already exists")
+            continue
+
+        added += 1
+        note = "" if reading.valid else " (stored as INVALID: value out of range)"
+        show(f"Added {sensor_id} {reading.ts} = {value}{note}")
 
 
 def main():
