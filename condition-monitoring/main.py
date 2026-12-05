@@ -399,8 +399,14 @@ def review_alert(s: State) -> None:
     alert = pick_alert(s, ("new",))
     if not alert:
         return
-    choice = ask("Mark as (c)onfirmed or (f)alse alarm", "c").lower()
-    alert.status = "confirmed" if choice.startswith("c") else "false_alarm"
+
+    while True:
+        choice = ask("Mark as (c)onfirmed or (f)alse alarm", "c").strip().lower()
+        if choice in ("c", "f"):
+            break
+        print("  Please enter 'c' (confirmed) or 'f' (false alarm).")
+
+    alert.status = "confirmed" if choice == "c" else "false_alarm"
     alert.reviewed_by = ask("Your name", "engineer")
     print(f"  Alert {alert.alert_id[:8]} marked {alert.status}.")
     if alert.status == "false_alarm":
