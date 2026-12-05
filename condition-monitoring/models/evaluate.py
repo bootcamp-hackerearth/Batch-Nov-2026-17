@@ -1,4 +1,20 @@
+def _validate_counts(count, total):
+    if (
+        type(count) is not int
+        or type(total) is not int
+    ):
+        raise ValueError("Counts must be integers")
+
+    if count < 0 or total < 0:
+        raise ValueError("Counts cannot be negative")
+
+    if count > total:
+        raise ValueError("Count cannot exceed total")
+
+
 def calculate_precision(true_alerts, total_alerts):
+    _validate_counts(true_alerts, total_alerts)
+
     if total_alerts == 0:
         return 0.0
 
@@ -6,11 +22,12 @@ def calculate_precision(true_alerts, total_alerts):
 
 
 def calculate_recall(detected_failures, total_failures):
+    _validate_counts(detected_failures, total_failures)
+
     if total_failures == 0:
         return 0.0
 
     return detected_failures / total_failures
-
 
 def evaluate_model(
     true_alerts,

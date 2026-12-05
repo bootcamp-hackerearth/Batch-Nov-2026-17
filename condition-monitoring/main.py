@@ -78,8 +78,6 @@ def asset_information():
     if criticality not in ("A", "B", "C"):
         raise ValueError("Criticality must be A, B or C")
 
-    datetime.strptime(installed_on, "%Y-%m-%d")
-
     asset = Asset(
         asset_id, asset_name, machine_class,
         criticality, installed_on
