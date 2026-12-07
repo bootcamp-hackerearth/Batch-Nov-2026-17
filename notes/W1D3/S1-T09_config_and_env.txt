@@ -1,0 +1,26 @@
+S1-T09 | W1D3 | config.py and .env (project task)
+Branch: day3-python-setup / feature/core-rules
+============================================================
+
+SCOPE (from the sprint workbook)
+Create config.py with settings: DATABASE_URL, VIB_LIMIT_CLASS_II, VIB_LIMIT_CLASS_I, TEMP_LIMIT_C, ANOMALY_SCORE, SILENT_MINUTES, STUCK_MINUTES, FALSE_ALARM_BUDGET_WEEK.
+
+HOW I DO IT
+1. Use the TDD section 19 defaults: 7.1, 4.5, 85, 0.70, 30, 60, 2 and postgresql://localhost/condition.
+2. Read each value from the environment (python-dotenv loads .env) and cast with float() or int().
+3. Fall back to the default when a value is missing; raise a clear error when a value is not a number.
+4. Keep .env out of Git; commit .env.example instead.
+5. Expose the settings as plain names so other modules can write: from config import VIB_LIMIT_CLASS_II.
+
+FILES
+config.py, .env.example, tests/test_config.py
+
+TESTS TO WRITE
+Defaults match TDD; environment overrides work; empty value falls back; bad number raises ValueError.
+
+
+[ ] All 8 settings exist with correct types
+[ ] Defaults match TDD section 19
+[ ] Tests pass and .env is not committed
+
+

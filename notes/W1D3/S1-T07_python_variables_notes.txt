@@ -1,0 +1,39 @@
+S1-T07 | W1D3 | Python Setup, Variables & Data Types (learning notes)
+Branch: day3-python-setup / feature/core-rules
+============================================================
+
+WHAT IT IS
+Python runs my code. Variables hold values, and every value has a type (int, float, str, bool, list, dict, and so on).
+
+KEY POINTS (explain in 3 to 5 points)
+1. Use a virtual environment (python -m venv .venv) so each project has its own packages.
+2. A variable is a name pointing to a value; Python figures out the type itself (type(x) shows it).
+3. Main types: int, float, str, bool, None, and containers list, tuple, set, dict.
+4. Convert types explicitly: float("7.1"), int("30"), str(5); values read from .env are always strings.
+5. Constants are written in CAPITALS by convention (TEMP_LIMIT_C).
+
+KEY TERMS
+- REPL: the interactive Python prompt
+- f-string: f"{value:.2f}" formatting
+- None: the value that means 'nothing'
+- type casting: converting one type to another
+
+SMALL EXAMPLE
+VIB_LIMIT_CLASS_II = 7.1     # float
+SILENT_MINUTES = 30        # int
+asset_name = "Pump-01"     # str
+is_valid = True            # bool
+print(type(VIB_LIMIT_CLASS_II))   # <class 'float'>
+limit = float("7.1")       # env values arrive as str
+
+HOW IT IS USED IN MFG-CP-05
+- config.py stores DATABASE_URL, VIB_LIMIT_CLASS_II (7.1), VIB_LIMIT_CLASS_I (4.5), TEMP_LIMIT_C (85), ANOMALY_SCORE (0.70), SILENT_MINUTES (30), STUCK_MINUTES (60), FALSE_ALARM_BUDGET_WEEK (2).
+- Each setting needs the right type, so strings from .env are cast to float or int.
+- Limits live in one file so rules R-01 to R-05 never use 'magic numbers' inside functions.
+
+GUIDED HANDS-ON (summary)
+Install Python and VS Code, explore variables and `type()` in the REPL, build a small calculator.
+
+MY DOUBTS (to ask or resolve)
+- Why use `python-dotenv` instead of editing config.py for secrets?
+
