@@ -1,0 +1,26 @@
+S1-T24 | W2D3 | Anomaly alert and evaluation as pure functions (project task)
+Branch: day8-decorators / feature/decorators
+============================================================
+
+SCOPE (from the sprint workbook)
+Implement algorithm 'Anomaly alert (F-04, R-03)' as a pure function, following the steps in TDD section 15; then algorithm 'Evaluation'.
+
+HOW I DO IT
+1. Anomaly alert: anomalous = score >= threshold (0.70, or the raised threshold from F-05). If the last 3 windows are all anomalous and there is no open anomaly alert for the asset, create an alert of type anomaly.
+2. Write it as a pure function: inputs (recent scores, threshold, has_open_alert), output a decision. No file, database or clock access.
+3. Evaluation: a false alarm is an alert with no failure within 14 days after it. precision = true alerts / all alerts. recall = failures with an alert in the 14 days before failure / all failures. median_lead_hours = median over failures of (failure time - first alert time). recall_at_budget = max recall where false alarms per asset per week <= 2.
+4. Use a helper n_consecutive(values, predicate, n=3) shared with the threshold rules.
+5. Open TDD section 15 and follow its steps exactly.
+
+FILES
+detection/anomaly.py, models/evaluate.py, tests/test_anomaly.py, tests/test_evaluate.py
+
+TESTS TO WRITE
+Score 0.72, 0.75, 0.80 gives an alert; 0.72, 0.60, 0.80 does not; an open alert blocks a second one; T-05 (10 failures with known alerts equals hand counts).
+
+
+[ ] Functions are pure (no side effects)
+[ ] Behaviour matches TDD section 15
+[ ] Tests pass
+
+

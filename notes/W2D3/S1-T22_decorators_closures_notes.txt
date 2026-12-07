@@ -1,0 +1,49 @@
+S1-T22 | W2D3 | Decorators & Closures (learning notes)
+Branch: day8-decorators / feature/decorators
+============================================================
+
+WHAT IT IS
+A closure is a function that remembers values from where it was created. A decorator wraps a function to add behaviour without changing its code.
+
+KEY POINTS (explain in 3 to 5 points)
+1. Functions are objects: I can pass them around and return them.
+2. A closure keeps outer variables alive (make_limit_checker(7.1) remembers 7.1).
+3. A decorator takes a function and returns a new wrapped function; @name is shorthand.
+4. Use functools.wraps so the wrapped function keeps its name and docstring.
+5. Typical decorators: @timed, logging, @retry(max_attempts=3).
+
+KEY TERMS
+- wrapper: the inner function that adds behaviour
+- first-class function: a function used like any value
+- @ syntax: @timed above def f means f = timed(f)
+- side effect: printing or logging inside a wrapper
+
+SMALL EXAMPLE
+import functools, time
+
+def timed(func):
+    @functools.wraps(func)
+    def wrapper(*args, **kwargs):
+        start = time.perf_counter()
+        result = func(*args, **kwargs)
+        print(f"{func.__name__} took {time.perf_counter() - start:.4f}s")
+        return result
+    return wrapper
+
+def make_limit_checker(limit):      # closure
+    def check(value):
+        return value > limit
+    return check
+
+class_ii = make_limit_checker(7.1)
+
+HOW IT IS USED IN MFG-CP-05
+- The anomaly alert (F-04, R-03) and the evaluation (F-08) are written as pure functions following TDD section 15.
+- A closure can build a checker per asset class (Class II = 7.1, Class I = 4.5).
+- A @timed decorator can show how long feature computation takes without touching its logic.
+
+GUIDED HANDS-ON (summary)
+Build a closure that returns a multiplier, write a logging decorator, write @timed and @retry(max_attempts).
+
+MY DOUBTS (to ask or resolve)
+- Why must a decorator return the wrapper and not call it?
