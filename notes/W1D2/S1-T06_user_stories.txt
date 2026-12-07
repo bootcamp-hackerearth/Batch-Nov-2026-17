@@ -1,0 +1,100 @@
+S1-T06 | W1D2 | User stories for F-01 to F-08 (project task)
+Branch: day2-agile-scrum / feature/user-stories
+============================================================
+USER STORIES: MFG-CP-05
+============================================================
+
+Each story has acceptance criteria taken from BRD section 16 (specification), 17 (rules)
+and 18 (tests). Add each one as an issue on the GitHub Projects board.
+
+
+F-01 SENSOR DATA INGESTION
+----------------------------------------
+As a reliability engineer, I want vibration RMS, bearing temperature and motor
+current ingested for every critical asset at 1 Hz or better, so that condition data
+is collected continuously.
+
+Acceptance criteria
+- Given a reading for a known sensor, when it is ingested, then it is stored as a time series row.
+- Given vibration below 0 or above 100 mm/s, or temperature below -20 or above 150 deg C,
+  when ingested, then it is stored with valid = false and excluded from features and alerts (R-08, T-08).
+
+
+F-02 FEATURE WINDOWS
+----------------------------------------
+As a reliability engineer, I want features computed every 10 minutes from 1-hour
+sliding windows, so that I can analyse trends instead of raw samples.
+
+Acceptance criteria
+- Given valid readings in the last 60 minutes, when a window is computed, then it contains
+  vibration_rms (mean), vibration_peak, vibration_kurtosis, temperature_mean,
+  temperature_slope (deg C per hour) and current_mean, stored with the window end time.
+- Given a sine wave with impulses, then kurtosis is above 3; for a pure sine it is about 1.5 (T-07).
+
+
+F-03 THRESHOLD ALERTS
+----------------------------------------
+As a maintenance planner, I want an alert when vibration or temperature stays above
+its limit, so that persistent problems are caught without noise.
+
+Acceptance criteria
+- Given a Class II asset with vibration_rms above 7.1 (Class I: 4.5) for 3 consecutive
+  windows, then a threshold alert is created (R-01, T-01).
+- Given vibration above the limit for only 2 windows then normal, then no alert (T-02).
+- Given temperature_mean above 85 deg C for 3 consecutive windows, then a temperature alert (R-02).
+
+
+F-04 ANOMALY MODEL
+----------------------------------------
+As a reliability engineer, I want an isolation forest per asset, so that unusual
+behaviour is detected even below fixed thresholds.
+
+Acceptance criteria
+- Given at least 14 days of healthy data (no failure within 14 days after), then a model is trained per asset.
+- Given a window score of 0.70 or more, then the window is anomalous.
+- Given 3 consecutive anomalous windows and no open anomaly alert for the asset, then an anomaly alert is created (R-03).
+
+
+F-05 FALSE ALARM BUDGET
+----------------------------------------
+As a plant manager, I want false alarms capped per asset, so that technicians
+keep trusting the alerts.
+
+Acceptance criteria
+- Given more than 2 alerts in a week that end as false_alarm for one asset, then the model
+  threshold is raised by 0.05 for the next 7 days and a review task is created (R-05, T-06).
+
+
+F-06 SENSOR HEALTH
+----------------------------------------
+As a reliability engineer, I want silent or stuck sensors flagged, so that missing
+data is never mistaken for a healthy machine.
+
+Acceptance criteria
+- Given no reading for 30 minutes, then a sensor_silent alert is raised (R-04, T-03).
+- Given a constant value for 60 minutes, then a sensor_stuck alert is raised (R-04).
+
+
+F-07 WORK ORDER
+----------------------------------------
+As a maintenance planner, I want a confirmed alert to create a corrective work order,
+so that work is scheduled before the machine fails.
+
+Acceptance criteria
+- Given a confirmed alert, then a work order is created with the asset, alert indicator,
+  trend chart reference and recommended check.
+- Given criticality A, B or C, then it is due within 24 hours, 72 hours or 7 days (R-06).
+  Example: A confirmed at 10:00 is due 10:00 the next day (T-04).
+
+
+F-08 MODEL EVALUATION
+----------------------------------------
+As a reliability engineer, I want precision, recall and lead time on labelled
+failures, so that I can prove the model beats the threshold baseline.
+
+Acceptance criteria
+- Given labelled failures in the test period, then precision and recall equal hand-counted
+  values (T-05).
+- Lead time is the time from first confirmed alert to the failure, median per asset class.
+- Given a new model, then it is promoted only if its recall at the same false alarm rate is
+  higher than the current model (R-07).

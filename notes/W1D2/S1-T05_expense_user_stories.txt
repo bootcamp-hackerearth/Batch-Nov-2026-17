@@ -1,0 +1,42 @@
+S1-T05 | W1D2 | Scrum review and expense tracker user stories
+Branch: day2-agile-scrum / feature/user-stories
+============================================================
+
+SCRUM REVIEW
+- Roles: Product Owner (what to build), Scrum Master (removes blockers), Developers (build it).
+- Events: Sprint Planning, Daily Stand-up, Sprint Review, Retrospective.
+- Artifacts: Product Backlog, Sprint Backlog, Increment.
+
+FIVE USER STORIES FOR A CLI EXPENSE TRACKER
+
+1. Add an expense
+   As a user, I want to add an expense with amount, category and date, so that I can track my spending.
+   Acceptance criteria
+   - Given a positive amount, a category and a date, when I run add, then the expense is saved.
+   - Given an amount of zero or less, then I see an error and nothing is saved.
+
+2. List expenses
+   As a user, I want to list all expenses with a total, so that I can see where my money goes.
+   Acceptance criteria
+   - Given saved expenses, when I run list, then each expense is shown newest first with a total at the bottom.
+   - Given no expenses, then I see a friendly 'no expenses yet' message.
+
+3. Filter by category or month
+   As a user, I want to filter expenses by category or month, so that I can review one area at a time.
+   Acceptance criteria
+   - Given category 'food', then only food expenses and their total are shown.
+   - Given month 2026-12, then only that month is shown.
+
+4. Edit or delete an expense
+   As a user, I want to correct or remove an expense, so that my records stay accurate.
+   Acceptance criteria
+   - Given a valid expense id, when I edit the amount, then the new amount is saved.
+   - Given an unknown id, then I see 'expense not found'.
+
+5. Monthly summary and budget warning
+   As a user, I want a monthly summary and a warning when I pass my budget, so that I can control spending.
+   Acceptance criteria
+   - Given a monthly budget, when spending is above it, then a warning shows the overspend amount.
+   - The summary lists the total per category.
+
+BOARD (ADD AS ISSUES): Backlog -> To Do -> Doing -> Done

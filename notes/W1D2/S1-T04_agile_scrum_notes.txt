@@ -1,0 +1,40 @@
+S1-T04 | W1D2 | Agile & Scrum Essentials (learning notes)
+Branch: day2-agile-scrum / feature/user-stories
+============================================================
+
+WHAT IT IS
+Agile means building software in small steps and getting feedback often. Scrum is a framework that organises the work into short sprints.
+
+KEY POINTS (explain in 3 to 5 points)
+1. Roles: Product Owner (decides what to build), Scrum Master (removes blockers), Developers (build it).
+2. Events: sprint planning, daily stand-up, sprint review, retrospective.
+3. The product backlog is the full to-do list; the sprint backlog is what we commit to in this sprint.
+4. A user story says: *As a <role>, I want <goal>, so that <benefit>*.
+5. Acceptance criteria say when the story is done, ideally as *Given / When / Then* so they can become tests.
+
+KEY TERMS
+- sprint: a fixed period of work (here 3 weeks for Sprint 1)
+- increment: the working result at the end of a sprint
+- definition of done: the checklist a story must pass
+- board: columns such as Backlog, To Do, Doing, Done
+
+SMALL EXAMPLE
+As a maintenance planner,
+I want a confirmed alert to create a work order,
+so that work is scheduled before the machine fails.
+
+Given a Class A alert confirmed at 10:00
+When the work order is created
+Then it is due at 10:00 the next day.
+
+HOW IT IS USED IN MFG-CP-05
+- I wrote one user story with acceptance criteria for each of F-01 to F-08 (docs/user_stories.md).
+- The stories sit on the pod GitHub Projects board; acceptance criteria later become the tests T-01 to T-08.
+- Sprint 1 ends with External Review #1, which is the sprint review for this project.
+
+GUIDED HANDS-ON (summary)
+Review Scrum roles and events, write five user stories with acceptance criteria for a CLI expense tracker, and set up a board.
+
+MY DOUBTS (to ask or resolve)
+- Who acts as Product Owner for our pod?
+- How detailed should acceptance criteria be?
