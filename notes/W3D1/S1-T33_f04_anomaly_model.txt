@@ -1,0 +1,26 @@
+S1-T33 | W3D1 | F-04 Anomaly model (project task)
+Branch: day11-inheritance / feature/class-hierarchy
+============================================================
+
+SCOPE (from the sprint workbook)
+Implement F-04: an isolation forest is trained per asset on at least 14 days of healthy data (no failure within 14 days after).
+
+HOW I DO IT
+1. Select healthy windows: windows with no failure_event within 14 days after them; require at least 14 days of data per asset.
+2. Train one sklearn IsolationForest per asset and keep them in a dict {asset_id: model}.
+3. Score each window, normalise the score to 0-1 so the 0.70 threshold is meaningful (record the method in the README design decisions), and store it in window_feature.anomaly_score.
+4. Create a common Detector base class with ThresholdDetector (baseline) and AnomalyDetector (ML) so F-08 can compare them.
+5. Combine with the pure function from S1-T24 (3 consecutive anomalous windows).
+
+FILES
+detection/anomaly.py, models/train.py, tests/test_anomaly_model.py
+
+TESTS TO WRITE
+Model trains only with enough healthy data; a clearly abnormal window scores above 0.70; a normal window scores below.
+
+
+[ ] One model per asset
+[ ] Scores stored per window
+[ ] Tests pass
+
+

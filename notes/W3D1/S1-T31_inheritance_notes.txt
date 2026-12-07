@@ -1,0 +1,41 @@
+S1-T31 | W3D1 | Inheritance & Method Overriding (learning notes)
+Branch: day11-inheritance / feature/class-hierarchy
+============================================================
+
+WHAT IT IS
+Inheritance lets a child class reuse and change the behaviour of a parent class.
+
+KEY POINTS (explain in 3 to 5 points)
+1. class Child(Parent): inherits attributes and methods.
+2. super().__init__(...) runs the parent's setup from the child.
+3. Overriding: a child defines a method with the same name to change behaviour.
+4. isinstance(obj, Class) checks type including parents; MRO is the lookup order.
+5. Prefer small hierarchies; use composition when 'is-a' does not fit.
+
+KEY TERMS
+- base class / parent: the class being inherited from
+- subclass / child: the class that inherits
+- override: replace a parent method
+- polymorphism: the same call works on different subclasses
+
+SMALL EXAMPLE
+class Detector:
+    def check(self, scores):
+        raise NotImplementedError
+
+class ThresholdDetector(Detector):
+    def __init__(self, limit):
+        self.limit = limit
+    def check(self, scores):
+        return len(scores) >= 3 and all(s > self.limit for s in scores[-3:])
+
+HOW IT IS USED IN MFG-CP-05
+- F-04 anomaly model: an isolation forest is trained per asset on at least 14 days of healthy data (no failure within 14 days after).
+- A common base detector with ThresholdDetector (baseline) and AnomalyDetector (ML) makes the comparison in F-08 simple.
+- A window is anomalous when its score is at least 0.70; 3 consecutive anomalous windows raise an alert (R-03).
+
+GUIDED HANDS-ON (summary)
+Create Employee and Manager with super().__init__, override salary calculation in Engineer and Intern, add a constructor.
+
+MY DOUBTS (to ask or resolve)
+- Should the baseline and the ML model share one interface?
