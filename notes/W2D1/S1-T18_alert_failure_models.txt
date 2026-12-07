@@ -1,0 +1,25 @@
+S1-T18 | W2D1 | Model alert (and failure_event) (project task)
+Branch: day6-data-structures / feature/data-structures
+============================================================
+
+SCOPE (from the sprint workbook)
+Model table 'alert' as a Python class; fields: alert_id, asset_id, type, indicator, raised_at, status, work_order_id, reviewed_by. Next table in the workbook cell: failure_event.
+
+HOW I DO IT
+1. alert: alert_id UUID (use uuid.uuid4), asset_id, type (threshold, anomaly, sensor_silent, sensor_stuck), indicator, raised_at, status (new, confirmed, false_alarm, auto_closed), work_order_id (None allowed), reviewed_by (None allowed).
+2. Allowed type and status values fit in sets; reject anything else.
+3. State machine (TDD section 16): new -> confirmed when a work order is created; new -> false_alarm when reviewed as false; new -> auto_closed when the indicator is normal for 24 hours. Add a method that enforces these moves.
+4. failure_event: failure_id UUID, asset_id, failed_at, failure_mode (bearing, imbalance, misalignment, lubrication, other).
+5. Check the Project Task cell in the workbook for the exact list of tables.
+
+FILES
+entities.py (add Alert, FailureEvent), tests/test_entities.py
+
+TESTS TO WRITE
+New alert starts as 'new'; confirmed alert cannot go back to new; invalid type raises ValueError.
+
+
+[ ] Alert and FailureEvent match TDD section 13
+[ ] Status moves follow section 16
+[ ] Tests pass
+

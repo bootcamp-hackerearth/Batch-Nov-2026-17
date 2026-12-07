@@ -1,0 +1,38 @@
+S1-T16 | W2D1 | Lists, Tuples, Sets & Dictionaries (learning notes)
+Branch: day6-data-structures / feature/data-structures
+============================================================
+
+WHAT IT IS
+These four containers store collections of data. Choosing the right one makes code simpler and faster.
+
+KEY POINTS (explain in 3 to 5 points)
+1. List: ordered and changeable (append, pop, slicing).
+2. Tuple: ordered and fixed; good for records like (sensor_id, ts).
+3. Set: unique items, fast membership test, and set operations (&, |, -).
+4. Dict: key-value pairs with fast lookup (d[key], d.get(key), d.items()).
+5. Copy vs reference: b = a points to the same list; use a.copy() or list(a) for a copy.
+
+KEY TERMS
+- mutable: can be changed after creation (list, dict, set)
+- hashable: usable as a dict key or set member (tuple of numbers yes, list no)
+- key: the name used to look up a dict value
+- membership: x in collection
+
+SMALL EXAMPLE
+readings = [("S1", 2.1), ("S2", 3.5), ("S1", 2.4)]
+by_sensor = {}
+for sid, val in readings:
+    by_sensor.setdefault(sid, []).append(val)
+# {'S1': [2.1, 2.4], 'S2': [3.5]}
+
+HOW IT IS USED IN MFG-CP-05
+- The alert class has fields such as type, indicator, status; allowed statuses and types fit in sets.
+- Readings are grouped per sensor in a dict before features are computed.
+- A reading's identity is the pair (sensor_id, ts), which is a tuple (primary key).
+
+GUIDED HANDS-ON (summary)
+List operations and copy vs reference demo, set operations on two ID lists, build an inventory manager with dicts.
+
+MY DOUBTS (to ask or resolve)
+- When should I use a tuple instead of a small class?
+
