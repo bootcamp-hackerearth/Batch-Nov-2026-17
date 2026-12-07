@@ -1,0 +1,41 @@
+S1-T28 | W2D5 | OOP Pillars, Modules & Virtual Environments (learning notes)
+Branch: day10-oop-modules-venv / feature/package-layout
+============================================================
+
+WHAT IT IS
+The four OOP pillars organise larger programs. Modules and virtual environments organise files and packages.
+
+KEY POINTS (explain in 3 to 5 points)
+1. Encapsulation: hide internal data and expose it through methods or @property.
+2. Abstraction: show only what is needed (abc.ABC with @abstractmethod).
+3. Inheritance: a child class reuses a parent class. Polymorphism: different classes respond to the same method name.
+4. A module is a .py file; a package is a folder with __init__.py; use import or from x import y.
+5. A virtual environment isolates packages; pip freeze / requirements.txt records them.
+
+KEY TERMS
+- property: attribute access that runs a method (read-only if no setter)
+- abstract class: cannot be created directly
+- import path: how Python finds a module
+- requirements.txt: list of packages to install
+
+SMALL EXAMPLE
+class Sensor:
+    def __init__(self, sensor_id, unit):
+        self._sensor_id = sensor_id    # 'private' by convention
+        self.unit = unit
+
+    @property
+    def sensor_id(self):               # read-only
+        return self._sensor_id
+
+HOW IT IS USED IN MFG-CP-05
+- The folder layout from TDD section 20 (ingest, features, detection, budget, workorders, models, tests) is a set of packages.
+- F-02 feature windows lives in features/windows.py: every 10 minutes per asset, from 1-hour sliding windows (vibration_rms, vibration_peak, vibration_kurtosis, temperature_mean, temperature_slope, current_mean).
+- requirements.txt and .venv make the project run the same on every teammate's machine.
+
+GUIDED HANDS-ON (summary)
+Convert a BankAccount balance to a read-only property, build an abstract Shape with Circle, Rectangle and Triangle, create a package and venv.
+
+MY DOUBTS (to ask or resolve)
+- How do I avoid circular imports between packages?
+

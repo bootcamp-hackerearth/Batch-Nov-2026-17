@@ -1,0 +1,24 @@
+S1-T30 | W2D5 | F-02 Feature windows (project task)
+Branch: day10-oop-modules-venv / feature/package-layout
+============================================================
+
+SCOPE (from the sprint workbook)
+Implement F-02: every 10 minutes per asset compute, from 1-hour sliding windows, vibration_rms (mean), vibration_peak, vibration_kurtosis, temperature_mean, temperature_slope, current_mean.
+
+HOW I DO IT
+1. Take valid readings in the last 60 minutes only (R-08).
+2. vibration_rms = mean of vibration values; vibration_peak = max; vibration_kurtosis = fourth standardised moment, so use scipy.stats.kurtosis(x, fisher=False) (the default gives excess kurtosis, which would break T-07).
+3. temperature_slope = least squares slope over the window in deg C per hour: numpy.polyfit(time_in_hours, temperature, 1)[0].
+4. temperature_mean and current_mean are plain means.
+5. Store a window_feature row with window_end set to the window end time. Write compute_window(readings, window_end) as a pure function.
+
+FILES
+features/windows.py, tests/test_windows.py
+
+TESTS TO WRITE
+T-07: sine wave with impulses has kurtosis above 3; a pure sine is about 1.5; invalid readings are ignored; slope of a rising line is positive.
+
+[ ] Six features computed correctly
+[ ] Invalid readings excluded
+[ ] T-07 passes
+
