@@ -1,0 +1,43 @@
+S1-T34 | W3D2 | Dunder (Magic) Methods (learning notes)
+Branch: day12-dunder-methods / feature/value-objects
+============================================================
+
+WHAT IT IS
+Dunder methods (double underscore) let my classes work with Python's built-in operations such as printing, comparing and adding.
+
+KEY POINTS (explain in 3 to 5 points)
+1. __repr__ is for developers (debug text); __str__ is for users.
+2. __eq__ and __hash__ define equality and let objects be dict keys or set members.
+3. __lt__ (with functools.total_ordering) makes objects sortable.
+4. __len__, __iter__, __contains__, __getitem__ make objects behave like containers.
+5. __add__, __sub__, __mul__ give operators meaning (e.g. Vector + Vector).
+
+KEY TERMS
+- magic method: a method Python calls for me
+- operator overloading: giving + or < a custom meaning
+- value object: an object defined by its values, not identity
+- !r: use repr in an f-string
+
+SMALL EXAMPLE
+class Reading:
+    def __init__(self, sensor_id, ts, value):
+        self.sensor_id, self.ts, self.value = sensor_id, ts, value
+    def __repr__(self):
+        return f"Reading({self.sensor_id!r}, {self.ts!r}, {self.value})"
+    def __eq__(self, other):
+        return (self.sensor_id, self.ts) == (other.sensor_id, other.ts)
+    def __hash__(self):
+        return hash((self.sensor_id, self.ts))
+    def __lt__(self, other):
+        return self.ts < other.ts
+
+HOW IT IS USED IN MFG-CP-05
+- F-06 sensor health: if no reading arrives for 30 minutes raise sensor_silent; 60 minutes of identical values raise sensor_stuck. Sorting readings by time (__lt__) makes this easy.
+- F-07 work order: a confirmed alert creates a corrective work order; due time depends on criticality A=24 h, B=72 h, C=7 days.
+- A good __repr__ on Reading, Alert and WorkOrder makes failed tests readable.
+
+GUIDED HANDS-ON (summary)
+Add __repr__ and __str__ to Money, add __eq__ and __lt__ with sorting, build a Vector with +, -, * by scalar, add container methods.
+
+MY DOUBTS (to ask or resolve)
+- Why must I define `__hash__` when I define `__eq__`?

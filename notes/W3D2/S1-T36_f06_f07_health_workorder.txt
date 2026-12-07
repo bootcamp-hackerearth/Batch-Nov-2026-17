@@ -1,0 +1,25 @@
+S1-T36 | W3D2 | F-06 Sensor health and F-07 Work order (project task)
+Branch: day12-dunder-methods / feature/value-objects
+============================================================
+
+SCOPE (from the sprint workbook)
+Implement F-06 Sensor health: if no reading arrives for 30 minutes, raise sensor_silent. Implement F-07 Work order: a confirmed alert creates a corrective work order.
+
+HOW I DO IT
+1. F-06: for each sensor find the latest reading time; if now - latest > 30 minutes raise an alert of type sensor_silent. Missing data is never treated as healthy.
+2. Pass 'now' in as a parameter so the function stays testable.
+3. F-07: when an alert is confirmed, create a work order with the asset, the alert indicator, a trend reference and a recommended check; set alert.status to confirmed and store work_order_id.
+4. Due time by asset criticality (R-06): A = 24 hours, B = 72 hours, C = 7 days.
+5. Use __repr__ on Alert and WorkOrder so failing tests are readable.
+
+FILES
+detection/health.py, workorders/create.py, tests/test_health.py, tests/test_workorders.py
+
+TESTS TO WRITE
+T-03: no readings for 30 minutes gives sensor_silent. T-04: criticality A confirmed at 10:00 is due 10:00 next day; B and C due times correct.
+
+
+[ ] Silent sensor flagged
+[ ] Work order created with correct due time
+[ ] T-03 and T-04 pass
+
