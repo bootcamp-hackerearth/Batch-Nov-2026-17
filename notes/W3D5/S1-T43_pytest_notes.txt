@@ -1,0 +1,41 @@
+S1-T43 | W3D5 | Testing with pytest & Sprint 1 Project Completion (learning notes)
+Branch: day15-pytest-sprint1 / feature/sprint1-complete
+============================================================
+
+WHAT IT IS
+Automated tests prove my functions work and keep working after changes. pytest is the standard Python test tool.
+
+KEY POINTS (explain in 3 to 5 points)
+1. Tests are functions named test_* in files named test_*.py; use plain assert.
+2. Follow Arrange, Act, Assert: set up data, call the function, check the result.
+3. Fixtures (@pytest.fixture) share set-up; parametrize runs one test with many inputs.
+4. pytest.raises(ErrorType) checks that an error is raised.
+5. Run with pytest -v; all tests green is part of the 'done' definition.
+
+KEY TERMS
+- fixture: reusable test set-up
+- parametrize: one test, many cases
+- assertion: a check that must be true
+- test coverage: how much code the tests run
+
+SMALL EXAMPLE
+import pytest
+
+def is_valid_vibration(v):
+    return 0 <= v <= 100
+
+@pytest.mark.parametrize("value, expected", [(0, True), (100, True), (100.1, False), (-1, False)])
+def test_vibration_validity(value, expected):
+    assert is_valid_vibration(value) is expected
+
+HOW IT IS USED IN MFG-CP-05
+- Acceptance tests T-01 (threshold alert on 3 windows), T-02 (2 windows no alert), T-03 (silent sensor), T-04 (work order due time), T-05 (evaluation counts), T-06 (false alarm budget), T-07 (kurtosis), T-08 (invalid reading).
+- Every function finished in Sprint 1 gets unit tests; all tests must be green before External Review #1.
+- Final tidy-up: README, requirements, tag the release, prepare the demo and viva answers.
+
+GUIDED HANDS-ON (summary)
+Write pytest tests for the CLI with a fixture and a parametrized test, test custom exceptions with pytest.raises, check coverage.
+
+MY DOUBTS (to ask or resolve)
+- How many test cases are enough for each rule?
+

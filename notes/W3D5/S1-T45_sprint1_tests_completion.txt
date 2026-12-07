@@ -1,0 +1,26 @@
+S1-T45 | W3D5 | Sprint 1 tests and completion (project task)
+Branch: day15-pytest-sprint1 / feature/sprint1-complete
+============================================================
+
+SCOPE (from the sprint workbook)
+Write pytest unit tests for every function finished this sprint; all tests green before External Review #1.
+
+HOW I DO IT
+1. Write at least one passing and one failing-input test for every function.
+2. Automate acceptance tests T-01 to T-08: T-01 threshold, T-02 persistence, T-03 silent sensor, T-04 work order due time, T-05 evaluation metrics, T-06 false alarm budget, T-07 kurtosis, T-08 invalid readings.
+3. Run pytest -v and keep a screenshot of the green result as evidence.
+4. Finish the README: data source, how failures are labelled, design decisions, how to run.
+5. Tag the release, then rehearse the demo and viva answers (acceptable false alarms per week, how failures are labelled, what happens when a sensor goes silent).
+
+FILES
+tests/, README.md, data/README.md
+
+TESTS TO WRITE
+All 8 acceptance tests plus unit tests pass with pytest -v.
+
+
+[ ] All tests green
+[ ] README complete
+[ ] Branch pushed and tagged
+
+
