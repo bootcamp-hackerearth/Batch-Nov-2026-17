@@ -1,0 +1,26 @@
+S1-T39 | W3D3 | F-08 Model evaluation and rule R-01 (project task)
+Branch: day13-generators-requests / feature/generators
+============================================================
+
+SCOPE (from the sprint workbook)
+Implement F-08: precision and recall on labelled failures in the test period. Enforce R-01 Vibration limit: 7.1 mm/s for Class II (4.5 mm/s for Class I) and the related rules listed in the workbook cell.
+
+HOW I DO IT
+1. Use the evaluation algorithm from S1-T24 on a labelled test period; compute precision, recall, median_lead_hours and recall_at_budget.
+2. R-01: vibration_rms above 7.1 mm/s (Class II) or 4.5 mm/s (Class I) for 3 consecutive windows raises a threshold alert; R-02 uses temperature_mean above 85 deg C; R-03 uses anomaly score at least 0.70.
+3. Use a generator to stream windows and alerts so large test periods do not need to sit in memory.
+4. Compare the threshold baseline and the anomaly detector on the same failures (the rubric gives 30% for beating the baseline).
+5. Add should_promote(new, current): promote only if recall at budget is higher (R-07).
+
+FILES
+models/evaluate.py, detection/thresholds.py, tests/test_thresholds.py, tests/test_evaluate.py
+
+TESTS TO WRITE
+T-01: Class II with vibration 7.2 for 3 windows gives an alert. T-02: 7.2 for 2 windows then normal gives no alert. T-05: precision and recall equal hand counts.
+
+
+[ ] Rules R-01 to R-03 enforced
+[ ] Precision and recall correct
+[ ] T-01, T-02, T-05 pass
+
+

@@ -1,0 +1,42 @@
+S1-T37 | W3D3 | Generators & the requests Library (learning notes)
+Branch: day13-generators-requests / feature/generators
+============================================================
+
+WHAT IT IS
+A generator produces values one at a time instead of building a whole list. requests is the library that calls web APIs.
+
+KEY POINTS (explain in 3 to 5 points)
+1. yield turns a function into a generator; values are created lazily, saving memory.
+2. Generator expression: (x for x in data if cond); consume with a for loop, next() or itertools.islice.
+3. Generators are single-use: once exhausted they are empty.
+4. requests.get(url, timeout=5) and requests.post(url, json=data) call HTTP APIs; always set a timeout.
+5. Check resp.status_code or resp.raise_for_status(), then use resp.json().
+
+KEY TERMS
+- lazy evaluation: compute only when needed
+- iterator: object that gives the next value on demand
+- HTTP status: 200 OK, 404 not found, 422 invalid data, 500 server error
+- timeout: how long to wait before giving up
+
+SMALL EXAMPLE
+def valid_readings(rows):
+    for r in rows:
+        if r["valid"]:
+            yield r
+
+import requests
+resp = requests.get("http://localhost:5000/api/v1/alerts", timeout=5)
+resp.raise_for_status()
+alerts = resp.json()
+
+HOW IT IS USED IN MFG-CP-05
+- F-08 model evaluation: precision and recall on labelled failures in the test period; a generator can stream windows and alerts without loading everything.
+- Rule enforcement R-01 (vibration 7.1 mm/s Class II, 4.5 Class I for 3 windows) works on a stream of window features.
+- requests is used in Sprint 4 by the Flask client's services layer to call the REST API.
+
+GUIDED HANDS-ON (summary)
+Write a generator of even numbers, a Fibonacci generator with islice, read a large file line by line, call a public API with requests.
+
+MY DOUBTS
+- Can a generator be reused to compute both precision and recall?
+
