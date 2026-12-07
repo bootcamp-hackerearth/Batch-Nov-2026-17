@@ -1,0 +1,26 @@
+S1-T27 | W2D4 | F-01 Sensor data ingestion (project task)
+Branch: day9-classes / feature/domain-classes
+============================================================
+
+SCOPE (from the sprint workbook)
+Implement F-01: ingest vibration RMS (mm/s), bearing temperature (deg C) and motor current (A) for each critical asset.
+
+HOW I DO IT
+1. ingest(reading) checks that the sensor_id is known (reject unknown sensors with a clear error).
+2. Validity (R-08): vibration below 0 or above 100 mm/s, or temperature below -20 or above 150 deg C, is stored with valid = False. Check the BRD for the current range.
+3. Never drop a bad reading: store it with valid = False so it is excluded from features later.
+4. Return the stored Reading; keep storage in memory (a dict keyed by (sensor_id, ts)) in Sprint 1.
+5. Use a small class (for example Ingestor) that holds the known sensors and the stored readings.
+
+FILES
+ingest/validity.py, ingest/readings.py, tests/test_ingest.py
+
+TESTS TO WRITE
+T-08: vibration value -1 is stored invalid and excluded from features; unknown sensor is rejected; duplicate (sensor_id, ts) handled.
+
+
+[ ] Valid and invalid readings both stored
+[ ] Invalid readings flagged
+[ ] T-08 passes
+
+

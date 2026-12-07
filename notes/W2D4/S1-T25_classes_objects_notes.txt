@@ -1,0 +1,42 @@
+S1-T25 | W2D4 | Classes & Objects (OOP Introduction) (learning notes)
+Branch: day9-classes / feature/domain-classes
+============================================================
+
+WHAT IT IS
+A class is a blueprint; an object is one thing made from it. Classes keep data and the functions that use it together.
+
+KEY POINTS (explain in 3 to 5 points)
+1. class Name: with __init__(self, ...) sets up each object's attributes.
+2. self is the object the method is working on.
+3. Instance attributes belong to one object; class attributes are shared by all.
+4. @classmethod builds objects in other ways; @staticmethod is a plain helper inside the class.
+5. @dataclass writes __init__, __repr__ and __eq__ for simple data classes.
+
+KEY TERMS
+- instance: one object made from a class
+- attribute: a variable stored on an object
+- method: a function defined inside a class
+- constructor: __init__
+
+SMALL EXAMPLE
+from dataclasses import dataclass
+from datetime import date
+
+@dataclass
+class Asset:
+    asset_id: int
+    name: str
+    asset_class: str      # 'class' is reserved in Python
+    criticality: str      # A, B or C
+    installed_on: date
+
+HOW IT IS USED IN MFG-CP-05
+- Tables asset, sensor, reading, window_feature, alert, failure_event, model_version are modelled as Python classes.
+- F-01 ingestion creates Reading objects for vibration RMS, bearing temperature and motor current.
+- Keeping data in classes prepares the move to SQLAlchemy models in Sprint 2.
+
+GUIDED HANDS-ON (summary)
+Define a Book class, add a class attribute counter, a @classmethod constructor from a string, and a @staticmethod validator.
+
+MY DOUBTS (to ask or resolve)
+- When should I use a dataclass instead of a normal class?
