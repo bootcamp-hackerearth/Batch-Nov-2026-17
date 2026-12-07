@@ -1,0 +1,40 @@
+S1-T02 | W1D1 | Git & GitHub hands-on
+Branch: day1-git-github / feature/repo-setup
+============================================================
+
+1) INSTALL AND CONFIGURE
+   git --version
+   git config --global user.name "Your Name"
+   git config --global user.email "you@example.com"
+   git config --global --list
+
+2) CREATE A REPO WITH README AND .gitignore
+   mkdir git-practice && cd git-practice
+   git init
+   echo "# Git practice" > README.md
+   printf ".env\n__pycache__/\n.venv/\n" > .gitignore
+   git add README.md .gitignore
+   git commit -m "docs: add README and .gitignore"
+   git log --oneline
+
+3) BRANCH, CHANGE, MERGE
+   git checkout -b feature/notes
+   echo "notes" > notes.txt
+   git add notes.txt
+   git commit -m "docs: add notes file"
+   git checkout main
+   git merge feature/notes
+
+4) MERGE CONFLICT PRACTICE
+   - On main and on a new branch, edit the same line of README.md differently and commit both.
+   - git merge <branch>  ->  Git reports a conflict.
+   - Open README.md, keep the final text, delete the <<<<<<< ======= >>>>>>> markers.
+   - git add README.md
+   - git commit
+
+5) PUSH TO GITHUB
+   git remote add origin <url>      (or use git clone <url> for an existing repo)
+   git push -u origin main
+
+PASTE MY TERMINAL OUTPUT / SCREENSHOT NOTES HERE:
+(...)

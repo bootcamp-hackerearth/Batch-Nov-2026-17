@@ -1,0 +1,39 @@
+S1-T01 | W1D1 | Git & GitHub Fundamentals (learning notes)
+Branch: day1-git-github / feature/repo-setup
+============================================================
+
+WHAT IT IS
+Git tracks every change to your files as commits. GitHub is the online copy (remote) that the whole pod shares.
+
+KEY POINTS (explain in 3 to 5 points)
+1. A repository is the project folder tracked by Git; a commit is a saved snapshot with a message.
+2. A branch is my own line of work, so I never edit main directly.
+3. Remote (origin) is the copy on GitHub: clone downloads it, push uploads my commits, pull brings others' changes.
+4. A pull request (PR) asks the team to review and merge my branch into main.
+5. .gitignore lists files Git must not track (secrets like .env, __pycache__, .venv).
+
+KEY TERMS
+- clone: copy a remote repo to my computer
+- stage (git add): choose what goes into the next commit
+- merge conflict: two people changed the same lines; I must choose the final text
+- origin: the default name of the GitHub remote
+
+SMALL EXAMPLE
+git checkout main && git pull
+git checkout -b feature/repo-setup
+git add README.md
+git commit -m "docs: add README"
+git push -u origin feature/repo-setup
+
+HOW IT IS USED IN MFG-CP-05
+- The pod uses one shared repo; I work on my branch feature/repo-setup and merge by PR.
+- The folder structure from TDD section 20 and the README with the problem statement are committed on Day 1.
+- .env is in .gitignore so the database URL and secrets are never pushed.
+
+GUIDED HANDS-ON (summary)
+Install Git and VS Code, set user name/email, create a repo with README and .gitignore, make commits, create a branch and push it.
+
+MY DOUBTS (to ask or resolve)
+- What do I do when `git push` is rejected?
+- Should I squash my commits before merging?
+

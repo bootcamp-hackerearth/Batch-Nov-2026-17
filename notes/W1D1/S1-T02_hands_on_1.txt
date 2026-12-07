@@ -1,0 +1,201 @@
+# S1-T02 | W1D1 | Git & GitHub Hands-on
+
+**Repository:** `team-intro`  
+**Working branch:** `add-profile-pic`  
+**Main branch:** `main`  
+**Remote:** `origin`
+
+---
+
+## 1. Navigate to the project repository
+
+```bash
+# Navigate to the projects directory
+cd projects
+
+# Enter the existing team-intro repository
+cd team-intro
+```
+
+## 2. Check repository status
+
+```bash
+# Check the current Git status
+git status
+```
+
+**Observation:**
+
+- An interactive rebase was in progress.
+- The branch being rebased was `add-profile-pic`.
+- The target branch was `cf737f6` (main).
+- All conflicts had been resolved.
+- The modified `index.html` file was staged.
+- Git instructed me to run `git rebase --continue`.
+
+## 3. Inspect commit history
+
+```bash
+# Display the commit history of all branches
+git log --oneline --all
+```
+
+**Output:**
+
+```text
+cf737f6 (HEAD, origin/main, origin/HEAD, main) added about us section
+cc8a0f6 (add-profile-pic) Added my profile picture
+a6fbbd8 Introduction was added
+```
+
+**Observation:**
+
+- `a6fbbd8` – Initial team introduction.
+- `cc8a0f6` – Added my profile picture.
+- `cf737f6` – Added the About Us section.
+
+## 4. Inspect the feature branch commit
+
+```bash
+# View the changes introduced by the profile picture commit
+git show cc8a0f6
+```
+
+**Changes identified:**
+
+- Modified the heading from Team Introduction to My Introduction.
+- Updated the introduction paragraph.
+- Added a profile picture using an HTML image tag.
+
+**HTML change:**
+
+```html
+<img src="https://via.placeholder.com/150" alt="My Profile Picture">
+```
+
+## 5. Inspect the main branch commit
+
+```bash
+# View the changes introduced by the About Us commit
+git show cf737f6
+```
+
+**Changes identified:**
+
+- Added an About Us heading.
+- Added a paragraph describing the development team.
+
+**HTML change:**
+
+```html
+<h2>About Us</h2>
+<p>We are a team of developers.</p>
+```
+
+**Observation:**
+
+Both commits modified the same `index.html` file. This resulted in conflicting changes when Git attempted to rebase the feature branch onto the updated main branch.
+
+## 6. Resolve the conflict
+
+```bash
+# Open index.html in Notepad to inspect and resolve conflicts
+notepad index.html
+```
+
+**Action performed:**
+
+- Opened `index.html`.
+- Manually resolved the conflicting changes.
+- Saved the updated HTML file.
+
+```bash
+# Stage the resolved HTML file
+git add index.html
+```
+
+## 7. Continue the rebase
+
+```bash
+# Continue the rebase after resolving the conflict
+git rebase --continue
+```
+
+**Output:**
+
+```text
+[detached HEAD 7673925] Added my profile picture
+1 file changed, 8 insertions(+)
+
+Successfully rebased and updated refs/heads/add-profile-pic.
+```
+
+**Observation:**
+
+The rebase completed successfully, and the updated feature branch was restored.
+
+## 8. Push the feature branch to GitHub
+
+```bash
+# Push the feature branch to the remote repository
+# -u sets the upstream tracking branch
+git push -u origin add-profile-pic
+```
+
+**Output:**
+
+```text
+Enumerating objects: 5, done.
+Counting objects: 100% (5/5), done.
+Delta compression using up to 8 threads
+Compressing objects: 100% (2/2), done.
+Writing objects: 100% (3/3), 457 bytes
+Total 3 (delta 0), reused 0 (delta 0)
+
+To https://github.com/Anasudheen/team-intro.git
+
+ * [new branch] add-profile-pic -> add-profile-pic
+
+branch 'add-profile-pic' set up to track 'origin/add-profile-pic'.
+```
+
+**GitHub repository:**
+
+https://github.com/Anasudheen/team-intro
+
+**Pull request link:**
+
+https://github.com/Anasudheen/team-intro/pull/new/add-profile-pic
+
+---
+
+## 9. Git commands practiced
+
+| Command | Purpose |
+|---|---|
+| `cd projects` | Navigate to the projects directory |
+| `cd team-intro` | Enter the repository |
+| `git status` | Check repository status |
+| `git log --oneline --all` | View commit history |
+| `git show` | Inspect commit changes |
+| `notepad index.html` | Open and edit the HTML file |
+| `git add index.html` | Stage the resolved file |
+| `git rebase --continue` | Continue the rebase |
+| `git push -u origin add-profile-pic` | Push the feature branch and set upstream |
+
+## 10. Learning outcomes
+
+Through this hands-on exercise, I learned and practiced:
+
+1. Navigating an existing Git repository.
+2. Checking repository status during a rebase.
+3. Inspecting commit history across branches.
+4. Examining individual commits using `git show`.
+5. Understanding conflicts caused by changes to the same file.
+6. Manually resolving conflicts in an HTML file.
+7. Staging resolved files.
+8. Completing a rebase using `git rebase --continue`.
+9. Pushing an updated feature branch to GitHub.
+10. Configuring upstream tracking for a remote branch.
+
+**Final result:** Successfully resolved the rebase conflict, completed the rebase, and pushed the `add-profile-pic` feature branch to GitHub.

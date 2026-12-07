@@ -1,0 +1,26 @@
+S1-T03 | W1D1 | Repo setup and folder structure (project task)
+Branch: day1-git-github / feature/repo-setup
+============================================================
+
+SCOPE (from the sprint workbook)
+Create the pod Git repository; commit the folder structure from TDD section 20 and a README containing the problem statement.
+
+HOW I DO IT
+1. Clone the shared repo and create my own branch.
+2. Create the TDD section 20 folders: ingest, features, detection, budget, workorders, models, api, tests, data (add __init__.py so Git keeps them).
+3. Write README.md: problem statement, 8 features (F-01 to F-08), structure, setup, how to run tests.
+4. Add .gitignore (.env, __pycache__, .venv) and requirements.txt.
+5. Commit in small steps and push the branch.
+
+FILES
+README.md, .gitignore, requirements.txt, ingest/, features/, detection/, budget/, workorders/, models/, api/, tests/, data/
+
+TESTS TO WRITE
+tests/test_structure.py checks that every TDD section 20 path exists.
+
+DONE WHEN
+[ ] Folder structure matches TDD section 20
+[ ] README contains the problem statement
+[ ] Branch is pushed
+
+
