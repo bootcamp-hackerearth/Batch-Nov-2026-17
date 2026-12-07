@@ -1,0 +1,25 @@
+S1-T12 | W1D4 | Model asset and sensor as Python classes (project task)
+Branch: day4-loops-strings / feature/input-cleaning
+============================================================
+
+SCOPE (from the sprint workbook)
+Model table 'asset' (asset_id, name, class, criticality, installed_on) and table 'sensor' as Python classes.
+
+HOW I DO IT
+1. asset: asset_id TEXT (primary key), name TEXT, class TEXT (I or II, the ISO 10816 machine class), criticality TEXT (A, B or C), installed_on DATE.
+2. sensor: sensor_id TEXT (primary key), asset_id TEXT (foreign key to asset), indicator TEXT (vibration_rms, temperature or current), unit TEXT.
+3. 'class' is a reserved word in Python, so the attribute is asset_class.
+4. Use @dataclass and validate allowed values in __post_init__ (raise ValueError for class III, criticality D, unknown indicator).
+5. Put the classes in entities.py (models/ is reserved for the ML code).
+
+FILES
+entities.py, tests/test_entities.py
+
+TESTS TO WRITE
+Create valid Asset and Sensor; invalid class/criticality/indicator raises ValueError.
+
+
+[ ] Both classes match the TDD section 13 fields
+[ ] Invalid values are rejected
+[ ] Tests pass
+

@@ -1,0 +1,36 @@
+S1-T10 | W1D4 | Loops & String Handling (learning notes)
+Branch: day4-loops-strings / feature/input-cleaning
+============================================================
+
+WHAT IT IS
+Loops repeat work over many items; string methods clean and reshape text. Together they handle raw input data.
+
+KEY POINTS (explain in 3 to 5 points)
+1. for loops go through a sequence; while loops repeat until a condition is false.
+2. range(), enumerate() and zip() make loops shorter and safer.
+3. break leaves a loop; continue skips to the next item.
+4. Strings are immutable: methods like strip(), lower(), split(), replace() return a new string.
+5. Slicing (s[2:5]) and f-strings (f"{x}") are used constantly.
+
+KEY TERMS
+- iterable: anything a for loop can go through
+- nested loop: a loop inside a loop
+- slice: part of a sequence s[start:stop]
+- immutable: cannot be changed in place
+
+SMALL EXAMPLE
+sensor_id = "  vib-01 ".strip().upper()   # 'VIB-01'
+for i, value in enumerate([2.1, 2.3, 7.4], start=1):
+    print(i, value)
+
+HOW IT IS USED IN MFG-CP-05
+- Model classes asset and sensor hold names and ids that must be cleaned (trim spaces, consistent case).
+- Ingestion loops over a batch of readings and checks each one.
+- Field named class is a reserved Python word, so I use asset_class in code.
+
+GUIDED HANDS-ON (summary)
+Print a multiplication table with nested loops, write a number-guessing game with attempt counting, write string-cleaning functions.
+
+MY DOUBTS (to ask or resolve)
+- Should sensor ids be case sensitive in our data?
+
