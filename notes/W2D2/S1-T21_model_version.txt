@@ -1,0 +1,25 @@
+S1-T21 | W2D2 | Model the model registry (project task)
+Branch: day7-collections-sorting / feature/collections-summary
+============================================================
+
+SCOPE (from the sprint workbook)
+Model table 'model_version' as a Python class (model registry); fields: version, trained_on_to, threshold, recall_at_budget, precision_test, median_lead_hours, promoted.
+
+HOW I DO IT
+1. version TEXT (primary key), trained_on_to TIMESTAMPTZ, threshold float, recall_at_budget float, precision_test float, median_lead_hours float, promoted bool.
+2. Use @dataclass; keep promoted False by default.
+3. Registry helper: sorted(versions, key=...) to find the best recall_at_budget; Counter/defaultdict if grouping is needed.
+4. The promotion rule R-07 (promote only when recall at budget is higher) is used later in models/train.py.
+5. Check the Project Task cell in the workbook in case it lists one more item (for example the window-features algorithm).
+
+FILES
+entities.py (add ModelVersion), tests/test_entities.py
+
+TESTS TO WRITE
+Create a ModelVersion; best version is picked by recall_at_budget.
+
+
+[ ] Fields match TDD section 13
+[ ] Tests pass
+
+

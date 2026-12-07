@@ -1,0 +1,42 @@
+S1-T19 | W2D2 | Collections Module & Sorting (learning notes)
+Branch: day7-collections-sorting / feature/collections-summary
+============================================================
+
+WHAT IT IS
+The collections module adds smarter containers, and sorted() orders data by any rule.
+
+KEY POINTS (explain in 3 to 5 points)
+1. Counter counts items quickly (Counter(list).most_common(3)).
+2. defaultdict(list) creates a missing key automatically, so grouping is one line.
+3. deque(maxlen=n) keeps only the last n items, perfect for 'last 3 values'.
+4. namedtuple gives tuples readable field names.
+5. sorted(items, key=lambda x: x[...], reverse=True) sorts without changing the original.
+
+KEY TERMS
+- key function: tells sorted what to compare
+- stable sort: equal items keep their original order
+- most_common: the highest counts first
+- maxlen: size limit of a deque
+
+SMALL EXAMPLE
+from collections import Counter, defaultdict, deque
+
+alerts_per_asset = Counter(a["asset_id"] for a in alerts)
+by_asset = defaultdict(list)
+for r in readings:
+    by_asset[r["asset_id"]].append(r)
+
+last3 = deque(maxlen=3)
+newest_first = sorted(alerts, key=lambda a: a["raised_at"], reverse=True)
+
+HOW IT IS USED IN MFG-CP-05
+- model_version (version, trained_on_to, threshold, recall_at_budget, precision_test) is the model registry; versions are compared and sorted.
+- Counter counts false alarms per asset for the false alarm budget (R-05: max 2 per week).
+- deque(maxlen=3) helps check '3 consecutive windows' for R-01, R-02 and R-03.
+
+GUIDED HANDS-ON (summary)
+Count characters with Counter, group records with defaultdict(list), build a word-frequency counter.
+
+MY DOUBTS (to ask or resolve)
+- Is a deque better than a list slice for the last 3 windows?
+
