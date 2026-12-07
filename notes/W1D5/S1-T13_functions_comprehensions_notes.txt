@@ -1,0 +1,39 @@
+S1-T13 | W1D5 | Functions, Scope & Comprehensions (learning notes)
+Branch: day5-functions-comprehensions / feature/rule-functions
+============================================================
+
+WHAT IT IS
+A function packages a piece of logic so I can reuse and test it. Comprehensions build lists or dicts in one readable line.
+
+KEY POINTS (explain in 3 to 5 points)
+1. def name(params): ... return value defines a function; docstrings explain it.
+2. Default and keyword arguments make calls clearer; *args and kwargs accept extra values.
+3. Scope follows LEGB: Local, Enclosing, Global, Built-in; global and nonlocal change outer variables (use sparingly).
+4. A pure function only uses its inputs and has no side effects, which makes it easy to test.
+5. Comprehension: [v for v in values if cond] replaces a loop that builds a list.
+
+KEY TERMS
+- return: sends a value back to the caller
+- lambda: a tiny anonymous function
+- docstring: text in triple quotes describing the function
+- side effect: changing something outside the function
+
+SMALL EXAMPLE
+def is_valid_vibration(value: float) -> bool:
+    """Return True if vibration is within 0-100 mm/s."""
+    return 0 <= value <= 100
+
+values = [2.1, -1, 3.0, 150]
+good = [v for v in values if is_valid_vibration(v)]   # [2.1, 3.0]
+
+HOW IT IS USED IN MFG-CP-05
+- Rule logic (R-01 to R-08) is written as small pure functions so tests T-01 to T-08 can call them directly.
+- The reading model class (sensor_id, ts, value, valid) uses a validity function.
+- Comprehensions filter out invalid readings (R-08) before features are computed.
+
+GUIDED HANDS-ON (summary)
+Refactor the calculator into functions with docstrings, demonstrate local vs global scope, practise comprehensions.
+
+MY DOUBTS (to ask or resolve)
+- When is a comprehension too long to stay readable?
+

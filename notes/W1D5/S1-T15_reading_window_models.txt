@@ -1,0 +1,24 @@
+S1-T15 | W1D5 | Model reading (and window_feature) (project task)
+Branch: day5-functions-comprehensions / feature/rule-functions
+============================================================
+
+SCOPE (from the sprint workbook)
+Model table 'reading' as a Python class (time series); fields: sensor_id, ts, value, valid; PRIMARY KEY (sensor_id, ts). Next table in the workbook cell: window_feature.
+
+HOW I DO IT
+1. reading: sensor_id TEXT, ts TIMESTAMPTZ (use a timezone-aware datetime), value DOUBLE (float), valid BOOLEAN. The pair (sensor_id, ts) is the primary key, so provide a key property returning that tuple.
+2. window_feature: asset_id, window_end, vibration_rms, vibration_peak, vibration_kurtosis, temperature_mean, temperature_slope, current_mean, anomaly_score (anomaly_score may be None until F-04 runs).
+3. Use @dataclass(frozen=True) for Reading so it is hashable and cannot change by accident.
+4. Check the Project Task cell in the workbook for any extra table listed after reading.
+
+FILES
+entities.py (add Reading, WindowFeature), tests/test_entities.py
+
+TESTS TO WRITE
+Two readings with the same (sensor_id, ts) have the same key; a naive datetime is rejected or converted.
+
+
+[ ] Fields and types match TDD section 13
+[ ] Key (sensor_id, ts) works
+[ ] Tests pass
+
