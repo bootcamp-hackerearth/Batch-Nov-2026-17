@@ -1,0 +1,26 @@
+S1-T42 | W3D4 | Enforce R-04 and R-05 (and related rules) (project task)
+Branch: day14-exceptions-files / feature/validation-storage
+============================================================
+
+SCOPE (from the sprint workbook)
+Enforce R-04 Silent sensor after 30 minutes; stuck sensor after 60 minutes of identical values; R-05 False alarm budget: 2 per asset per week; and the other rules listed in the workbook cell.
+
+HOW I DO IT
+1. R-04: sensor_silent after 30 minutes without readings; sensor_stuck after 60 minutes of identical values. Use custom exceptions and type hints on every function.
+2. R-05: count false_alarm alerts per asset in the last 7 days (Counter). If more than 2, raise the anomaly threshold by 0.05 for 7 days (0.70 becomes 0.75) and create a review task.
+3. Make the threshold bump expire after 7 days (store the start time).
+4. Keep every limit in config.py; no magic numbers in the functions.
+5. Check the Project Task cell for R-06, R-07 and R-08 and confirm each is enforced somewhere.
+
+FILES
+detection/health.py, budget/false_alarms.py, tests/test_health.py, tests/test_budget.py
+
+TESTS TO WRITE
+T-06: three false alarms in one week for one asset raises the threshold by 0.05 for 7 days and creates a review task; a stuck sensor is flagged after 60 minutes.
+
+
+[ ] R-04 and R-05 enforced
+[ ] Threshold bump expires
+[ ] T-06 passes
+
+

@@ -1,0 +1,42 @@
+S1-T40 | W3D4 | Exceptions, Context Managers & Type Hints (learning notes)
+Branch: day14-exceptions-files / feature/validation-storage
+============================================================
+
+WHAT IT IS
+Exceptions handle errors cleanly, context managers handle set-up and clean-up, and type hints document what functions expect.
+
+KEY POINTS (explain in 3 to 5 points)
+1. try / except / else / finally: run risky code, handle errors, run on success, always clean up.
+2. Create custom exceptions (class InvalidReadingError(ValueError)) and raise them with clear messages.
+3. with open(path) as f: closes the file automatically; I can write my own with __enter__/__exit__ or contextlib.
+4. Type hints (def f(x: float) -> bool, list[float], Optional[str]) help readers and tools but are not enforced at run time.
+5. Catch specific exceptions; never use a bare except:.
+
+KEY TERMS
+- raise: trigger an exception
+- finally: block that always runs
+- context manager: object used with with
+- Optional[X]: X or None
+
+SMALL EXAMPLE
+class InvalidReadingError(ValueError):
+    pass
+
+def parse_vibration(raw: str) -> float:
+    try:
+        value = float(raw)
+    except ValueError as exc:
+        raise InvalidReadingError(f"not a number: {raw!r}") from exc
+    return value
+
+HOW IT IS USED IN MFG-CP-05
+- R-04: a sensor is silent after 30 minutes and stuck after 60 minutes of identical values.
+- R-05 false alarm budget: more than 2 false alarms per asset per week raises the threshold by 0.05 for 7 days.
+- Unknown sensors and invalid values raise clear errors (later returned as 422 by the API); data files are read with with open(...).
+
+GUIDED HANDS-ON (summary)
+Add validation with try/except/else/finally to the calculator, create InsufficientFundsError and InvalidAmountError, use `with` for files, add type hints.
+
+MY DOUBTS (to ask or resolve)
+- When should a function return an error value instead of raising?
+
