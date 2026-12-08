@@ -1,0 +1,354 @@
+[
+    {
+        "sensor_id": "S-101",
+        "asset_id": "M-100",
+        "indicator": "vibration_rms",
+        "ts": "2026-12-07T12:25:45",
+        "value": 8.0,
+        "valid": true
+    },
+    {
+        "sensor_id": "S-101",
+        "asset_id": "M-100",
+        "indicator": "vibration_rms",
+        "ts": "2026-12-07T12:35:45",
+        "value": 8.2,
+        "valid": true
+    },
+    {
+        "sensor_id": "S-101",
+        "asset_id": "M-100",
+        "indicator": "vibration_rms",
+        "ts": "2026-12-07T12:45:45",
+        "value": 8.5,
+        "valid": true
+    },
+    {
+        "sensor_id": "S-101",
+        "asset_id": "M-100",
+        "indicator": "vibration_rms",
+        "ts": "2026-12-07T12:55:45",
+        "value": 8.7,
+        "valid": true
+    },
+    {
+        "sensor_id": "S-101",
+        "asset_id": "M-100",
+        "indicator": "vibration_rms",
+        "ts": "2026-12-07T13:05:45",
+        "value": 8.4,
+        "valid": true
+    },
+    {
+        "sensor_id": "S-101",
+        "asset_id": "M-100",
+        "indicator": "vibration_rms",
+        "ts": "2026-12-07T13:15:45",
+        "value": 8.8,
+        "valid": true
+    },
+    {
+        "sensor_id": "S-101",
+        "asset_id": "M-100",
+        "indicator": "vibration_rms",
+        "ts": "2026-12-07T13:25:45",
+        "value": 9.0,
+        "valid": true
+    },
+    {
+        "sensor_id": "S-101",
+        "asset_id": "M-100",
+        "indicator": "vibration_rms",
+        "ts": "2026-12-07T13:35:45",
+        "value": 8.6,
+        "valid": true
+    },
+    {
+        "sensor_id": "S-101",
+        "asset_id": "M-100",
+        "indicator": "vibration_rms",
+        "ts": "2026-12-07T13:45:45",
+        "value": 8.9,
+        "valid": true
+    },
+    {
+        "sensor_id": "S-102",
+        "asset_id": "M-100",
+        "indicator": "temperature",
+        "ts": "2026-12-07T12:25:45",
+        "value": 87.0,
+        "valid": true
+    },
+    {
+        "sensor_id": "S-102",
+        "asset_id": "M-100",
+        "indicator": "temperature",
+        "ts": "2026-12-07T12:35:45",
+        "value": 88.0,
+        "valid": true
+    },
+    {
+        "sensor_id": "S-102",
+        "asset_id": "M-100",
+        "indicator": "temperature",
+        "ts": "2026-12-07T12:45:45",
+        "value": 89.0,
+        "valid": true
+    },
+    {
+        "sensor_id": "S-102",
+        "asset_id": "M-100",
+        "indicator": "temperature",
+        "ts": "2026-12-07T12:55:45",
+        "value": 90.0,
+        "valid": true
+    },
+    {
+        "sensor_id": "S-102",
+        "asset_id": "M-100",
+        "indicator": "temperature",
+        "ts": "2026-12-07T13:05:45",
+        "value": 91.0,
+        "valid": true
+    },
+    {
+        "sensor_id": "S-102",
+        "asset_id": "M-100",
+        "indicator": "temperature",
+        "ts": "2026-12-07T13:15:45",
+        "value": 92.0,
+        "valid": true
+    },
+    {
+        "sensor_id": "S-102",
+        "asset_id": "M-100",
+        "indicator": "temperature",
+        "ts": "2026-12-07T13:25:45",
+        "value": 93.0,
+        "valid": true
+    },
+    {
+        "sensor_id": "S-102",
+        "asset_id": "M-100",
+        "indicator": "temperature",
+        "ts": "2026-12-07T13:35:45",
+        "value": 94.0,
+        "valid": true
+    },
+    {
+        "sensor_id": "S-102",
+        "asset_id": "M-100",
+        "indicator": "temperature",
+        "ts": "2026-12-07T13:45:45",
+        "value": 95.0,
+        "valid": true
+    },
+    {
+        "sensor_id": "S-103",
+        "asset_id": "M-100",
+        "indicator": "current",
+        "ts": "2026-12-07T11:45:45",
+        "value": 12.0,
+        "valid": true
+    },
+    {
+        "sensor_id": "S-104",
+        "asset_id": "M-100",
+        "indicator": "vibration_rms",
+        "ts": "2026-12-07T13:45:45",
+        "value": -1.0,
+        "valid": false
+    },
+    {
+        "sensor_id": "S-201",
+        "asset_id": "M-200",
+        "indicator": "vibration_rms",
+        "ts": "2026-12-07T12:25:45",
+        "value": 5.0,
+        "valid": true
+    },
+    {
+        "sensor_id": "S-201",
+        "asset_id": "M-200",
+        "indicator": "vibration_rms",
+        "ts": "2026-12-07T12:35:45",
+        "value": 5.2,
+        "valid": true
+    },
+    {
+        "sensor_id": "S-201",
+        "asset_id": "M-200",
+        "indicator": "vibration_rms",
+        "ts": "2026-12-07T12:45:45",
+        "value": 5.5,
+        "valid": true
+    },
+    {
+        "sensor_id": "S-201",
+        "asset_id": "M-200",
+        "indicator": "vibration_rms",
+        "ts": "2026-12-07T12:55:45",
+        "value": 5.7,
+        "valid": true
+    },
+    {
+        "sensor_id": "S-201",
+        "asset_id": "M-200",
+        "indicator": "vibration_rms",
+        "ts": "2026-12-07T13:05:45",
+        "value": 5.4,
+        "valid": true
+    },
+    {
+        "sensor_id": "S-201",
+        "asset_id": "M-200",
+        "indicator": "vibration_rms",
+        "ts": "2026-12-07T13:15:45",
+        "value": 5.8,
+        "valid": true
+    },
+    {
+        "sensor_id": "S-201",
+        "asset_id": "M-200",
+        "indicator": "vibration_rms",
+        "ts": "2026-12-07T13:25:45",
+        "value": 6.0,
+        "valid": true
+    },
+    {
+        "sensor_id": "S-201",
+        "asset_id": "M-200",
+        "indicator": "vibration_rms",
+        "ts": "2026-12-07T13:35:45",
+        "value": 5.6,
+        "valid": true
+    },
+    {
+        "sensor_id": "S-201",
+        "asset_id": "M-200",
+        "indicator": "vibration_rms",
+        "ts": "2026-12-07T13:45:45",
+        "value": 5.9,
+        "valid": true
+    },
+    {
+        "sensor_id": "S-202",
+        "asset_id": "M-200",
+        "indicator": "temperature",
+        "ts": "2026-12-07T12:25:45",
+        "value": 86.0,
+        "valid": true
+    },
+    {
+        "sensor_id": "S-202",
+        "asset_id": "M-200",
+        "indicator": "temperature",
+        "ts": "2026-12-07T12:35:45",
+        "value": 87.0,
+        "valid": true
+    },
+    {
+        "sensor_id": "S-202",
+        "asset_id": "M-200",
+        "indicator": "temperature",
+        "ts": "2026-12-07T12:45:45",
+        "value": 88.0,
+        "valid": true
+    },
+    {
+        "sensor_id": "S-202",
+        "asset_id": "M-200",
+        "indicator": "temperature",
+        "ts": "2026-12-07T12:55:45",
+        "value": 89.0,
+        "valid": true
+    },
+    {
+        "sensor_id": "S-202",
+        "asset_id": "M-200",
+        "indicator": "temperature",
+        "ts": "2026-12-07T13:05:45",
+        "value": 90.0,
+        "valid": true
+    },
+    {
+        "sensor_id": "S-202",
+        "asset_id": "M-200",
+        "indicator": "temperature",
+        "ts": "2026-12-07T13:15:45",
+        "value": 91.0,
+        "valid": true
+    },
+    {
+        "sensor_id": "S-202",
+        "asset_id": "M-200",
+        "indicator": "temperature",
+        "ts": "2026-12-07T13:25:45",
+        "value": 92.0,
+        "valid": true
+    },
+    {
+        "sensor_id": "S-202",
+        "asset_id": "M-200",
+        "indicator": "temperature",
+        "ts": "2026-12-07T13:35:45",
+        "value": 93.0,
+        "valid": true
+    },
+    {
+        "sensor_id": "S-202",
+        "asset_id": "M-200",
+        "indicator": "temperature",
+        "ts": "2026-12-07T13:45:45",
+        "value": 94.0,
+        "valid": true
+    },
+    {
+        "sensor_id": "S-203",
+        "asset_id": "M-200",
+        "indicator": "current",
+        "ts": "2026-12-07T13:25:45",
+        "value": 8.0,
+        "valid": true
+    },
+    {
+        "sensor_id": "S-203",
+        "asset_id": "M-200",
+        "indicator": "current",
+        "ts": "2026-12-07T13:35:45",
+        "value": 8.2,
+        "valid": true
+    },
+    {
+        "sensor_id": "S-203",
+        "asset_id": "M-200",
+        "indicator": "current",
+        "ts": "2026-12-07T13:45:45",
+        "value": 8.1,
+        "valid": true
+    },
+    {
+        "sensor_id": "5",
+        "asset_id": "5000",
+        "indicator": "vibration_rms",
+        "ts": "2026-12-07T13:17:00",
+        "value": 6.5,
+        "valid": true
+    },
+    {
+        "sensor_id": "5",
+        "asset_id": "5000",
+        "indicator": "vibration_rms",
+        "ts": "2026-12-07T13:50:00",
+        "value": 6.5,
+        "valid": true
+    },
+    {
+        "sensor_id": "5",
+        "asset_id": "5000",
+        "indicator": "vibration_rms",
+        "ts": "2026-12-07T14:19:48",
+        "value": 6.5,
+        "valid": true
+    }
+]
