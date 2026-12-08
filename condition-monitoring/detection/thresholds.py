@@ -4,7 +4,6 @@ from datetime import datetime
 from config import TEMP_LIMIT_C, VIB_LIMIT_CLASS_I, VIB_LIMIT_CLASS_II
 from models.entities import WindowFeature
 
-
 def threshold_conditions(feature: WindowFeature, machine_class: str) -> list[str]:
     vibration_limit = VIB_LIMIT_CLASS_I if machine_class == "I" else VIB_LIMIT_CLASS_II
     conditions = []

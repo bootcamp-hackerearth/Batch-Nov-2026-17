@@ -1,0 +1,118 @@
+[
+    {
+        "asset_id": "M-100",
+        "name": "Main Motor",
+        "class": "II",
+        "criticality": "A",
+        "installed_on": "2024-01-10",
+        "sensors": [
+            {
+                "sensor_id": "S-101",
+                "indicator": "vibration_rms",
+                "unit": "mm/s"
+            },
+            {
+                "sensor_id": "S-102",
+                "indicator": "temperature",
+                "unit": "\u00b0C"
+            },
+            {
+                "sensor_id": "S-103",
+                "indicator": "current",
+                "unit": "A"
+            },
+            {
+                "sensor_id": "S-104",
+                "indicator": "vibration_rms",
+                "unit": "mm/s"
+            },
+            {
+                "sensor_id": "S-204",
+                "indicator": "current",
+                "unit": "A"
+            }
+        ]
+    },
+    {
+        "asset_id": "M-200",
+        "name": "Production Motor",
+        "class": "I",
+        "criticality": "B",
+        "installed_on": "2024-03-15",
+        "sensors": [
+            {
+                "sensor_id": "S-201",
+                "indicator": "vibration_rms",
+                "unit": "mm/s"
+            },
+            {
+                "sensor_id": "S-202",
+                "indicator": "temperature",
+                "unit": "\u00b0C"
+            },
+            {
+                "sensor_id": "S-203",
+                "indicator": "current",
+                "unit": "A"
+            }
+        ]
+    },
+    {
+        "asset_id": "M-100",
+        "name": "Main Motor",
+        "class": "II",
+        "criticality": "A",
+        "installed_on": "2024-01-10",
+        "sensors": [
+            {
+                "sensor_id": "S-101",
+                "indicator": "vibration_rms",
+                "unit": "mm/s"
+            },
+            {
+                "sensor_id": "S-102",
+                "indicator": "temperature",
+                "unit": "\u00b0C"
+            },
+            {
+                "sensor_id": "S-103",
+                "indicator": "current",
+                "unit": "A"
+            },
+            {
+                "sensor_id": "S-104",
+                "indicator": "vibration_rms",
+                "unit": "mm/s"
+            },
+            {
+                "sensor_id": "S-204",
+                "indicator": "current",
+                "unit": "A"
+            }
+        ]
+    },
+    {
+        "asset_id": "M-200",
+        "name": "Production Motor",
+        "class": "I",
+        "criticality": "B",
+        "installed_on": "2024-03-15",
+        "sensors": [
+            {
+                "sensor_id": "S-201",
+                "indicator": "vibration_rms",
+                "unit": "mm/s"
+            },
+            {
+                "sensor_id": "S-202",
+                "indicator": "temperature",
+                "unit": "\u00b0C"
+            },
+            {
+                "sensor_id": "S-203",
+                "indicator": "current",
+                "unit": "A"
+            }
+        ]
+    }
+]

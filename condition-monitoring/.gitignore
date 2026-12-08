@@ -1,8 +1,7 @@
+.venv/
 __pycache__/
-*.py[cod]
 .pytest_cache/
 .mypy_cache/
-.venv/
-venv/
+*.py[cod]
 .env
 *.log

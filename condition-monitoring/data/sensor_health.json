@@ -1,0 +1,58 @@
+[
+    {
+        "sensor_id": "S-101",
+        "asset_id": "M-100",
+        "indicator": "vibration_rms",
+        "health_status": "healthy",
+        "checked_at": "2026-12-06T10:15:53"
+    },
+    {
+        "sensor_id": "S-102",
+        "asset_id": "M-100",
+        "indicator": "temperature",
+        "health_status": "healthy",
+        "checked_at": "2026-12-06T10:15:53"
+    },
+    {
+        "sensor_id": "S-103",
+        "asset_id": "M-100",
+        "indicator": "current",
+        "health_status": "sensor_silent",
+        "checked_at": "2026-12-06T10:15:53"
+    },
+    {
+        "sensor_id": "S-104",
+        "asset_id": "M-100",
+        "indicator": "vibration_rms",
+        "health_status": "sensor_silent",
+        "checked_at": "2026-12-06T10:15:53"
+    },
+    {
+        "sensor_id": "S-204",
+        "asset_id": "M-100",
+        "indicator": "current",
+        "health_status": "sensor_stuck",
+        "checked_at": "2026-12-06T10:15:53"
+    },
+    {
+        "sensor_id": "S-201",
+        "asset_id": "M-200",
+        "indicator": "vibration_rms",
+        "health_status": "healthy",
+        "checked_at": "2026-12-06T10:15:53"
+    },
+    {
+        "sensor_id": "S-202",
+        "asset_id": "M-200",
+        "indicator": "temperature",
+        "health_status": "healthy",
+        "checked_at": "2026-12-06T10:15:53"
+    },
+    {
+        "sensor_id": "S-203",
+        "asset_id": "M-200",
+        "indicator": "current",
+        "health_status": "healthy",
+        "checked_at": "2026-12-06T10:15:53"
+    }
+]

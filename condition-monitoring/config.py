@@ -6,8 +6,7 @@ from pathlib import Path
 BASE_DIR = Path(__file__).resolve().parent
 DATA_DIR = BASE_DIR / "data"
 
-# The Sprint 1 CLI uses JSON files. DATABASE_URL is retained as a configuration
-# key because it is explicitly listed in the supplied trainee task.
+
 DATABASE_URL = os.getenv("DATABASE_URL", "json://data")
 
 VIB_LIMIT_CLASS_II = float(os.getenv("VIB_LIMIT_CLASS_II", "7.1"))
@@ -25,4 +24,5 @@ DATA_FILES = {
     "failures": DATA_DIR / "failures.json",
     "work_orders": DATA_DIR / "work_orders.json",
     "model_versions": DATA_DIR / "model_versions.json",
+    "sensor_health": DATA_DIR / "sensor_health.json",
 }

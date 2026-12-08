@@ -1,5 +1,3 @@
-"""Feature calculations for a simple 60-minute reading window."""
-
 from datetime import datetime
 from functools import wraps
 from statistics import mean
@@ -10,22 +8,26 @@ F = TypeVar("F", bound=Callable)
 
 
 def timed(function: F) -> F:
-    """A small decorator that reports how long a function takes."""
+    
     @wraps(function)
     def wrapper(*args, **kwargs):
         from time import perf_counter
         start = perf_counter()
+        
         result = function(*args, **kwargs)
+         # Calculate the total execution time.
         elapsed = perf_counter() - start
+        
         print(f"[timing] {function.__name__}: {elapsed:.6f} seconds")
         return result
-    return wrapper  # type: ignore[return-value]
+    return wrapper  
 
 
 def _kurtosis(values: list[float]) -> float:
     if len(values) < 2:
         return 0.0
     average = mean(values)
+    # Calculate variance to measure how much readings vary from the average.
     variance = mean([(value - average) ** 2 for value in values])
     if variance == 0:
         return 0.0
@@ -38,8 +40,11 @@ def _temperature_slope(values: list[tuple[datetime, float]]) -> float:
     if len(values) < 2:
         return 0.0
     start = min(item[0] for item in values)
+    # Convert timestamps into hours
     xs = [(item[0] - start).total_seconds() / 3600 for item in values]
+    # Extract the temperature values from the readings.
     ys = [item[1] for item in values]
+    # Calculate the average time and average temperature.
     x_mean, y_mean = mean(xs), mean(ys)
     denominator = sum((x - x_mean) ** 2 for x in xs)
     if denominator == 0:
@@ -49,16 +54,23 @@ def _temperature_slope(values: list[tuple[datetime, float]]) -> float:
 
 @timed
 def calculate_window_features(asset_id: str, readings: list[dict]) -> WindowFeature:
-    """Calculate mean, peak, kurtosis, temperature mean/slope and current mean."""
+    
     valid = [item for item in readings if item.get("valid", True)]
+     # extracts only vibration RMS readings
     vibration = [float(item["value"]) for item in valid if item["indicator"] == "vibration_rms"]
+     # Extract temperature timestamps and values.
     temperatures = [
         (datetime.fromisoformat(item["ts"]), float(item["value"]))
+         #Extract temperature values
         for item in valid if item["indicator"] == "temperature"
     ]
+  
     currents = [float(item["value"]) for item in valid if item["indicator"] == "current"]
 
     all_times = [datetime.fromisoformat(item["ts"]) for item in valid]
+    # Find the latest timestamp to identify the end of the reading window.
+# Convert the latest timestamp into ISO format.
+# If no valid readings are available, use the current system timestamp
     window_end = max(all_times).isoformat() if all_times else datetime.now().isoformat()
 
     return WindowFeature(

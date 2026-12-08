@@ -43,33 +43,247 @@ def _print_assets() -> None:
         print(f"{asset['asset_id']} | {asset['name']} | Class {asset.get('class', 'II')} | Criticality {asset.get('criticality', 'C')}")
 
 
+"""Generate dynamic demo data for Predictive Maintenance & Condition Monitoring."""
+
+from datetime import datetime, timedelta
+
+DEMO_SENSOR_IDS = {
+    "S-101", "S-102", "S-103", "S-104",
+    "S-201", "S-202", "S-203","S-204"
+}
+
+
+
 def load_demo_data() -> None:
-    """Load repeatable sample machines, sensors, readings and one labelled failure."""
-    now = _now()
-    assets = [
-        {"asset_id": "M-100", "name": "Main Motor", "class": "II", "criticality": "A", "installed_on": "2024-01-10",
-         "sensors": [{"sensor_id": "S-101", "indicator": "vibration_rms", "unit": "mm/s"}, {"sensor_id": "S-102", "indicator": "temperature", "unit": "°C"}, {"sensor_id": "S-103", "indicator": "current", "unit": "A"}]},
-        {"asset_id": "M-200", "name": "Cooling Pump", "class": "I", "criticality": "B", "installed_on": "2023-08-15",
-         "sensors": [{"sensor_id": "S-201", "indicator": "vibration_rms", "unit": "mm/s"}, {"sensor_id": "S-202", "indicator": "temperature", "unit": "°C"}, {"sensor_id": "S-203", "indicator": "current", "unit": "A"}]},
+    """Load demo assets and sensor readings."""
+
+    now = datetime.now().replace(microsecond=0)
+
+    # --------------------------------------------------
+    # 1. Create demo assets
+    # --------------------------------------------------
+
+    demo_assets = [
+        {
+            "asset_id": "M-100",
+            "name": "Main Motor",
+            "class": "II",
+            "criticality": "A",
+            "installed_on": "2024-01-10",
+            "sensors": [
+                {"sensor_id": "S-101", "indicator": "vibration_rms", "unit": "mm/s"},
+                {"sensor_id": "S-102", "indicator": "temperature", "unit": "°C"},
+                {"sensor_id": "S-103", "indicator": "current", "unit": "A"},
+                {"sensor_id": "S-104", "indicator": "vibration_rms", "unit": "mm/s"},
+                {"sensor_id": "S-204", "indicator": "current", "unit": "A"}
+            ]
+        },
+        {
+            "asset_id": "M-200",
+            "name": "Production Motor",
+            "class": "I",
+            "criticality": "B",
+            "installed_on": "2024-03-15",
+            "sensors": [
+                {"sensor_id": "S-201", "indicator": "vibration_rms", "unit": "mm/s"},
+                {"sensor_id": "S-202", "indicator": "temperature", "unit": "°C"},
+                {"sensor_id": "S-203", "indicator": "current", "unit": "A"}
+            ]
+        }
     ]
+
+    # Preserve other assets and replace demo assets.
+    assets = load_records("assets")
+    demo_asset_ids = {"M-100", "M-200"}
+
+    assets = [
+        asset for asset in assets
+        if asset.get("asset_id") not in demo_asset_ids
+    ]
+
+    assets.extend(demo_assets)
     save_records("assets", assets)
+
+    
+    assets.extend(demo_assets)
+    save_records("assets", assets)
+
+    # --------------------------------------------------
+    # Reset previous alerts for demo assets
+    # --------------------------------------------------
+
+    existing_alerts = load_records("alerts")
+
+    existing_alerts = [
+        alert for alert in existing_alerts
+        if alert.get("asset_id") not in demo_asset_ids
+    ]
+
+    save_records("alerts", existing_alerts)
+  # --------------------------------------------------
+    # 2. Remove previous readings for demo sensors
+    # --------------------------------------------------
+
+    existing_readings = load_records("readings")
+
+    existing_readings = [
+        reading for reading in existing_readings
+        if reading.get("sensor_id") not in DEMO_SENSOR_IDS
+    ]
+
+    save_records("readings", existing_readings)
+
+
+    save_records("readings", existing_readings)
+
+    # --------------------------------------------------
+    # 3. Generate dynamic sensor readings
+    # --------------------------------------------------
+
     readings = []
-    for window in range(3):
-        timestamp = (now - timedelta(minutes=20 - window * 10)).isoformat()
-        readings.extend([
-            Reading("S-101", "M-100", "vibration_rms", timestamp, 7.8),
-            Reading("S-102", "M-100", "temperature", timestamp, 88.0),
-            Reading("S-103", "M-100", "current", timestamp, 12.0),
-            Reading("S-201", "M-200", "vibration_rms", timestamp, 2.5),
-            Reading("S-202", "M-200", "temperature", timestamp, 60.0),
-            Reading("S-203", "M-200", "current", timestamp, 8.0),
-        ])
-    readings.append(Reading("S-104", "M-100", "vibration_rms", now.isoformat(), -1.0))
+
+    def add_reading(
+        sensor_id: str,
+        asset_id: str,
+        indicator: str,
+        minutes_ago: int,
+        value: float
+    ) -> None:
+        """Create a reading using a timestamp relative to now."""
+
+        timestamp = (now - timedelta(minutes=minutes_ago)).isoformat()
+
+        readings.append(
+            Reading(
+                sensor_id=sensor_id,
+                asset_id=asset_id,
+                indicator=indicator,
+                ts=timestamp,
+                value=value
+            )
+        )
+
+    # --------------------------------------------------
+    # M-100: CLASS II - HIGH VIBRATION
+    # Threshold = 7.1 mm/s
+    # --------------------------------------------------
+
+    class_ii_vibration = [
+        8.0, 8.2, 8.5, 8.7, 8.4,
+        8.8, 9.0, 8.6, 8.9
+    ]
+
+    for minutes_ago, value in zip(
+        range(80, -1, -10),
+        class_ii_vibration
+    ):
+        add_reading(
+            "S-101", "M-100", "vibration_rms",
+            minutes_ago, value
+        )
+
+    # --------------------------------------------------
+    # M-100: CLASS II - HIGH TEMPERATURE
+    # Threshold = 85°C
+    # --------------------------------------------------
+
+    class_ii_temperature = [
+        87.0, 88.0, 89.0, 90.0, 91.0,
+        92.0, 93.0, 94.0, 95.0
+    ]
+
+    for minutes_ago, value in zip(
+        range(80, -1, -10),
+        class_ii_temperature
+    ):
+        add_reading(
+            "S-102", "M-100", "temperature",
+            minutes_ago, value
+        )
+
+    # --------------------------------------------------
+    # M-100: S-103 - SILENT SENSOR
+    # --------------------------------------------------
+
+    add_reading("S-103", "M-100", "current", 120, 12.0)
+
+    # --------------------------------------------------
+    # M-100: S-104 - INVALID READING
+    # --------------------------------------------------
+
+    add_reading("S-104", "M-100", "vibration_rms", 0, -1.0)
+    # --------------------------------------------------
+    # M-100: S-204 - STUCK SENSOR
+    # Same value repeated for more than 60 minutes
+    # --------------------------------------------------
+
+    stuck_value = 15.0
+
+    for minutes_ago in range(80, -1, -10):
+        add_reading(
+            "S-204",
+            "M-100",
+            "current",
+            minutes_ago,
+            stuck_value
+        )
+    # --------------------------------------------------
+    # M-200: CLASS I - HIGH VIBRATION
+    # Threshold = 4.5 mm/s
+    # --------------------------------------------------
+
+    class_i_vibration = [
+        5.0, 5.2, 5.5, 5.7, 5.4,
+        5.8, 6.0, 5.6, 5.9
+    ]
+
+    for minutes_ago, value in zip(
+        range(80, -1, -10),
+        class_i_vibration
+    ):
+        add_reading(
+            "S-201", "M-200", "vibration_rms",
+            minutes_ago, value
+        )
+
+    # --------------------------------------------------
+    # M-200: CLASS I - HIGH TEMPERATURE
+    # Threshold = 85°C
+    # --------------------------------------------------
+
+    class_i_temperature = [
+        86.0, 87.0, 88.0, 89.0, 90.0,
+        91.0, 92.0, 93.0, 94.0
+    ]
+
+    for minutes_ago, value in zip(
+        range(80, -1, -10),
+        class_i_temperature
+    ):
+        add_reading(
+            "S-202", "M-200", "temperature",
+            minutes_ago, value
+        )
+
+    # --------------------------------------------------
+    # M-200: S-203 - HEALTHY CURRENT SENSOR
+    # --------------------------------------------------
+
+    add_reading("S-203", "M-200", "current", 20, 8.0)
+    add_reading("S-203", "M-200", "current", 10, 8.2)
+    add_reading("S-203", "M-200", "current", 0, 8.1)
+
+    # --------------------------------------------------
+    # 4. Save readings through ingestion module
+    # --------------------------------------------------
+    # 4. Save readings through the ingestion module
+
     accepted, invalid = ingest_readings(readings)
-    failures = load_records("failures")
-    failures.append({"failure_id": "F-DEMO-01", "asset_id": "M-100", "failed_at": (now + timedelta(days=2)).isoformat(), "failure_mode": "bearing"})
-    save_records("failures", failures)
-    print(f"Demo data loaded: {accepted} valid readings and {invalid} invalid reading(s).")
+
+    print(
+        f"Demo data loaded. Readings accepted: {accepted}; "
+        f"invalid readings: {invalid}."
+    )
 
 
 def add_asset() -> None:
@@ -148,34 +362,117 @@ def _asset_windows(asset: dict) -> list:
     return features
 
 
+
 def analyse_assets() -> None:
-    assets, alerts = load_records("assets"), load_records("alerts")
+    """Analyse asset readings and generate condition alerts."""
+
+    assets = load_records("assets")
+    alerts = load_records("alerts")
+
     created = 0
+
     for asset in assets:
+
         windows = _asset_windows(asset)
+
         if not windows:
             continue
-        vibration_states, temperature_states, anomaly_states = [], [], []
-        indicators_by_window = []
-        threshold, expiry = threshold_for_asset(alerts, asset["asset_id"], ANOMALY_SCORE, _now())
+
+        vibration_states = []
+        temperature_states = []
+        anomaly_states = []
+
+        threshold, expiry = threshold_for_asset(
+            alerts,
+            asset["asset_id"],
+            ANOMALY_SCORE,
+            _now()
+        )
+
+        # Check every feature window
         for feature in windows:
-            conditions = threshold_conditions(feature, asset.get("class", "II"))
-            indicators_by_window.append(conditions)
-            vibration_states.append("vibration_rms" in conditions)
-            temperature_states.append("temperature" in conditions)
-            anomaly_states.append(is_anomalous(calculate_anomaly_score(feature, asset.get("class", "II")), threshold))
-        for indicator, states in [("vibration_rms", vibration_states), ("temperature", temperature_states), ("anomaly_score", anomaly_states)]:
-            if has_three_consecutive(states) and not any(a.get("asset_id") == asset["asset_id"] and a.get("indicator") == indicator and a.get("status") in {"new", "confirmed"} for a in alerts):
-                alerts.append({"alert_id": f"AL-{uuid4().hex[:8].upper()}", "asset_id": asset["asset_id"],
-                               "type": "anomaly" if indicator == "anomaly_score" else "threshold", "indicator": indicator,
-                               "raised_at": windows[-1].window_end, "status": "new", "work_order_id": None,
-                               "threshold_used": threshold, "threshold_expires": expiry})
-                created += 1
-        if count_false_alarms(alerts, asset["asset_id"], _now()) > 2:
-            alerts.append({"alert_id": f"RV-{uuid4().hex[:8].upper()}", "asset_id": asset["asset_id"],
-                           "type": "false_alarm_review", "indicator": "all", "raised_at": _now().isoformat(),
-                           "status": "review_required", "work_order_id": None})
+
+            conditions = threshold_conditions(
+                feature,
+                asset.get("class", "II")
+            )
+
+            vibration_states.append(
+                "vibration_rms" in conditions
+            )
+
+            temperature_states.append(
+                "temperature" in conditions
+            )
+
+            score = calculate_anomaly_score(
+                feature,
+                asset.get("class", "II")
+            )
+
+            anomaly_states.append(
+                is_anomalous(score, threshold)
+            )
+
+        # Check three consecutive windows
+        alert_checks = [
+            ("vibration_rms", vibration_states, "threshold"),
+            ("temperature", temperature_states, "threshold"),
+            ("anomaly_score", anomaly_states, "anomaly")
+        ]
+
+        for indicator, states, alert_type in alert_checks:
+
+            if not has_three_consecutive(states):
+                continue
+
+            # Prevent duplicate active alerts
+            already_exists = any(
+                alert.get("asset_id") == asset["asset_id"]
+                and alert.get("indicator") == indicator
+                and alert.get("type") == alert_type
+                and alert.get("status") in {"new", "confirmed"}
+                for alert in alerts
+            )
+
+            if already_exists:
+                continue
+
+            new_alert = {
+                "alert_id": f"AL-{uuid4().hex[:8].upper()}",
+                "asset_id": asset["asset_id"],
+                "type": alert_type,
+                "indicator": indicator,
+                "raised_at": windows[-1].window_end,
+                "status": "new",
+                "work_order_id": None,
+                "threshold_used": threshold,
+                "threshold_expires": expiry
+            }
+
+            alerts.append(new_alert)
+            created += 1
+
+        # Check false alarm budget
+        if count_false_alarms(
+            alerts,
+            asset["asset_id"],
+            _now()
+        ) > 2:
+
+            alerts.append({
+                "alert_id": f"RV-{uuid4().hex[:8].upper()}",
+                "asset_id": asset["asset_id"],
+                "type": "false_alarm_review",
+                "indicator": "all",
+                "raised_at": _now().isoformat(),
+                "status": "review_required",
+                "work_order_id": None
+            })
+
+    # Save all alerts
     save_records("alerts", alerts)
+
     print(f"Analysis complete. New condition alerts: {created}.")
 
 
@@ -199,17 +496,106 @@ def show_alerts() -> None:
 
 
 def check_health() -> None:
+    """Check all registered sensor health and save current health records."""
+
+    # 1. Load existing application data
     readings = load_records("readings")
-    sensors = {s["sensor_id"]: [] for a in load_records("assets") for s in a.get("sensors", [])}
-    for reading in readings:
-        sensors.setdefault(reading["sensor_id"], []).append(reading)
+    assets = load_records("assets")
+    alerts = load_records("alerts")
+
+    sensors = {}
+
+    # 2. Register all sensors from registered assets
+    for asset in assets:
+        for sensor in asset.get("sensors", []):
+            sensors[str(sensor["sensor_id"])] = {
+                "asset_id": asset["asset_id"],
+                "indicator": sensor["indicator"],
+                "readings": []
+            }
+
     if not sensors:
         print("No registered sensors found.")
         return
-    for sensor_id, sensor_readings in sensors.items():
-        issues = check_sensor_health(sensor_readings, _now())
-        print(f"{sensor_id}: {', '.join(issues) if issues else 'healthy'}")
 
+    # 3. Group readings according to sensor ID
+    for reading in readings:
+        sensor_id = str(reading.get("sensor_id"))
+
+        if sensor_id in sensors:
+            sensors[sensor_id]["readings"].append(reading)
+
+    # 4. Prepare health records
+    health_records = []
+    created = 0
+    checked_at = _now()
+
+    # 5. Check every registered sensor
+    for sensor_id, sensor in sensors.items():
+
+        issues = check_sensor_health(
+            sensor["readings"],
+            checked_at
+        )
+
+        # 6. Determine current health status
+        if "sensor_stuck" in issues:
+            status = "sensor_stuck"
+        elif "sensor_silent" in issues:
+            status = "sensor_silent"
+        else:
+            status = "healthy"
+
+        print(f"{sensor_id}: {status}")
+
+        # Store current health status
+        health_records.append({
+            "sensor_id": sensor_id,
+            "asset_id": sensor["asset_id"],
+            "indicator": sensor["indicator"],
+            "health_status": status,
+            "checked_at": checked_at.isoformat()
+        })
+
+        # 7. Create alerts for unhealthy sensors
+        for issue in issues:
+
+            # Check whether an active alert already exists
+            duplicate = any(
+                str(alert.get("sensor_id")) == sensor_id
+                and alert.get("type") == issue
+                and alert.get("status") in ("new", "confirmed")
+                for alert in alerts
+            )
+
+            if duplicate:
+                continue
+
+            # Create a new sensor health alert
+            alerts.append({
+                "alert_id": f"AL-{uuid4().hex[:8].upper()}",
+                "asset_id": sensor["asset_id"],
+                "sensor_id": sensor_id,
+                "type": issue,
+                "indicator": sensor["indicator"],
+                "raised_at": checked_at.isoformat(),
+                "status": "new",
+                "work_order_id": None
+            })
+
+            created += 1
+
+    # 8. Save sensor health records and alerts
+    health_file = DATA_FILES["sensor_health"]
+
+    print("\nSaving sensor health records...")
+    print("Target file:", health_file)
+
+    save_records("sensor_health", health_records)
+    save_records("alerts", alerts)
+
+    print("\nSensor health records updated:", len(health_records))
+    print("New sensor health alerts created:", created)
 
 def confirm_alert_and_create_order() -> None:
     alerts, assets, orders = load_records("alerts"), load_records("assets"), load_records("work_orders")
@@ -272,14 +658,55 @@ def update_work_order() -> None:
     save_records("work_orders", orders); print(f"{order['work_order_id']} updated to {status}.")
 
 
+
 def record_failure() -> None:
+
+    orders = load_records("work_orders")
+
+    if not orders:
+        print("No work orders found.")
+        return
+
+    work_order_id = _prompt("Work Order ID").strip()
+
+    # Find the work order using its ID
+    order = next(
+        (
+            o for o in orders
+            if o["work_order_id"].lower() == work_order_id.lower()
+        ),
+        None
+    )
+
+    if not order:
+        print("Work Order not found.")
+        return
+
+    # Check whether the work order is already completed
+    if order.get("status", "").upper() == "COMPLETED":
+        print(
+            "ALERT: This work order is already completed "
+            "and cannot be marked as a failure."
+        )
+        return
+
+    # Record failure only if the work order is not completed
     failures = load_records("failures")
-    asset_id = _prompt("Asset ID")
-    if not _find_asset(asset_id): print("Asset not found."); return
-    failures.append({"failure_id": f"F-{uuid4().hex[:8].upper()}", "asset_id": asset_id,
-                     "failed_at": _prompt("Failure timestamp ISO format", _now().isoformat()),
-                     "failure_mode": _prompt("Failure mode", "unknown")})
-    save_records("failures", failures); print("Failure event recorded for model evaluation.")
+
+    failures.append({
+        "failure_id": f"F-{uuid4().hex[:8].upper()}",
+        "asset_id": order["asset_id"],
+        "failed_at": _prompt(
+            "Failure timestamp ISO format",
+            _now().isoformat()
+        ),
+        "failure_mode": _prompt("Failure mode", "unknown")
+    })
+
+    save_records("failures", failures)
+
+    print("Failure event recorded for model evaluation.")
+
 
 
 def show_evaluation() -> None:

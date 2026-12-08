@@ -10,8 +10,6 @@ def reading_batch(readings: Iterable[Reading]) -> Iterator[Reading]:
     """Yield validated readings one at a time instead of making another list."""
     for reading in readings:
         yield validate_reading(reading)
-
-
 def ingest_readings(readings: Iterable[Reading]) -> tuple[int, int]:
     existing = load_records("readings")
     accepted = 0

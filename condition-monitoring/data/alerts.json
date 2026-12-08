@@ -1,0 +1,68 @@
+[
+    {
+        "alert_id": "AL-BB09F87B",
+        "asset_id": "M-100",
+        "type": "threshold",
+        "indicator": "vibration_rms",
+        "raised_at": "2026-12-07T14:15:34",
+        "status": "new",
+        "work_order_id": null,
+        "threshold_used": 0.7,
+        "threshold_expires": null
+    },
+    {
+        "alert_id": "AL-1D36139B",
+        "asset_id": "M-100",
+        "type": "threshold",
+        "indicator": "temperature",
+        "raised_at": "2026-12-07T14:15:34",
+        "status": "new",
+        "work_order_id": null,
+        "threshold_used": 0.7,
+        "threshold_expires": null
+    },
+    {
+        "alert_id": "AL-04627BAF",
+        "asset_id": "M-100",
+        "type": "anomaly",
+        "indicator": "anomaly_score",
+        "raised_at": "2026-12-07T14:15:34",
+        "status": "new",
+        "work_order_id": null,
+        "threshold_used": 0.7,
+        "threshold_expires": null
+    },
+    {
+        "alert_id": "AL-CEE2A6F6",
+        "asset_id": "M-200",
+        "type": "threshold",
+        "indicator": "vibration_rms",
+        "raised_at": "2026-12-07T14:15:34",
+        "status": "new",
+        "work_order_id": null,
+        "threshold_used": 0.7,
+        "threshold_expires": null
+    },
+    {
+        "alert_id": "AL-F5B1B656",
+        "asset_id": "M-200",
+        "type": "threshold",
+        "indicator": "temperature",
+        "raised_at": "2026-12-07T14:15:34",
+        "status": "new",
+        "work_order_id": null,
+        "threshold_used": 0.7,
+        "threshold_expires": null
+    },
+    {
+        "alert_id": "AL-A07A26A5",
+        "asset_id": "M-200",
+        "type": "anomaly",
+        "indicator": "anomaly_score",
+        "raised_at": "2026-12-07T14:15:34",
+        "status": "new",
+        "work_order_id": null,
+        "threshold_used": 0.7,
+        "threshold_expires": null
+    }
+]
