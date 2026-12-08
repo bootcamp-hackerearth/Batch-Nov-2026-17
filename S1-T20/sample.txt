@@ -1,0 +1,4 @@
+python is a programming language
+python is used for data analysis
+data analysis is useful
+learn python for programming
