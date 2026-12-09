@@ -1,0 +1,9 @@
+feature_id,title,user_story,acceptance_criteria
+F-01,Sensor ingestion,"As a reliability engineer I want validated sensor readings stored against assets and timestamps","Known sensor and required fields; invalid physical values retained as invalid"
+F-02,Feature windows,"As a reliability engineer I want one-hour features refreshed every ten minutes","Mean, peak, kurtosis, temperature mean and slope, current mean are calculated"
+F-03,Threshold alerts,"As a reliability engineer I want persistent threshold breaches to raise alerts","Configured class vibration or temperature threshold exceeded for three windows"
+F-04,Anomaly model,"As a reliability engineer I want per-asset anomaly scores","Isolation Forest uses at least 14 days of healthy data"
+F-05,False alarm budget,"As a planner I want false alarms limited per asset per week","More than two false alarms raises threshold by 0.05 for seven days and requires review"
+F-06,Sensor health,"As a reliability engineer I want silent and stuck sensors flagged","Silent after 30 minutes; stuck after 60 minutes of identical values"
+F-07,Work order,"As a planner I want confirmed alerts converted to work orders","A due in 24h; B due in 72h; C due in 7 days"
+F-08,Model evaluation,"As plant management I want model performance measured against labelled failures","Precision, recall, false alarms, median lead time and promotion decision reported"

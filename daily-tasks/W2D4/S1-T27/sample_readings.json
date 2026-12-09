@@ -1,0 +1,23 @@
+[
+    {
+        "sensor_id": "S-101",
+        "asset_id": "M-101",
+        "indicator": "vibration_rms",
+        "value": 4.8,
+        "ts": "2026-12-08T10:00:00+00:00"
+    },
+    {
+        "sensor_id": "S-102",
+        "asset_id": "M-101",
+        "indicator": "temperature",
+        "value": 72.5,
+        "ts": "2026-12-08T10:00:00+00:00"
+    },
+    {
+        "sensor_id": "S-103",
+        "asset_id": "M-101",
+        "indicator": "current",
+        "value": 12.4,
+        "ts": "2026-12-08T10:00:00+00:00"
+    }
+]

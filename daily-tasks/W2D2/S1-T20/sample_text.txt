@@ -1,0 +1,3 @@
+Predictive maintenance monitors machine vibration and temperature.
+Condition monitoring helps maintenance teams identify abnormal vibration.
+A reliable sensor provides readings for the asset condition monitoring system.

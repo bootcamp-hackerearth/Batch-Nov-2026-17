@@ -1,0 +1,5 @@
+column,meaning
+Backlog,Story has been captured but not started
+To Do,Story is selected for the sprint
+Doing,Story is actively being implemented
+Done,Acceptance criteria have been checked

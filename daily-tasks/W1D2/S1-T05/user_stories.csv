@@ -1,0 +1,6 @@
+id,title,story,acceptance_criteria,status
+US-01,Add expense,"As a user I want to record an expense so that I can track spending","Amount is positive; category and date are required",Backlog
+US-02,List expenses,"As a user I want to view expenses so that I can review spending","Show all expenses newest first",Backlog
+US-03,Filter expenses,"As a user I want to filter by category so that I can analyse spending","Only matching category is displayed",Backlog
+US-04,Monthly total,"As a user I want a monthly total so that I can understand spending","Sum expenses within selected month",Backlog
+US-05,Delete expense,"As a user I want to delete an incorrect expense so that records stay accurate","Existing ID is removed; unknown ID gives clear message",Backlog
