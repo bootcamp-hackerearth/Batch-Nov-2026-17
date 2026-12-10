@@ -16,6 +16,29 @@ def find_student(student_id):
             return student
     return None
 
+def validate_student(data):
+    if not isinstance(data, dict):
+        return "Request body must be a JSON object"
+
+    if "name" not in data:
+        return "Name is required"
+
+    if not isinstance(data["name"], str):
+        return "Name must be a string"
+
+    if not data["name"].strip():
+        return "Name cannot be empty"
+
+    if "age" not in data:
+        return "Age is required"
+
+    if type(data["age"]) is not int:
+        return "Age must be an integer"
+
+    if data["age"] <= 0:
+        return "Age must be greater than zero"
+
+    return None
 
 # READ - All students
 @app.get("/students")
@@ -41,9 +64,14 @@ def create_student():
 
     data = request.get_json()
 
+    error = validate_student(data)
+
+    if error:
+        return jsonify({"error": error}), 400
+
     student = {
         "id": next_id,
-        "name": data["name"],
+        "name": data["name"].strip(),
         "age": data["age"]
     }
 
@@ -51,7 +79,6 @@ def create_student():
     next_id += 1
 
     return jsonify(student), 201
-
 
 # UPDATE
 @app.put("/students/<int:student_id>")
@@ -63,7 +90,12 @@ def update_student(student_id):
 
     data = request.get_json()
 
-    student["name"] = data["name"]
+    error = validate_student(data)
+
+    if error:
+        return jsonify({"error": error}), 400
+
+    student["name"] = data["name"].strip()
     student["age"] = data["age"]
 
     return jsonify(student), 200
