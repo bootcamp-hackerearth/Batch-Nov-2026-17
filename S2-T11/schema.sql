@@ -31,3 +31,21 @@ CREATE TABLE loans (
         FOREIGN KEY (member_id)
         REFERENCES members(member_id)
 );
+ALTER TABLE books
+ADD CONSTRAINT uq_books_isbn
+UNIQUE (isbn);
+
+ALTER TABLE members
+ADD CONSTRAINT uq_members_email
+UNIQUE (email);
+
+ALTER TABLE books
+ADD CONSTRAINT chk_available_copies
+CHECK (available_copies >= 0);
+
+ALTER TABLE loans
+ADD CONSTRAINT chk_return_date
+CHECK (
+    return_date IS NULL
+    OR return_date >= loan_date
+);
