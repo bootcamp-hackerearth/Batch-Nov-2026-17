@@ -1,3 +1,4 @@
+from werkzeug.exceptions import HTTPException
 from flask import Flask, request, jsonify
 
 app = Flask(__name__)
@@ -112,3 +113,16 @@ def delete_student(student_id):
     students.remove(student)
 
     return "", 204
+
+@app.errorhandler(HTTPException)
+def handle_http_error(error):
+    response = error.get_response()
+
+    response.data = app.json.dumps({
+        "error": error.name,
+        "message": error.description
+    })
+
+    response.content_type = "application/json"
+
+    return response
