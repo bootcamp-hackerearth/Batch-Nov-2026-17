@@ -1,7 +1,9 @@
+from flask_cors import CORS
 from werkzeug.exceptions import HTTPException
 from flask import Flask, request, jsonify
 
 app = Flask(__name__)
+CORS(app, origins=["http://localhost:5001"])
 
 students = [
     {"id": 1, "name": "A", "age": 22},
