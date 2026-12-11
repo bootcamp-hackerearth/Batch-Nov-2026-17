@@ -7,6 +7,7 @@ load_dotenv()
 
 class Config:
     SECRET_KEY = os.environ.get("SECRET_KEY", "dev-only-key")
+    CORS_ORIGINS = os.environ.get("CORS_ORIGINS", "http://localhost:5001")
 
 
 class DevelopmentConfig(Config):
