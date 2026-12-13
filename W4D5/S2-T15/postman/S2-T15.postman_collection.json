@@ -1,0 +1,43 @@
+{
+  "info": {
+    "name": "S2-T15 MFG-CP-05 GET APIs",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Health - existing asset (200)",
+      "request": {
+        "method": "GET",
+        "url": "http://127.0.0.1:5000/api/v1/assets/M-101/health"
+      }
+    },
+    {
+      "name": "Health - missing asset (404)",
+      "request": {
+        "method": "GET",
+        "url": "http://127.0.0.1:5000/api/v1/assets/UNKNOWN/health"
+      }
+    },
+    {
+      "name": "Alerts - status new",
+      "request": {
+        "method": "GET",
+        "url": "http://127.0.0.1:5000/api/v1/alerts?status=new"
+      }
+    },
+    {
+      "name": "Alerts - status and asset filter",
+      "request": {
+        "method": "GET",
+        "url": "http://127.0.0.1:5000/api/v1/alerts?status=new&asset_id=M-101"
+      }
+    },
+    {
+      "name": "Alerts - no matches (200 empty list)",
+      "request": {
+        "method": "GET",
+        "url": "http://127.0.0.1:5000/api/v1/alerts?status=confirmed&asset_id=M-101"
+      }
+    }
+  ]
+}
