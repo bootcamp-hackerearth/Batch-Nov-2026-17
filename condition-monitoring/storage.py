@@ -1,89 +1,39 @@
+"""Read and write the application's small JSON data files."""
+
 import json
 from pathlib import Path
 from typing import Any
 
-class MaintenanceStorageError(Exception):
-    pass
+from config import DATA_FILES, DATA_DIR
 
-def save_records(
-    file_path: Path,
-    records: list[dict[str, Any]]
-) -> None:
 
+class StorageError(Exception):
+    """Raised when application data cannot be read or written."""
+
+
+def load_records(name: str) -> list[dict[str, Any]]:
+    if name not in DATA_FILES:
+        raise StorageError(f"Unknown data collection: {name}")
+    path: Path = DATA_FILES[name]
     try:
-        with file_path.open("w", encoding="utf-8") as file:
-            json.dump(records, file, indent=4)
+        with path.open("r", encoding="utf-8") as file:
+            data = json.load(file)
+        if not isinstance(data, list):
+            raise StorageError(f"{path.name} must contain a JSON list.")
+        return data
+    except FileNotFoundError:
+        return []
+    except json.JSONDecodeError as error:
+        raise StorageError(f"{path.name} contains invalid JSON.") from error
 
-    except (OSError, TypeError) as error:
-        raise MaintenanceStorageError(
-            f"Unable to save records: {error}"
-        ) from error
 
-
-def load_records(
-    file_path: Path
-) -> list[dict[str, Any]]:
-
+def save_records(name: str, records: list[dict[str, Any]]) -> None:
+    if name not in DATA_FILES:
+        raise StorageError(f"Unknown data collection: {name}")
+    DATA_DIR.mkdir(parents=True, exist_ok=True)
     try:
-        with file_path.open("r", encoding="utf-8") as file:
-            records = json.load(file)
-
-        if not isinstance(records, list) or not all(
-            isinstance(record, dict) for record in records
-        ):
-            raise MaintenanceStorageError(
-                "Expected a list of maintenance records"
-            )
-
-        return records
-
-    except (OSError, json.JSONDecodeError) as error:
-        raise MaintenanceStorageError(
-            f"Unable to load records: {error}"
-        ) from error
-
-
-def demonstrate_storage() -> None:
-    print("EXCEPTIONS AND FILE HANDLING")
-
-    file_path = (
-        Path(__file__).resolve().parent
-        / "data"
-        / "maintenance_records.json"
-    )
-
-    records = [
-        {
-            "asset_id": "A001",
-            "indicator": "vibration_rms",
-            "value": 5.2,
-            "valid": True
-        },
-        {
-            "asset_id": "A002",
-            "indicator": "temperature",
-            "value": 65.0,
-            "valid": True
-        }
-    ]
-
-    try:
-        save_records(file_path, records)
-        loaded_records = load_records(file_path)
-
-    except MaintenanceStorageError as error:
-        print(error)
-
-    else:
-        print("Records saved successfully.")
-        print("Records loaded successfully.")
-
-        for record in loaded_records:
-            print(record)
-
-    finally:
-        print("Storage operation completed.")
-
-
-if __name__ == "__main__":
-    demonstrate_storage()
+        payload = json.dumps(records, indent=4, allow_nan=False)
+        with DATA_FILES[name].open("w", encoding="utf-8") as file:
+            file.write(payload)
+    except OSError as error:
+        raise StorageError(f"Could not save {name} data.") from error

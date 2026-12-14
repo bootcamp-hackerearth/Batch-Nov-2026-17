@@ -1,35 +1,21 @@
-from datetime import datetime
 import pytest
-from models.entities import Asset, Alert
+import config
+import storage
 
 
-@pytest.fixture
-def now():
-    return datetime.fromisoformat(
-        "2026-12-01T10:00:00+05:30"
-    )
+@pytest.fixture(autouse=True)
+def clean_json_files(tmp_path, monkeypatch):
+    """Isolate test data from actual application records."""
+    test_data_dir = tmp_path / "data"
+    test_data_dir.mkdir()
 
+    for name, original_path in list(config.DATA_FILES.items()):
+        test_path = test_data_dir / original_path.name
+        test_path.write_text("[]", encoding="utf-8")
 
-@pytest.fixture
-def asset():
-    return Asset(
-        "A001", "Hydraulic Pump",
-        "II", "A", "2025-01-15"
-    )
+        monkeypatch.setitem(
+            config.DATA_FILES, name, test_path
+        )
 
-
-@pytest.fixture
-def alert(now):
-    return Alert(
-        "ALT001", "A001", "threshold",
-        "vibration_rms", now.isoformat(),
-        status="confirmed"
-    )
-
-
-@pytest.fixture
-def inventory():
-    return {
-        "A001": "Hydraulic Pump",
-        "A002": "Electric Motor"
-    }
+    monkeypatch.setattr(config, "DATA_DIR", test_data_dir)
+    monkeypatch.setattr(storage, "DATA_DIR", test_data_dir)

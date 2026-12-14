@@ -1,258 +1,122 @@
-from collections import Counter, defaultdict, namedtuple
-from statistics import mean
-from models.entities import Alert, ModelVersion, WindowFeature
+"""Feature calculations for a simple 60-minute reading window."""
+
 from datetime import datetime
-from models.entities import Reading
-from ingest.validity import is_valid_reading
+from functools import wraps
+from math import ceil, fsum
+from typing import Callable, Iterable, Mapping, TypeVar
 
-def count_characters(asset_name):
-    return Counter(asset_name.lower())
+import config
+from models.entities import WindowFeature
 
-def count_alert_types(alerts):
-    return Counter(alert.type for alert in alerts)
+F = TypeVar("F", bound=Callable)
 
-def group_alerts_by_asset(alerts):
-    grouped_alerts = defaultdict(list)
-
-    for alert in alerts:
-        grouped_alerts[alert.asset_id].append(alert.type)
-
-    return grouped_alerts
-
-def count_report_words(file_path):
-    with open(file_path, "r", encoding="utf-8") as report:
-        words = report.read().lower().split()
-
-    return Counter(words).most_common(10)
-
-AssetSummary = namedtuple(
-    "AssetSummary",
-    ["asset_id", "alert_count"]
-)
-
-def create_leaderboard(alerts):
-    asset_counts = Counter(
-        alert.asset_id for alert in alerts
-    )
-
-    leaderboard = [
-        AssetSummary(asset_id, count)
-        for asset_id, count in asset_counts.items()
-    ]
-
-    return sorted(
-        leaderboard,
-        key=lambda asset: asset.alert_count,
-        reverse=True
-    )
-
-def demonstrate_collections():
-
-    alerts = [
-        Alert("ALT001", "A001", "threshold",
-              "vibration_rms", "2026-11-24T10:00:00+05:30"),
-
-        Alert("ALT002", "A002", "anomaly",
-              "temperature", "2026-11-24T10:10:00+05:30"),
-
-        Alert("ALT003", "A001", "threshold",
-              "temperature", "2026-11-24T10:20:00+05:30"),
-
-        Alert("ALT004", "A003", "sensor_silent",
-              "current", "2026-11-24T10:30:00+05:30"),
-
-        Alert("ALT005", "A001", "anomaly",
-              "vibration_rms", "2026-11-24T10:40:00+05:30"),
-
-        Alert("ALT006", "A002", "threshold",
-              "temperature", "2026-11-24T10:50:00+05:30")
-    ]
-
-    print("\nCHARACTER FREQUENCY")
-    print(count_characters("Pump"))
-
-    print("\nALERT TYPE FREQUENCY")
-    alert_counts = count_alert_types(alerts)
-
-    for alert_type, count in alert_counts.items():
-        print(f"{alert_type}: {count}")
-
-    print("\nALERTS GROUPED BY ASSET")
-    grouped_alerts = group_alerts_by_asset(alerts)
-
-    for asset_id, alert_types in grouped_alerts.items():
-        print(f"{asset_id}: {alert_types}")
-
-    print("\nTOP 10 MAINTENANCE REPORT WORDS")
-
-    for word, count in count_report_words(
-        "data/maintenance_report.txt"
-    ):
-        print(f"{word}: {count}")
-
-    print("\nASSET ALERT LEADERBOARD")
-
-    leaderboard = create_leaderboard(alerts)
-
-    for asset in leaderboard:
-        print(f"{asset.asset_id}: {asset.alert_count}")
-
-    print("\nMODEL VERSION - SAMPLE VALUES")
-
-    model = ModelVersion(
-        "v1.0",
-        "2026-11-24T00:00:00+05:30",
-        0.70,
-        0.85,
-        0.90,
-        48.0,
-        False
-    )
-
-    for key, value in vars(model).items():
-        print(f"{key}: {value}")
+INDICATORS = ("vibration_rms", "temperature", "current")
+WINDOW_SECONDS = 3600
 
 
-def calculate_kurtosis(values):
-    if not values:
-        return None
+def timed(function: F) -> F:
+    """A small decorator that reports how long a function takes."""
+    @wraps(function)
+    def wrapper(*args, **kwargs):
+        from time import perf_counter
+        start = perf_counter()
+        result = function(*args, **kwargs)
+        elapsed = perf_counter() - start
+        print(f"[timing] {function.__name__}: {elapsed:.6f} seconds")
+        return result
+    return wrapper  # type: ignore[return-value]
 
-    average = mean(values)
 
-    variance = mean(
-        (value - average) ** 2 for value in values
-    )
+def _mean(values: list[float]) -> float:
+    # math.fsum is exact and about ten times faster than statistics.mean on a
+    # 3600-sample window, which matters when a simulator builds thousands of windows.
+    return fsum(values) / len(values)
 
+
+def _kurtosis(values: list[float]) -> float:
+    if len(values) < 2:
+        return 0.0
+    average = _mean(values)
+    deviations = [(value - average) ** 2 for value in values]
+    variance = _mean(deviations)
     if variance == 0:
-        return None
-
-    fourth_moment = mean(
-        (value - average) ** 4 for value in values
-    )
-
-    return fourth_moment / variance ** 2
+        return 0.0
+    fourth_moment = _mean([d * d for d in deviations])
+    return fourth_moment / (variance ** 2)
 
 
-def calculate_temperature_slope(hours, temperatures):
-    if len(hours) != len(temperatures):
-        raise ValueError("Hours and temperatures must match")
-
-    if len(hours) < 2:
-        return None
-
-    mean_hour = mean(hours)
-    mean_temperature = mean(temperatures)
-
-    numerator = sum(
-        (hour - mean_hour) * (temperature - mean_temperature)
-        for hour, temperature in zip(hours, temperatures)
-    )
-
-    denominator = sum(
-        (hour - mean_hour) ** 2 for hour in hours
-    )
-
+def _slope(xs: list[float], ys: list[float]) -> float:
+    """Least-squares slope of ys against xs."""
+    if len(xs) < 2:
+        return 0.0
+    x_mean, y_mean = _mean(xs), _mean(ys)
+    denominator = fsum((x - x_mean) ** 2 for x in xs)
     if denominator == 0:
-        return None
-
-    return numerator / denominator
-
-
-def calculate_window_features(
-    asset_id, window_end, vibration_values,
-    temperature_values, current_values, temperature_hours
-):
-    return WindowFeature(
-        asset_id=asset_id,
-        window_end=window_end,
-        vibration_rms=mean(vibration_values)
-        if vibration_values else None,
-        vibration_peak=max(vibration_values)
-        if vibration_values else None,
-        vibration_kurtosis=calculate_kurtosis(vibration_values),
-        temperature_mean=mean(temperature_values)
-        if temperature_values else None,
-        temperature_slope=calculate_temperature_slope(
-            temperature_hours, temperature_values
-        ),
-        current_mean=mean(current_values)
-        if current_values else None,
-        anomaly_score=None
-    )
+        return 0.0
+    return fsum((x - x_mean) * (y - y_mean) for x, y in zip(xs, ys)) / denominator
 
 
-def demonstrate_window_features():
-    print("WINDOW FEATURE CALCULATIONS")
+def _temperature_slope(values: list[tuple[datetime, float]]) -> float:
+    """Return the least-squares slope in degrees C per hour."""
+    if len(values) < 2:
+        return 0.0
+    start = min(item[0] for item in values)
+    return _slope([(item[0] - start).total_seconds() / 3600 for item in values],
+                  [item[1] for item in values])
 
-    feature = calculate_window_features(
-        asset_id="A001",
-        window_end="2026-11-27T11:00:00+05:30",
-        vibration_values=[5.0, 6.0, 7.0, 8.0],
-        temperature_values=[60.0, 62.0, 64.0, 66.0],
-        current_values=[12.0, 13.0, 14.0, 15.0],
-        temperature_hours=[0.0, 0.25, 0.5, 0.75]
-    )
 
-    for key, value in vars(feature).items():
-        if isinstance(value, float):
-            print(f"{key}: {value:.2f}")
-        else:
-            print(f"{key}: {value}")
+def feature_values(vibration: list[float], temperature_hours: list[float],
+                   temperatures: list[float], currents: list[float]) -> dict:
+    """The six window features from plain lists of valid samples.
 
-def calculate_valid_window_features(
-    asset_id: str,
-    window_end: str,
-    vibration_readings: list[Reading],
-    temperature_readings: list[Reading],
-    current_readings: list[Reading]
-) -> WindowFeature:
+    temperature_hours are the sample times in hours from the first temperature sample.
+    The CLI, the API and the simulator all compute features through this one function.
+    """
+    return {
+        "vibration_rms": _mean(vibration) if vibration else 0.0,
+        "vibration_peak": max(vibration) if vibration else 0.0,
+        "vibration_kurtosis": _kurtosis(vibration),
+        "temperature_mean": _mean(temperatures) if temperatures else 0.0,
+        "temperature_slope": _slope(temperature_hours, temperatures),
+        "current_mean": _mean(currents) if currents else 0.0,
+    }
 
-    vibration_values = [
-        reading.value
-        for reading in vibration_readings
-        if reading.valid
-        and is_valid_reading("vibration_rms", reading.value)
+
+@timed
+def calculate_window_features(asset_id: str, readings: list[dict]) -> WindowFeature:
+    """Calculate mean, peak, kurtosis, temperature mean/slope and current mean."""
+    valid = [item for item in readings if item.get("valid", True)]
+    vibration = [float(item["value"]) for item in valid if item["indicator"] == "vibration_rms"]
+    temperatures = [
+        (datetime.fromisoformat(item["ts"]), float(item["value"]))
+        for item in valid if item["indicator"] == "temperature"
     ]
+    currents = [float(item["value"]) for item in valid if item["indicator"] == "current"]
 
-    valid_temperatures = [
-        reading
-        for reading in temperature_readings
-        if reading.valid
-        and is_valid_reading("temperature", reading.value)
-    ]
+    all_times = [datetime.fromisoformat(item["ts"]) for item in valid]
+    window_end = max(all_times).isoformat() if all_times else datetime.now().isoformat()
 
-    temperature_values = [
-        reading.value for reading in valid_temperatures
-    ]
+    start = min((t for t, _ in temperatures), default=None)
+    hours = [(t - start).total_seconds() / 3600 for t, _ in temperatures] if start else []
+    values = feature_values(vibration, hours, [v for _, v in temperatures], currents)
+    return WindowFeature(asset_id=asset_id, window_end=window_end, **values)
 
-    temperature_hours = []
 
-    if valid_temperatures:
-        start = datetime.fromisoformat(
-            valid_temperatures[0].ts
-        )
+def arrival_buckets_complete(arrivals: Mapping[str, Iterable[datetime]], start: datetime,
+                             end: datetime, interval_seconds: float | None = None) -> bool:
+    """Window coverage policy shared by the CLI and the API.
 
-        temperature_hours = [
-            (
-                datetime.fromisoformat(reading.ts) - start
-            ).total_seconds() / 3600
-            for reading in valid_temperatures
-        ]
-
-    current_values = [
-        reading.value
-        for reading in current_readings
-        if reading.valid
-    ]
-
-    return calculate_window_features(
-        asset_id,
-        window_end,
-        vibration_values,
-        temperature_values,
-        current_values,
-        temperature_hours
-    )
-
-if __name__ == "__main__":
-    demonstrate_collections()
+    The sensors sample at a known rate (1 Hz, SAMPLE_INTERVAL_SECONDS in config.py). A
+    window is only built when every sampling bucket in (start, end] holds at least one
+    arrival for every indicator, that is, no gap is longer than one sampling interval.
+    There is no coverage percentage. Arrivals include readings that were later marked
+    invalid: an invalid reading proves the sensor reported, but never enters features.
+    """
+    interval = interval_seconds or config.SAMPLE_INTERVAL_SECONDS
+    needed = ceil(WINDOW_SECONDS / interval)
+    for indicator in INDICATORS:
+        seen = {ceil((stamp - start).total_seconds() / interval)
+                for stamp in arrivals.get(indicator, ()) if start < stamp <= end}
+        if len(seen) != needed:
+            return False
+    return True

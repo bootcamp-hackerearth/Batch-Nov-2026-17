@@ -1,120 +1,22 @@
-from datetime import datetime
+"""Explainable rule-based anomaly scoring; no machine-learning model is used."""
 
-from config import ANOMALY_SCORE
-from budget.false_alarms import check_false_alarm_budget
-
-
-def should_raise_anomaly(
-    anomaly_scores,
-    open_alert=False,
-    threshold=ANOMALY_SCORE
-):
-    if len(anomaly_scores) < 3:
-        return False
-
-    if open_alert:
-        return False
-
-    recent_scores = anomaly_scores[-3:]
-
-    return all(
-        score >= threshold
-        for score in recent_scores
-    )
-
-class AnomalyDetector:
-    def __init__(self, asset_id, threshold=ANOMALY_SCORE):
-        self.asset_id = asset_id
-        self.threshold = threshold
-
-    def assess(self, anomaly_scores, open_alert=False):
-        return should_raise_anomaly(
-            anomaly_scores, open_alert, self.threshold
-        )
+from config import ANOMALY_SCORE, TEMP_LIMIT_C, VIB_LIMIT_CLASS_I, VIB_LIMIT_CLASS_II
+from models.entities import WindowFeature
 
 
-class BudgetAwareAnomalyDetector(AnomalyDetector):
-    def __init__(self, asset_id, threshold=ANOMALY_SCORE):
-        super().__init__(asset_id, threshold)
-        self.adjustment = None
-
-    def review_budget(self, false_alarm_count, reviewed_at):
-        self.adjustment = check_false_alarm_budget(
-            self.asset_id, false_alarm_count, reviewed_at
-        )
-
-        return self.adjustment
-
-    def effective_threshold(self, checked_at):
-        if self.adjustment is not None:
-            expires_at = self.adjustment["expires_at"]
-
-            if expires_at is not None and checked_at < expires_at:
-                return round(
-                    self.threshold +
-                    self.adjustment["threshold_increase"], 2
-                )
-
-        return self.threshold
-
-    def assess(self, anomaly_scores, open_alert=False, checked_at=None):
-        if checked_at is None:
-            checked_at = datetime.now().astimezone()
-
-        return should_raise_anomaly(
-            anomaly_scores,
-            open_alert,
-            self.effective_threshold(checked_at)
-        )
-
-def demonstrate_anomaly():
-    print("ANOMALY ALERT CHECK")
-
-    asset_id = "A001"
-    anomaly_scores = [0.55, 0.72, 0.81, 0.85]
-
-    result = should_raise_anomaly(anomaly_scores)
-
-    print("Asset:", asset_id)
-    print("Anomaly scores:", anomaly_scores)
-    print("Threshold:", ANOMALY_SCORE)
-    print("Raise anomaly alert:", result)
-
-    print(
-        "With existing open alert:",
-        should_raise_anomaly(anomaly_scores, open_alert=True)
-    )
+def calculate_anomaly_score(feature: WindowFeature, machine_class: str) -> float:
+    """Return a 0..1 severity score; normal values score 0 and limit breaches start at 0.70."""
+    vibration_limit = VIB_LIMIT_CLASS_I if machine_class == "I" else VIB_LIMIT_CLASS_II
+    ratios = []
+    if vibration_limit and feature.vibration_rms > vibration_limit:
+        ratios.append(feature.vibration_rms / vibration_limit)
+    if TEMP_LIMIT_C and feature.temperature_mean > TEMP_LIMIT_C:
+        ratios.append(feature.temperature_mean / TEMP_LIMIT_C)
+    if not ratios:
+        return 0.0
+    highest_ratio = max(ratios)
+    return min(1.0, ANOMALY_SCORE + (highest_ratio - 1.0) * (1.0 - ANOMALY_SCORE))
 
 
-def demonstrate_budget():
-    print("\nBUDGET-AWARE ANOMALY DETECTION")
-    reviewed_at = datetime.fromisoformat(
-        "2026-11-30T10:00:00+05:30"
-    )
-
-    scores = [0.71, 0.72, 0.74]
-
-    detector = AnomalyDetector("A001")
-    adjusted = BudgetAwareAnomalyDetector("A001")
-
-    result = adjusted.review_budget(3, reviewed_at)
-
-    print("Asset:", adjusted.asset_id)
-    print("Original threshold:", detector.threshold)
-    print("False alarms this week:", 3)
-    print("Adjusted threshold:",
-          adjusted.effective_threshold(reviewed_at))
-    print("Adjustment expires:", result["expires_at"])
-    print("Review task:", result["review_task"])
-
-    print("Anomaly scores:", scores)
-    print("Original alert:", detector.assess(scores))
-    print("Adjusted alert:",
-          adjusted.assess(scores, checked_at=reviewed_at))
-
-    print("Threshold after expiry:",
-          adjusted.effective_threshold(result["expires_at"]))
-
-if __name__ == "__main__":
-    demonstrate_anomaly()
-    demonstrate_budget()
+def is_anomalous(score: float, threshold: float = ANOMALY_SCORE) -> bool:
+    return score >= threshold

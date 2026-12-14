@@ -1,7 +1,11 @@
-.env
-__pycache__/
-*.pyc
 .venv/
+__pycache__/
 .pytest_cache/
-data/maintenance_records.json
 .mypy_cache/
+*.py[cod]
+.env
+*.log
+*.pyc
+# Local documentation and historical test data
+*.md
+previous_manual_data/
