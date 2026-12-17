@@ -1,3 +1,4 @@
+"""SQLite by default, plus an explicitly named isolated MySQL unit-test schema."""
 import os
 from datetime import datetime,timedelta
 import pytest

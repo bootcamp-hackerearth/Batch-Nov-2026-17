@@ -1,3 +1,4 @@
+"""Pure tests: also runnable with the standard library, without Flask/pytest."""
 from datetime import datetime, timedelta
 from decimal import Decimal
 from pathlib import Path
