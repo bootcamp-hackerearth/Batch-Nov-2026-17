@@ -8,6 +8,7 @@ from .data import read_rows
 from .logic import RANGES
 from .rules import run_rules
 from .health import assets_health, sensors_health
+from .report import detection_summary
 
 api = Blueprint('api',__name__,url_prefix='/api')
 
@@ -72,3 +73,6 @@ def false_alarm(alert_id):
 @api.get('/health/sensors')
 def health():
     return jsonify(serial([{k:v for k,v in row.items() if k!='asset_id'} for row in sensors_health(current_app.config['AS_OF_TIME'],current_app.config['RULE_SETTINGS'].silent_minutes)]))
+
+@api.get('/report/detection')
+def report(): return detection_summary(current_app.config["RULE_SETTINGS"].detection_window_days)

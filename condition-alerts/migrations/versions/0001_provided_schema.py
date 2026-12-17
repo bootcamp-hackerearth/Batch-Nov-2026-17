@@ -1,3 +1,9 @@
+"""Frozen reference schema. Import the untouched dataset before upgrading.
+
+On an empty database this revision creates all five reference tables.
+On a fully imported database it adopts the provided tables without changing data.
+Downgrade refuses to drop nonempty reference tables.
+"""
 from alembic import op
 import sqlalchemy as sa
 

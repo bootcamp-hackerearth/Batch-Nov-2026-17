@@ -1,3 +1,4 @@
+"""Frozen trainee-owned schema: explicit keys, constraints and circular FK."""
 from alembic import op
 import sqlalchemy as sa
 

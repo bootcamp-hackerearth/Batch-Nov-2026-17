@@ -1,0 +1,627 @@
+{
+ "info": {
+  "name": "MFG-CP-05 Revised Sprint 2 \u2014 fresh official dataset",
+  "description": "Run sequentially against localhost:5000, with official data and empty alert/work_order tables. Requests confirm/reject real demo alerts. Use a disposable test database for reruns.",
+  "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+ },
+ "variable": [
+  {
+   "key": "base_url",
+   "value": "http://localhost:5000"
+  },
+  {
+   "key": "alert_id",
+   "value": ""
+  },
+  {
+   "key": "reject_id",
+   "value": ""
+  }
+ ],
+ "item": [
+  {
+   "name": "01 Run rules on fresh dataset",
+   "request": {
+    "method": "POST",
+    "header": [
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     }
+    ],
+    "url": "{{base_url}}/api/rules/run",
+    "body": {
+     "mode": "raw",
+     "raw": "{\"from\": \"2026-06-01T00:00:00\", \"to\": \"2026-06-30T10:00:00\"}",
+     "options": {
+      "raw": {
+       "language": "json"
+      }
+     }
+    }
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "type": "text/javascript",
+      "exec": [
+       "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+       "const body = pm.response.json();",
+       "pm.test(\"Three fresh alerts and two invalid readings\", () => pm.expect(body).to.eql({alerts_created:3,invalid_readings:2}));"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "02 Repeat rules",
+   "request": {
+    "method": "POST",
+    "header": [
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     }
+    ],
+    "url": "{{base_url}}/api/rules/run",
+    "body": {
+     "mode": "raw",
+     "raw": "{\"from\": \"2026-06-01T00:00:00\", \"to\": \"2026-06-30T10:00:00\"}",
+     "options": {
+      "raw": {
+       "language": "json"
+      }
+     }
+    }
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "type": "text/javascript",
+      "exec": [
+       "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+       "const body = pm.response.json();",
+       "pm.test(\"No duplicates\", () => pm.expect(body).to.eql({alerts_created:0,invalid_readings:2}));"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "03 Asset health",
+   "request": {
+    "method": "GET",
+    "header": [],
+    "url": "{{base_url}}/api/assets"
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "type": "text/javascript",
+      "exec": [
+       "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+       "const body = pm.response.json();",
+       "pm.test(\"Six assets; watch and silent correct\", () => { pm.expect(body.length).to.eql(6); const a=Object.fromEntries(body.map(x=>[x.asset_id,x.health])); pm.expect(a[\"A-101\"]).to.eql(\"watch\"); pm.expect(a[\"A-102\"]).to.eql(\"watch\"); pm.expect(a[\"A-202\"]).to.eql(\"silent\"); pm.expect(a[\"A-103\"]).to.eql(\"ok\"); });"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "04 Raw threshold readings",
+   "request": {
+    "method": "GET",
+    "header": [],
+    "url": "{{base_url}}/api/assets/A-101/readings?indicator=vibration_rms&from=2026-06-12T08:00:00&to=2026-06-12T08:30:00"
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "type": "text/javascript",
+      "exec": [
+       "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+       "const body = pm.response.json();",
+       "pm.test(\"Real stored values\", () => pm.expect(body.map(x=>x.value)).to.eql([7.4,7.6,7.8,7.5]));"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "05 Open alerts",
+   "request": {
+    "method": "GET",
+    "header": [],
+    "url": "{{base_url}}/api/alerts?status=open"
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "type": "text/javascript",
+      "exec": [
+       "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+       "const body = pm.response.json();",
+       "const a=body.find(x=>x.asset_id===\"A-101\" && x.indicator===\"vibration_rms\"); const b=body.find(x=>x.asset_id===\"A-102\" && x.indicator===\"vibration_rms\");",
+       "pm.test(\"Planted alert evidence\", () => { pm.expect(body.length).to.eql(3); pm.expect(a.alert_type).to.eql(\"threshold\"); pm.expect(a.first_reading_time).to.eql(\"2026-06-12 08:00:00\"); pm.expect(a.raised_at).to.eql(\"2026-06-12 08:20:00\"); pm.expect(b.alert_type).to.eql(\"trend\"); pm.expect(b.raised_at).to.eql(\"2026-06-27 14:20:00\"); });",
+       "if(a && b){pm.collectionVariables.set(\"alert_id\",a.alert_id);pm.collectionVariables.set(\"reject_id\",b.alert_id);}"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "06 Confirm A-101",
+   "request": {
+    "method": "POST",
+    "header": [],
+    "url": "{{base_url}}/api/alerts/{{alert_id}}/confirm"
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "type": "text/javascript",
+      "exec": [
+       "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+       "const body = pm.response.json();",
+       "pm.test(\"P1 order\", () => {pm.expect(body.work_order_id).to.be.a(\"number\");pm.expect(body.priority).to.eql(\"P1\");pm.expect(body.due_by).to.be.a(\"string\");});"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "07 Repeat confirm",
+   "request": {
+    "method": "POST",
+    "header": [],
+    "url": "{{base_url}}/api/alerts/{{alert_id}}/confirm"
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "type": "text/javascript",
+      "exec": [
+       "pm.test(\"HTTP 409\", () => pm.response.to.have.status(409));",
+       "const body = pm.response.json();",
+       "pm.test(\"Consistent error JSON\", () => { pm.expect(body.error.message).to.be.a(\"string\"); pm.expect(body.error).to.have.property(\"field\"); });"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "08 Blank reason",
+   "request": {
+    "method": "POST",
+    "header": [
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     }
+    ],
+    "url": "{{base_url}}/api/alerts/{{reject_id}}/false-alarm",
+    "body": {
+     "mode": "raw",
+     "raw": "{\"reason\": \" \"}",
+     "options": {
+      "raw": {
+       "language": "json"
+      }
+     }
+    }
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "type": "text/javascript",
+      "exec": [
+       "pm.test(\"HTTP 422\", () => pm.response.to.have.status(422));",
+       "const body = pm.response.json();",
+       "pm.test(\"Consistent error JSON\", () => { pm.expect(body.error.message).to.be.a(\"string\"); pm.expect(body.error).to.have.property(\"field\"); });"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "09 Reject A-102",
+   "request": {
+    "method": "POST",
+    "header": [
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     }
+    ],
+    "url": "{{base_url}}/api/alerts/{{reject_id}}/false-alarm",
+    "body": {
+     "mode": "raw",
+     "raw": "{\"reason\": \"Postman demonstration\"}",
+     "options": {
+      "raw": {
+       "language": "json"
+      }
+     }
+    }
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "type": "text/javascript",
+      "exec": [
+       "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+       "const body = pm.response.json();",
+       "pm.test(\"False alarm state\", () => pm.expect(body.status).to.eql(\"false_alarm\"));"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "10 Repeat false alarm",
+   "request": {
+    "method": "POST",
+    "header": [
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     }
+    ],
+    "url": "{{base_url}}/api/alerts/{{reject_id}}/false-alarm",
+    "body": {
+     "mode": "raw",
+     "raw": "{\"reason\": \"Again\"}",
+     "options": {
+      "raw": {
+       "language": "json"
+      }
+     }
+    }
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "type": "text/javascript",
+      "exec": [
+       "pm.test(\"HTTP 409\", () => pm.response.to.have.status(409));",
+       "const body = pm.response.json();",
+       "pm.test(\"Consistent error JSON\", () => { pm.expect(body.error.message).to.be.a(\"string\"); pm.expect(body.error).to.have.property(\"field\"); });"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "11 Confirmed list",
+   "request": {
+    "method": "GET",
+    "header": [],
+    "url": "{{base_url}}/api/alerts?status=confirmed"
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "type": "text/javascript",
+      "exec": [
+       "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+       "const body = pm.response.json();",
+       "pm.test(\"One order linked\",()=>{pm.expect(body.length).to.eql(1);pm.expect(body[0].work_order_id).to.be.a(\"number\");});"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "12 Run after review",
+   "request": {
+    "method": "POST",
+    "header": [
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     }
+    ],
+    "url": "{{base_url}}/api/rules/run",
+    "body": {
+     "mode": "raw",
+     "raw": "{\"from\": \"2026-06-01T00:00:00\", \"to\": \"2026-06-30T10:00:00\"}",
+     "options": {
+      "raw": {
+       "language": "json"
+      }
+     }
+    }
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "type": "text/javascript",
+      "exec": [
+       "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+       "const body = pm.response.json();",
+       "pm.test(\"Reviewed problems not reopened\",()=>pm.expect(body).to.eql({alerts_created:0,invalid_readings:2}));"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "13 Shifted threshold range",
+   "request": {
+    "method": "POST",
+    "header": [
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     }
+    ],
+    "url": "{{base_url}}/api/rules/run",
+    "body": {
+     "mode": "raw",
+     "raw": "{\"from\": \"2026-06-12T08:10:00\", \"to\": \"2026-06-12T08:30:00\"}",
+     "options": {
+      "raw": {
+       "language": "json"
+      }
+     }
+    }
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "type": "text/javascript",
+      "exec": [
+       "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+       "const body = pm.response.json();",
+       "pm.test(\"Same streak not reopened\",()=>pm.expect(body.alerts_created).to.eql(0));"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "14 Sensor health",
+   "request": {
+    "method": "GET",
+    "header": [],
+    "url": "{{base_url}}/api/health/sensors"
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "type": "text/javascript",
+      "exec": [
+       "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+       "const body = pm.response.json();",
+       "pm.test(\"18 sensors; A202 temperature silent\",()=>{pm.expect(body.length).to.eql(18);const s=body.find(x=>x.sensor_id===\"S-A202-TMP\");pm.expect(s.status).to.eql(\"silent\");pm.expect(s.last_reading_time).to.eql(\"2026-06-30 09:20:00\");});"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "15 Detection summary",
+   "request": {
+    "method": "GET",
+    "header": [],
+    "url": "{{base_url}}/api/report/detection"
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "type": "text/javascript",
+      "exec": [
+       "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+       "const body = pm.response.json();",
+       "pm.test(\"Official failure count and rate\",()=>{pm.expect(body.failures).to.eql(5);pm.expect(body.detected).to.eql(2);pm.expect(body.alerts_per_asset_per_week).to.be.closeTo(0.11898,0.000001);});"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "16 Reversed date range",
+   "request": {
+    "method": "POST",
+    "header": [
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     }
+    ],
+    "url": "{{base_url}}/api/rules/run",
+    "body": {
+     "mode": "raw",
+     "raw": "{\"from\": \"2026-07-01T00:00:00\", \"to\": \"2026-06-01T00:00:00\"}",
+     "options": {
+      "raw": {
+       "language": "json"
+      }
+     }
+    }
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "type": "text/javascript",
+      "exec": [
+       "pm.test(\"HTTP 422\", () => pm.response.to.have.status(422));",
+       "const body = pm.response.json();",
+       "pm.test(\"Consistent error JSON\", () => { pm.expect(body.error.message).to.be.a(\"string\"); pm.expect(body.error).to.have.property(\"field\"); });"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "17 Missing dates",
+   "request": {
+    "method": "POST",
+    "header": [
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     }
+    ],
+    "url": "{{base_url}}/api/rules/run",
+    "body": {
+     "mode": "raw",
+     "raw": "{}",
+     "options": {
+      "raw": {
+       "language": "json"
+      }
+     }
+    }
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "type": "text/javascript",
+      "exec": [
+       "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+       "const body = pm.response.json();",
+       "pm.test(\"Consistent error JSON\", () => { pm.expect(body.error.message).to.be.a(\"string\"); pm.expect(body.error).to.have.property(\"field\"); });"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "18 Unknown asset",
+   "request": {
+    "method": "GET",
+    "header": [],
+    "url": "{{base_url}}/api/assets/unknown/readings"
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "type": "text/javascript",
+      "exec": [
+       "pm.test(\"HTTP 404\", () => pm.response.to.have.status(404));",
+       "const body = pm.response.json();",
+       "pm.test(\"Consistent error JSON\", () => { pm.expect(body.error.message).to.be.a(\"string\"); pm.expect(body.error).to.have.property(\"field\"); });"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "19 Invalid indicator",
+   "request": {
+    "method": "GET",
+    "header": [],
+    "url": "{{base_url}}/api/assets/A-101/readings?indicator=invalid"
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "type": "text/javascript",
+      "exec": [
+       "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+       "const body = pm.response.json();",
+       "pm.test(\"Consistent error JSON\", () => { pm.expect(body.error.message).to.be.a(\"string\"); pm.expect(body.error).to.have.property(\"field\"); });"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "20 Invalid alert status",
+   "request": {
+    "method": "GET",
+    "header": [],
+    "url": "{{base_url}}/api/alerts?status=unknown"
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "type": "text/javascript",
+      "exec": [
+       "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+       "const body = pm.response.json();",
+       "pm.test(\"Consistent error JSON\", () => { pm.expect(body.error.message).to.be.a(\"string\"); pm.expect(body.error).to.have.property(\"field\"); });"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "21 Unknown confirm ID",
+   "request": {
+    "method": "POST",
+    "header": [],
+    "url": "{{base_url}}/api/alerts/2147483647/confirm"
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "type": "text/javascript",
+      "exec": [
+       "pm.test(\"HTTP 404\", () => pm.response.to.have.status(404));",
+       "const body = pm.response.json();",
+       "pm.test(\"Consistent error JSON\", () => { pm.expect(body.error.message).to.be.a(\"string\"); pm.expect(body.error).to.have.property(\"field\"); });"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "22 Unknown reject ID",
+   "request": {
+    "method": "POST",
+    "header": [
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     }
+    ],
+    "url": "{{base_url}}/api/alerts/2147483647/false-alarm",
+    "body": {
+     "mode": "raw",
+     "raw": "{\"reason\": \"test\"}",
+     "options": {
+      "raw": {
+       "language": "json"
+      }
+     }
+    }
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "type": "text/javascript",
+      "exec": [
+       "pm.test(\"HTTP 404\", () => pm.response.to.have.status(404));",
+       "const body = pm.response.json();",
+       "pm.test(\"Consistent error JSON\", () => { pm.expect(body.error.message).to.be.a(\"string\"); pm.expect(body.error).to.have.property(\"field\"); });"
+      ]
+     }
+    }
+   ]
+  }
+ ]
+}
