@@ -3,8 +3,10 @@ from flask import Blueprint, request, current_app, jsonify
 from sqlalchemy import select
 from .models import db, Asset, Alert
 from .errors import APIError
+from .alerts import confirm, reject
 from .data import read_rows
 from .logic import RANGES
+from .rules import run_rules
 from .health import assets_health, sensors_health
 
 api = Blueprint('api',__name__,url_prefix='/api')
@@ -36,6 +38,9 @@ def serial(value):
     if isinstance(value,list): return [serial(v) for v in value]
     return value
 
+@api.post('/rules/run')
+def rules_run(): return run_rules(*window(body()))
+
 @api.get('/assets')
 def assets(): return jsonify(assets_health(current_app.config['AS_OF_TIME'],current_app.config['RULE_SETTINGS'].silent_minutes))
 
@@ -46,6 +51,23 @@ def readings(asset_id):
     if indicator not in RANGES: raise APIError(400,'Unknown indicator','indicator')
     rows,_ = read_rows(asset_id,indicator,*window(request.args))
     return jsonify([{'reading_time':serial(t),'value':float(v)} for t,v in rows])
+
+@api.get('/alerts')
+def alerts():
+    status = request.args.get('status','open')
+    if status not in ('open','confirmed','false_alarm'): raise APIError(400,'Unknown status','status')
+    rows = db.session.scalars(select(Alert).where(Alert.status==status).order_by(Alert.raised_at,Alert.alert_id))
+    return jsonify([serial({c.name:getattr(a,c.name) for c in Alert.__table__.columns}) for a in rows])
+
+@api.post('/alerts/<int:alert_id>/confirm')
+def confirm_alert(alert_id): return serial(confirm(alert_id)),201
+
+@api.post('/alerts/<int:alert_id>/false-alarm')
+def false_alarm(alert_id):
+    reason = body().get('reason')
+    if not isinstance(reason,str) or not reason.strip() or len(reason.strip())>200:
+        raise APIError(422,'Reason must contain 1 to 200 characters','reason')
+    return reject(alert_id,reason.strip())
 
 @api.get('/health/sensors')
 def health():

@@ -29,6 +29,7 @@ class Episode:
     event: Event
 
 def rule_episodes(rows, limit, consecutive=3, factor=Decimal("1.3")):
+    
     if limit is not None:
         limit = Decimal(str(limit))
     factor = Decimal(str(factor))

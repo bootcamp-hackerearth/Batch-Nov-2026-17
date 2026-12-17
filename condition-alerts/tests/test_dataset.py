@@ -1,3 +1,4 @@
+"""Independent checks of the unchanged SQL file and the production pure rule functions."""
 from collections import defaultdict
 from datetime import datetime
 from decimal import Decimal
