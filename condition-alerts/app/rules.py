@@ -13,7 +13,6 @@ def run_rules(start, end):
     created = invalid = total = 0
     current_app.logger.info("rule_run start=%s from=%s to=%s", began, start, end)
     try:
-        # All rule runs and reviews acquire asset locks before alert locks.
         assets = db.session.scalars(select(Asset).order_by(Asset.asset_id).with_for_update()).all()
         limits = {(t.indicator, t.asset_class): t.limit_value
                   for t in db.session.scalars(select(Threshold))}
