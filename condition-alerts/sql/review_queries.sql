@@ -70,7 +70,6 @@ SELECT a.alert_id,a.asset_id,a.status,w.work_order_id,w.priority,w.created_at,w.
 FROM alert a JOIN work_order w ON a.work_order_id=w.work_order_id;
 
 -- 9. Transaction and SAVEPOINT demonstration: no persistent changes.
--- Run this last block only in a demo session. If no open alerts, UPDATE affects 0.
 START TRANSACTION;
 SET @demo_alert_id = (SELECT MIN(alert_id) FROM alert WHERE status='open');
 SAVEPOINT before_demo;
