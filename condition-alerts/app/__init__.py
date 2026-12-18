@@ -1,27 +1,34 @@
 import logging
 import os
-from flask import Flask, jsonify
+from typing import Any
+
+from dotenv import load_dotenv
+from flask import Flask, Response
 from flask_cors import CORS
 from flask_migrate import Migrate
-from dotenv import load_dotenv
 from sqlalchemy.exc import SQLAlchemyError
 from werkzeug.exceptions import HTTPException
-from .config import CONFIGS, RuleSettings, utc_datetime
-from .models import db
-from .errors import APIError
-from .routes import api
 
-def create_app(test_config=None):
+from .config import CONFIGS, RuleSettings, utc_datetime
+from .errors import APIError
+from .models import db
+from .routes import register_blueprints
+
+
+def create_app(test_config: dict[str, Any] | None = None) -> Flask:
+    """Configure Flask, database access, CORS and API error handling."""
     load_dotenv()
     name = os.getenv("FLASK_CONFIG", "development")
     if name not in CONFIGS:
         raise RuntimeError("Unknown FLASK_CONFIG")
     app = Flask(__name__)
     app.config.from_object(CONFIGS[name])
-    app.config.update(SQLALCHEMY_DATABASE_URI=os.getenv("DATABASE_URL"),
-                      SECRET_KEY=os.getenv("SECRET_KEY"),
-                      AS_OF_TIME=utc_datetime(os.getenv("AS_OF_TIME", "2026-06-30 10:00:00")),
-                      RULE_SETTINGS=RuleSettings.from_env())
+    app.config.update(
+        SQLALCHEMY_DATABASE_URI=os.getenv("DATABASE_URL"),
+        SECRET_KEY=os.getenv("SECRET_KEY"),
+        AS_OF_TIME=utc_datetime(os.getenv("AS_OF_TIME", "2026-06-30 10:00:00")),
+        RULE_SETTINGS=RuleSettings.from_env(),
+    )
     if test_config:
         app.config.update(test_config)
     if not app.config["SQLALCHEMY_DATABASE_URI"]:
@@ -29,36 +36,42 @@ def create_app(test_config=None):
     app.logger.setLevel(logging.INFO)
     db.init_app(app)
     Migrate(app, db)
-    origins = [s.strip() for s in os.getenv("CORS_ORIGINS",
-               "http://localhost:5001,http://127.0.0.1:5001").split(",") if s.strip()]
+    origins = [
+        s.strip()
+        for s in os.getenv(
+            "CORS_ORIGINS", "http://localhost:5001,http://127.0.0.1:5001"
+        ).split(",")
+        if s.strip()
+    ]
     if "*" in origins:
         raise RuntimeError("Use explicit CORS origins, not *")
     CORS(app, resources={r"/api/*": {"origins": origins}})
-    app.register_blueprint(api)
+    register_blueprints(app)
 
-    def error_json(message, field=None):
+    def error_json(message: str, field: str | None = None) -> dict:
+        """Return a common error shape across all APIs."""
         return {"error": {"message": message, "field": field}}
 
     @app.errorhandler(APIError)
-    def api_error(error):
+    def api_error(error: APIError) -> tuple[dict, int]:
         db.session.rollback()
         return error_json(error.message, error.field), error.status
 
     @app.errorhandler(HTTPException)
-    def http_error(error):
+    def http_error(error: HTTPException) -> Response:
         response = error.get_response()
         response.set_data(app.json.dumps(error_json(error.description)))
         response.content_type = "application/json"
         return response
 
     @app.errorhandler(SQLAlchemyError)
-    def database_error(error):
+    def database_error(error: SQLAlchemyError) -> tuple[dict, int]:
         db.session.rollback()
         app.logger.exception("Database operation failed")
         return error_json("Database operation failed"), 500
 
     @app.errorhandler(Exception)
-    def unexpected_error(error):
+    def unexpected_error(error: Exception) -> tuple[dict, int]:
         db.session.rollback()
         app.logger.exception("Unexpected application error")
         return error_json("Internal server error"), 500

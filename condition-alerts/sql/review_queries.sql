@@ -79,3 +79,22 @@ SELECT alert_id,false_alarm_reason FROM alert WHERE alert_id=@demo_alert_id;
 ROLLBACK TO SAVEPOINT before_demo;
 SELECT alert_id,false_alarm_reason FROM alert WHERE alert_id=@demo_alert_id;
 ROLLBACK;
+
+
+-- 10. Inspect execution plans in MySQL Workbench (read-only).
+EXPLAIN
+SELECT reading_time, value
+FROM sensor_reading
+WHERE sensor_id = 'S-A101-VIB'
+  AND reading_time BETWEEN '2026-06-12 08:00:00' AND '2026-06-12 08:30:00'
+ORDER BY reading_time;
+
+EXPLAIN
+SELECT f.failure_id,
+       EXISTS (
+           SELECT 1 FROM alert a
+           WHERE a.asset_id = f.asset_id
+             AND a.raised_at >= DATE_SUB(f.failed_at, INTERVAL 14 DAY)
+             AND a.raised_at < f.failed_at
+       ) AS detected
+FROM failure_record f;
