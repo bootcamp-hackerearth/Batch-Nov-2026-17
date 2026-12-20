@@ -1,5 +1,6 @@
 """Threshold and trend rules (F-02, F-03, R-02, R-03, R-05)."""
 import logging
+from collections import defaultdict
 from datetime import datetime, timedelta, timezone
 
 from sqlalchemy import func, select
@@ -14,7 +15,7 @@ log = logging.getLogger(__name__)
 
 
 def threshold_events(rows, limit, consecutive=Settings.consecutive_readings):
-    """One event per breach: at the Nth reading in a row with no time gap."""
+    """One event per breach in a single sensor stream, at the Nth reading with no gap."""
     run, previous = [], None
     for time, value in rows:
         if previous and time - previous != STEP:
@@ -26,7 +27,7 @@ def threshold_events(rows, limit, consecutive=Settings.consecutive_readings):
 
 
 def trend_events(rows, trend_factor=Settings.trend_factor):
-    """One event each time the 1-hour mean rises above trend_factor x the prior 144 mean."""
+    """One event per breach of the trend factor within a single sensor stream."""
     active = False
     for i in range(149, len(rows)):
         day = sum(v for _, v in rows[i - 149:i - 5]) / 144
@@ -47,13 +48,22 @@ def run_rules(db, start=None, end=None, settings=None):
     began = datetime.now(timezone.utc)
     limits = {(t.indicator, t.asset_class): float(t.limit_value) for t in db.scalars(select(Threshold))}
     created = read = invalid_count = skipped = 0
-    pairs = db.execute(select(Sensor.asset_id, Sensor.indicator).distinct()).all()
-    for asset_id, indicator in pairs:
-        # Earlier readings are loaded too, so the trend rule has its 24 hours.
-        rows, invalid = read_readings(db, asset_id, indicator, end=end)
-        bad = [t for t in invalid if not start or t >= start]
-        read += sum(1 for t, _ in rows if not start or t >= start) + len(bad)
-        invalid_count += len(bad)
+    pairs = defaultdict(list)
+    for asset_id, indicator, sensor_id in db.execute(
+            select(Sensor.asset_id, Sensor.indicator, Sensor.sensor_id)
+            .order_by(Sensor.asset_id, Sensor.indicator, Sensor.sensor_id)):
+        pairs[asset_id, indicator].append(sensor_id)
+
+    for (asset_id, indicator), sensor_ids in pairs.items():
+        streams = []
+        for sensor_id in sensor_ids:
+            # Load earlier readings for trend history, but never mix sensor streams.
+            rows, invalid = read_readings(db, asset_id, indicator, end=end, sensor_id=sensor_id)
+            bad = [t for t in invalid if not start or t >= start]
+            read += sum(1 for t, _ in rows if not start or t >= start) + len(bad)
+            invalid_count += len(bad)
+            if rows:
+                streams.append(rows)
 
         if _has_open_alert(db, asset_id, indicator):
             continue
@@ -67,11 +77,17 @@ def run_rules(db, start=None, end=None, settings=None):
                     if (not start or e[2] >= start) and (not handled or e[2] > handled)]
 
         # The threshold rule runs first (TDD section 15); trend applies if it finds nothing.
-        events = new(threshold_events(rows, limit, settings.consecutive_readings)) if limit is not None else []
-        events = events or new(trend_events(rows, settings.trend_factor))
+        events = []
+        if limit is not None:
+            for rows in streams:
+                events.extend(new(threshold_events(rows, limit, settings.consecutive_readings)))
+        if not events:
+            for rows in streams:
+                events.extend(new(trend_events(rows, settings.trend_factor)))
         if not events:
             continue
-        kind, first, trigger = events[0]
+        # Keep the earliest qualifying event across sensors of this asset/indicator.
+        kind, first, trigger = min(events, key=lambda e: (e[2], e[1]))
         # raised_at is the time of the reading that triggered the alert.
         db.add(Alert(asset_id=asset_id, indicator=indicator, alert_type=kind,
                      first_reading_time=first, last_reading_time=trigger,

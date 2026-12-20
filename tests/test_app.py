@@ -369,3 +369,82 @@ def test_sensor_health_matches_valid_reading_rules(app):
     load(app, [-1.0, None])
     assert sensor_health(app.db, T)[0] == {"sensor_id": "S1", "asset_id": "A1",
                                            "last_reading_time": None, "status": "silent"}
+
+
+# --- Sensor isolation: readings from different sensors must never form one breach ---
+
+def add_second_vibration_sensor(app):
+    app.db.add(Sensor(sensor_id="S2", asset_id="A1", indicator="vibration_rms", unit="mm/s"))
+    app.db.commit()
+
+
+def test_threshold_does_not_combine_different_sensors(app):
+    add_second_vibration_sensor(app)
+    app.db.add_all([
+        Reading(sensor_id="S1", reading_time=T, value=7.5),
+        Reading(sensor_id="S2", reading_time=T + timedelta(minutes=10), value=7.8),
+        Reading(sensor_id="S1", reading_time=T + timedelta(minutes=20), value=8.0),
+    ])
+    app.db.commit()
+    assert run_rules(app.db)["alerts_created"] == 0
+    assert alerts(app) == []
+
+
+def test_threshold_detects_breach_despite_other_sensor_readings(app):
+    add_second_vibration_sensor(app)
+    load(app, [7.5, 7.8, 8.0])
+    app.db.add_all([
+        Reading(sensor_id="S2", reading_time=T + timedelta(minutes=10 * i), value=2.0)
+        for i in range(3)
+    ])
+    app.db.commit()
+    assert run_rules(app.db)["alerts_created"] == 1
+    [alert] = alerts(app)
+    assert alert.first_reading_time == T
+    assert alert.raised_at == T + timedelta(minutes=20)
+
+
+def test_earliest_threshold_event_preserves_one_open_alert_per_pair(app):
+    add_second_vibration_sensor(app)
+    load(app, [7.5] * 3, T + timedelta(hours=1))
+    app.db.add_all([
+        Reading(sensor_id="S2", reading_time=T + timedelta(minutes=10 * i), value=8.0)
+        for i in range(3)
+    ])
+    app.db.commit()
+    assert run_rules(app.db)["alerts_created"] == 1
+    [alert] = alerts(app)
+    assert alert.raised_at == T + timedelta(minutes=20)
+    assert run_rules(app.db)["alerts_created"] == 0
+
+
+def test_trend_does_not_combine_different_sensors(app):
+    add_second_vibration_sensor(app)
+    load(app, [2.0] * 144)
+    app.db.add_all([
+        Reading(sensor_id="S2", reading_time=T + timedelta(minutes=10 * (144 + i)), value=3.0)
+        for i in range(6)
+    ])
+    app.db.commit()
+    assert run_rules(app.db)["alerts_created"] == 0
+
+
+def test_readings_filter_preserves_existing_api_and_invalid_count(app):
+    from app.data import read_readings
+
+    add_second_vibration_sensor(app)
+    load(app, [7.5, 7.5, 7.5])
+    app.db.add_all([
+        Reading(sensor_id="S2", reading_time=T, value=2.0),
+        Reading(sensor_id="S2", reading_time=T + timedelta(minutes=10), value=-1.0),
+    ])
+    app.db.commit()
+    rows, invalid = read_readings(app.db, "A1", "vibration_rms", sensor_id="S1")
+    assert len(rows) == 3 and invalid == []
+    rows, invalid = read_readings(app.db, "A1", "vibration_rms", sensor_id="S2")
+    assert rows == [(T, 2.0)]
+    assert invalid == [T + timedelta(minutes=10)]
+    response = app.test_client().get("/api/assets/A1/readings?indicator=vibration_rms")
+    assert response.status_code == 200
+    assert len(response.get_json()) == 4
+    assert run_rules(app.db) == {"alerts_created": 1, "invalid_readings": 1}

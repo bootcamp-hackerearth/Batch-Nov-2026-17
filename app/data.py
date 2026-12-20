@@ -11,12 +11,14 @@ def is_valid(indicator, value):
     return value is not None and low <= value <= high
 
 
-def read_readings(db, asset_id, indicator, start=None, end=None):
-    """Return (valid [(time, value)], invalid [time]) in time order."""
+def read_readings(db, asset_id, indicator, start=None, end=None, *, sensor_id=None):
+    """Return valid and invalid readings in time order, optionally for one sensor."""
     query = (select(Reading.reading_time, Reading.value)
              .join(Sensor, Sensor.sensor_id == Reading.sensor_id)
              .where(Sensor.asset_id == asset_id, Sensor.indicator == indicator)
              .order_by(Reading.reading_time))
+    if sensor_id is not None:
+        query = query.where(Reading.sensor_id == sensor_id)
     if start:
         query = query.where(Reading.reading_time >= start)
     if end:
