@@ -1,0 +1,161 @@
+{
+  "info": {
+    "_postman_id": "mfg-cp-05-integrated",
+    "name": "MFG-CP-05 Integrated Sprint 1 + Sprint 2",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "1 - Run rules for June dataset",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "http://127.0.0.1:5000/api/rules/run",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"from\": \"2026-06-01 00:00:00\",\n  \"to\": \"2026-06-30 23:59:59\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "2 - List assets and health",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "http://127.0.0.1:5000/api/assets"
+      }
+    },
+    {
+      "name": "3 - A-101 vibration readings",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "http://127.0.0.1:5000/api/assets/A-101/readings?indicator=vibration_rms&from=2026-06-12%2007:30:00&to=2026-06-12%2009:00:00"
+      }
+    },
+    {
+      "name": "4 - List open alerts",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "http://127.0.0.1:5000/api/alerts?status=open"
+      }
+    },
+    {
+      "name": "5 - Confirm alert (replace 1 with returned ID)",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": "http://127.0.0.1:5000/api/alerts/1/confirm"
+      }
+    },
+    {
+      "name": "6 - Mark alert false alarm (use another open alert ID)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "http://127.0.0.1:5000/api/alerts/2/false-alarm",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"reason\": \"Checked manually against readings\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "7 - Sensor health",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "http://127.0.0.1:5000/api/health/sensors"
+      }
+    },
+    {
+      "name": "8 - Detection summary",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "http://127.0.0.1:5000/api/report/detection"
+      }
+    },
+    {
+      "name": "CRUD - Create asset",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "http://127.0.0.1:5000/api/v1/assets",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"asset_id\": \"A-DEMO-01\",\n  \"name\": \"Demo asset\",\n  \"asset_class\": \"II\",\n  \"criticality\": \"B\",\n  \"zone\": \"Training\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "CRUD - Read asset",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "http://127.0.0.1:5000/api/v1/assets/A-DEMO-01"
+      }
+    },
+    {
+      "name": "CRUD - Update asset",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "http://127.0.0.1:5000/api/v1/assets/A-DEMO-01",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"criticality\": \"C\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "CRUD - Delete asset",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": "http://127.0.0.1:5000/api/v1/assets/A-DEMO-01"
+      }
+    }
+  ]
+}

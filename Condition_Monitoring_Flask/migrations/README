@@ -1,0 +1,5 @@
+Flask-Migrate/Alembic migration directory. Create the initial project migration after loading the provided dataset:
+  flask --app run.py db init
+  flask --app run.py db migrate -m "create alert and work order tables"
+  flask --app run.py db upgrade
+The dataset provides asset, sensor, sensor_reading, threshold and failure_record. Migration creates the two trainee tables alert and work_order.
