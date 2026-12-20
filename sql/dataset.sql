@@ -67,3 +67,21 @@ CREATE TABLE alert (
       CONSTRAINT fk_alert_asset FOREIGN KEY (asset_id) REFERENCES asset(asset_id)
     ) ENGINE=InnoDB;
 
+CREATE TABLE work_order (
+      work_order_id INT AUTO_INCREMENT PRIMARY KEY,
+      alert_id INT NOT NULL UNIQUE,
+      asset_id VARCHAR(20) NOT NULL,
+      priority CHAR(2) NOT NULL,
+      created_at DATETIME NOT NULL,
+      due_by DATETIME NOT NULL,
+      status VARCHAR(15) NOT NULL DEFAULT 'open',
+      CONSTRAINT ck_wo_priority CHECK (priority IN ('P1', 'P2', 'P3')),
+      CONSTRAINT ck_wo_status CHECK (status IN ('open', 'closed')),
+      CONSTRAINT fk_wo_alert FOREIGN KEY (alert_id) REFERENCES alert(alert_id),
+      CONSTRAINT fk_wo_asset FOREIGN KEY (asset_id) REFERENCES asset(asset_id)
+    ) ENGINE=InnoDB;
+    
+ALTER TABLE alert ADD CONSTRAINT fk_alert_work_order FOREIGN KEY (work_order_id) REFERENCES work_order(work_order_id);
+
+
+

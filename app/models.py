@@ -22,12 +22,14 @@ class Asset(Base):
     criticality = Column(String(1), nullable=False)
     zone = Column(String(20))
 
+
 class Sensor(Base):
     __tablename__ = "sensor"
     sensor_id = Column(String(20), primary_key=True)
     asset_id = Column(String(20), ForeignKey("asset.asset_id"), nullable=False)
     indicator = Column(String(20), nullable=False)
     unit = Column(String(10), nullable=False)
+
 
 class Reading(Base):
     __tablename__ = "sensor_reading"
@@ -37,11 +39,13 @@ class Reading(Base):
     value = Column(Numeric(10, 3))
     __table_args__ = (UniqueConstraint("sensor_id", "reading_time", name="uq_sensor_time"),)
 
+
 class Threshold(Base):
     __tablename__ = "threshold"
     indicator = Column(String(20), primary_key=True)
     asset_class = Column(String(10), primary_key=True)
     limit_value = Column(Numeric(10, 3), nullable=False)
+
 
 class Failure(Base):
     __tablename__ = "failure_record"
@@ -49,6 +53,7 @@ class Failure(Base):
     asset_id = Column(String(20), ForeignKey("asset.asset_id"), nullable=False)
     failed_at = Column(DateTime, nullable=False)
     failure_mode = Column(String(50))
+
 
 class Alert(Base):
     __tablename__ = "alert"
@@ -62,7 +67,8 @@ class Alert(Base):
     status = Column(String(15), nullable=False, default="open", server_default="open")
     false_alarm_reason = Column(String(200))
     # alert and work_order point at each other; the SQL adds this key afterwards with ALTER TABLE.
-    work_order_id = Column(Integer)
+    work_order_id = Column(Integer, ForeignKey("work_order.work_order_id", name="fk_alert_work_order",
+                                               use_alter=True))
     # One open alert per asset and indicator: NULL (so unconstrained) once the alert is reviewed.
     open_key = Column(String(45), Computed(_OPEN_KEY, persisted=True))
     __table_args__ = (
@@ -70,4 +76,19 @@ class Alert(Base):
         Index("ix_alert_asset_time", "asset_id", "raised_at"),
         CheckConstraint("alert_type IN ('threshold', 'trend')", name="ck_alert_type"),
         CheckConstraint("status IN ('open', 'confirmed', 'false_alarm')", name="ck_alert_status"),
+    )
+
+
+class WorkOrder(Base):
+    __tablename__ = "work_order"
+    work_order_id = Column(Integer, primary_key=True)
+    alert_id = Column(Integer, ForeignKey("alert.alert_id", name="fk_wo_alert"), unique=True, nullable=False)
+    asset_id = Column(String(20), ForeignKey("asset.asset_id", name="fk_wo_asset"), nullable=False)
+    priority = Column(String(2), nullable=False)
+    created_at = Column(DateTime, nullable=False)
+    due_by = Column(DateTime, nullable=False)
+    status = Column(String(15), nullable=False, default="open", server_default="open")
+    __table_args__ = (
+        CheckConstraint("priority IN ('P1', 'P2', 'P3')", name="ck_wo_priority"),
+        CheckConstraint("status IN ('open', 'closed')", name="ck_wo_status"),
     )
