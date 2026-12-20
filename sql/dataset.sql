@@ -32,3 +32,10 @@ CREATE TABLE sensor_reading (
   FOREIGN KEY (sensor_id) REFERENCES sensor(sensor_id)
 ) ENGINE=InnoDB;
 
+CREATE TABLE threshold (
+  indicator VARCHAR(20) NOT NULL,
+  asset_class VARCHAR(10) NOT NULL,
+  limit_value DECIMAL(10,3) NOT NULL,
+  PRIMARY KEY (indicator, asset_class)
+) ENGINE=InnoDB;
+

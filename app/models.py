@@ -28,3 +28,9 @@ class Reading(Base):
     reading_time = Column(DateTime, nullable=False)
     value = Column(Numeric(10, 3))
     __table_args__ = (UniqueConstraint("sensor_id", "reading_time", name="uq_sensor_time"),)
+
+class Threshold(Base):
+    __tablename__ = "threshold"
+    indicator = Column(String(20), primary_key=True)
+    asset_class = Column(String(10), primary_key=True)
+    limit_value = Column(Numeric(10, 3), nullable=False)
