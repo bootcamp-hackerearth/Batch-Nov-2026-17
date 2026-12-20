@@ -18,3 +18,20 @@ def test_core_validation_and_rules():
     assert not is_valid("vibration_rms", -1)
     assert not is_valid("current", None)
     assert PRIORITY == {"A": ("P1", 24), "B": ("P2", 72), "C": ("P3", 168)}
+
+TABLES = ['asset']
+FK_PAIRS = []
+
+
+def test_stage_schema():
+    from app import create_app
+    from app.models import Base
+    from sqlalchemy import inspect
+    app = create_app("sqlite://")
+    Base.metadata.create_all(app.engine)
+    inspector = inspect(app.engine)
+    assert sorted(inspector.get_table_names()) == sorted(TABLES)
+    for name in TABLES:
+        assert inspector.get_pk_constraint(name)["constrained_columns"]
+    for name, target in FK_PAIRS:
+        assert target in {fk["referred_table"] for fk in inspector.get_foreign_keys(name)}

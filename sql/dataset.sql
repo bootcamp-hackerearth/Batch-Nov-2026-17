@@ -7,3 +7,11 @@ DROP DATABASE IF EXISTS condition_db;
 CREATE DATABASE condition_db CHARACTER SET utf8mb4;
 USE condition_db;
 
+CREATE TABLE asset (
+  asset_id VARCHAR(20) PRIMARY KEY,
+  name VARCHAR(100) NOT NULL,
+  asset_class VARCHAR(10) NOT NULL,
+  criticality CHAR(1) NOT NULL,
+  zone VARCHAR(20)
+) ENGINE=InnoDB;
+
