@@ -2,7 +2,7 @@ from datetime import datetime
 from flask import Blueprint, abort, current_app, jsonify, request
 from werkzeug.exceptions import HTTPException
 from sqlalchemy import select
-from . import rules
+from . import rules, health
 from .data import RANGES, read_readings
 from .models import Asset
 
@@ -40,6 +40,9 @@ def period(source):
 def http_error(error):
     return jsonify(error=error.description), error.code
 
+def as_of():
+    return current_app.config["AS_OF_TIME"]
+
 @bp.post("/api/rules/run")
 def run():
     return jsonify(rules.run_rules(db(), *period(json_object()), settings=settings()))
@@ -53,3 +56,9 @@ def readings(asset_id):
         abort(422, "unknown indicator")
     valid, _ = read_readings(db(), asset_id, indicator, *period(request.args))
     return jsonify([{"reading_time": t.isoformat(" "), "value": v} for t, v in valid])
+
+@bp.get("/api/health/sensors")
+def sensors():
+    return jsonify([{"sensor_id": s["sensor_id"], "status": s["status"],
+                     "last_reading_time": s["last_reading_time"] and s["last_reading_time"].isoformat(" ")}
+                    for s in health.sensor_health(db(), as_of(), settings())])

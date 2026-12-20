@@ -12,6 +12,7 @@ from app.models import Alert, Asset, Base, Failure, Reading, Sensor, Threshold, 
 T = datetime(2026, 6, 10, 8)
 
 from app.rules import run_rules
+from app.health import sensor_health
 
 
 @pytest.fixture
@@ -65,12 +66,19 @@ def test_t05_t06_trend(app, hour, expected):
     assert run_rules(app.db)["alerts_created"] == expected
 
 
+@pytest.mark.parametrize("minutes,status", [(35, "silent"), (30, "ok")])
+def test_t07_silent(app, minutes, status):
+    load(app, [2.0], T - timedelta(minutes=minutes))
+    assert sensor_health(app.db, T)[0]["status"] == status
+
+
 def test_api_endpoints_and_json_errors(app):
     load(app, [7.2] * 3)
     c = app.test_client()
     assert c.post("/api/rules/run", json={}).status_code == 200
     assert c.post("/api/rules/run", json={"from": "2026-07-01", "to": "2026-06-01"}).status_code == 422
     assert c.get("/api/assets/zz/readings").status_code == 404
+    assert c.get("/api/health/sensors").status_code == 200
     assert c.get("/api/assets/A1/readings?indicator=vibration_rms").status_code == 200
     missing = c.get("/api/nope")
     assert missing.status_code == 404 and "error" in missing.get_json()
@@ -240,3 +248,48 @@ def test_trend_factor_setting(app):
     load(app, [2.5] * 144 + [3.0] * 6)
     assert run_rules(app.db)["alerts_created"] == 0
     assert run_rules(app.db, settings=Settings(trend_factor=1.1))["alerts_created"] == 1
+
+
+def test_silent_minutes_setting(app):
+    load(app, [2.0], T - timedelta(minutes=35))
+    assert sensor_health(app.db, T, Settings(silent_minutes=40))[0]["status"] == "ok"
+    assert sensor_health(app.db, T, Settings(silent_minutes=30))[0]["status"] == "silent"
+
+
+def test_routes_use_app_settings():
+    app = create_app("sqlite://", settings=Settings(silent_minutes=5), poolclass=StaticPool)
+    Base.metadata.create_all(app.engine)
+    app.db.add(Asset(asset_id="A1", name="Pump", asset_class="II", criticality="A"))
+    app.db.commit()
+    app.db.add(Sensor(sensor_id="S1", asset_id="A1", indicator="vibration_rms", unit="mm/s"))
+    app.db.commit()
+    app.db.add(Reading(sensor_id="S1", reading_time=datetime(2026, 6, 30, 9, 50), value=2.0))
+    app.db.commit()
+    [s] = app.test_client().get("/api/health/sensors").get_json()
+    assert s["status"] == "silent"  # 10 minutes old, limit 5 (as-of 2026-06-30 10:00)
+
+
+def test_sensor_health_uses_one_grouped_query(app):
+    load(app, [2.0] * 50)
+    statements = []
+    event.listen(app.engine, "before_cursor_execute", lambda c, cur, stmt, *a: statements.append(stmt.lower()))
+    sensor_health(app.db, T + timedelta(minutes=500))
+    reading_queries = [q for q in statements if "from sensor_reading" in q]
+    assert len(reading_queries) == 1 and "max(" in reading_queries[0] and "group by" in reading_queries[0]
+
+
+def test_sensor_health_matches_valid_reading_rules(app):
+    # Valid readings at 08:00 and 08:10 only; the -1 and the empty value are not readings,
+    # and 08:40 is after the as-of time in the first check.
+    load(app, [2.0, 2.0, -1.0, None, 2.0], T)
+    assert sensor_health(app.db, T + timedelta(minutes=35))[0]["last_reading_time"] == T + timedelta(minutes=10)
+    app.db.query(Reading).filter(Reading.reading_time == T + timedelta(minutes=40)).delete()
+    app.db.add(Reading(sensor_id="S1", reading_time=T + timedelta(minutes=40), value=-5))
+    app.db.commit()
+    # Invalid 08:40 value does not keep the sensor alive: last valid is 08:10, 35 minutes before 08:45.
+    assert sensor_health(app.db, T + timedelta(minutes=45))[0]["status"] == "silent"
+    # A sensor that only ever sent invalid values has no last reading and is silent.
+    app.db.query(Reading).delete()
+    load(app, [-1.0, None])
+    assert sensor_health(app.db, T)[0] == {"sensor_id": "S1", "asset_id": "A1",
+                                           "last_reading_time": None, "status": "silent"}
