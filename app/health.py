@@ -36,8 +36,19 @@ def sensor_health(db, as_of, settings=None):
 
 
 def asset_health(db, as_of, settings=None):
-    silent = {s["asset_id"] for s in sensor_health(db, as_of, settings) if s["status"] == "silent"}
+    sensors = sensor_health(db, as_of, settings)
+    monitored = {s["asset_id"] for s in sensors}
+    silent = {s["asset_id"] for s in sensors if s["status"] == "silent"}
     watch = set(db.scalars(select(Alert.asset_id).where(Alert.status == "open")))
-    return [{"asset_id": a.asset_id, "name": a.name,
-             "health": "silent" if a.asset_id in silent else "watch" if a.asset_id in watch else "ok"}
-            for a in db.scalars(select(Asset).order_by(Asset.asset_id))]
+
+    result = []
+    for a in db.scalars(select(Asset).order_by(Asset.asset_id)):
+        # Without registered sensors, the asset has no monitoring data.
+        if a.asset_id not in monitored or a.asset_id in silent:
+            health = "silent"
+        elif a.asset_id in watch:
+            health = "watch"
+        else:
+            health = "ok"
+        result.append({"asset_id": a.asset_id, "name": a.name, "health": health})
+    return result

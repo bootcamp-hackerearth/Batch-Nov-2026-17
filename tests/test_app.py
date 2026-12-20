@@ -448,3 +448,39 @@ def test_readings_filter_preserves_existing_api_and_invalid_count(app):
     assert response.status_code == 200
     assert len(response.get_json()) == 4
     assert run_rules(app.db) == {"alerts_created": 1, "invalid_readings": 1}
+
+
+# --- Asset health: an asset without sensors is not monitored ---
+
+@pytest.mark.parametrize("has_open_alert", [False, True])
+def test_asset_without_sensors_is_silent(app, has_open_alert):
+    from app.health import asset_health
+
+    load(app, [2.0])
+    app.db.add(Asset(asset_id="A2", name="Unmonitored fan", asset_class="II", criticality="B"))
+    app.db.commit()
+    if has_open_alert:
+        app.db.add(_alert(asset_id="A2"))
+        app.db.commit()
+
+    states = {a["asset_id"]: a["health"] for a in asset_health(app.db, T)}
+    assert states == {"A1": "ok", "A2": "silent"}
+    response = app.test_client().get("/api/assets")
+    assert response.status_code == 200
+    assert {a["asset_id"]: a["health"] for a in response.get_json()}["A2"] == "silent"
+
+
+@pytest.mark.parametrize("value,has_open_alert,expected", [
+    (None, False, "silent"),
+    (None, True, "silent"),
+    (2.0, False, "ok"),
+    (2.0, True, "watch"),
+])
+def test_monitored_asset_health_precedence(app, value, has_open_alert, expected):
+    from app.health import asset_health
+
+    load(app, [value])
+    if has_open_alert:
+        app.db.add(_alert())
+        app.db.commit()
+    assert asset_health(app.db, T)[0]["health"] == expected
