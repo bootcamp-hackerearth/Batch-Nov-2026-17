@@ -33,3 +33,12 @@ def confirm(db, alert_id, now=None):
     alert.status, alert.work_order_id = "confirmed", order.work_order_id
     db.commit()
     return order
+
+
+def false_alarm(db, alert_id, reason):
+    reason = str(reason or "").strip()
+    if not reason or len(reason) > 200:
+        raise AlertError(422, "reason must be 1 to 200 characters")
+    alert = _open_alert(db, alert_id)
+    alert.status, alert.false_alarm_reason = "false_alarm", reason
+    db.commit()

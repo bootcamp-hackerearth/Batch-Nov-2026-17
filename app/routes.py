@@ -92,3 +92,8 @@ def confirm(alert_id):
     order = alerts.confirm(db(), alert_id)
     return jsonify(work_order_id=order.work_order_id, priority=order.priority,
                    due_by=order.due_by.isoformat(" ")), 201
+
+@bp.post("/api/alerts/<int:alert_id>/false-alarm")
+def false_alarm(alert_id):
+    alerts.false_alarm(db(), alert_id, json_object().get("reason"))
+    return jsonify(status="false_alarm")

@@ -92,6 +92,9 @@ def test_api_endpoints_and_json_errors(app):
     assert c.post("/api/rules/run", json={"from": "2026-07-01", "to": "2026-06-01"}).status_code == 422
     assert c.get("/api/alerts?status=x").status_code == 400
     assert c.get("/api/assets/zz/readings").status_code == 404
+    assert c.post("/api/alerts/1/false-alarm", json={"reason": ""}).status_code == 422
+    assert c.post("/api/alerts/1/false-alarm", json={"reason": "test run"}).status_code == 200
+    assert c.post("/api/alerts/1/false-alarm", json={"reason": "again"}).status_code == 409
     assert c.get("/api/assets").status_code == 200
     assert c.get("/api/health/sensors").status_code == 200
     assert c.get("/api/assets/A1/readings?indicator=vibration_rms").status_code == 200
@@ -179,6 +182,7 @@ def test_time_zone_aware_dates_are_422(app, value):
 def test_body_must_be_an_object(app, body):
     c = app.test_client()
     assert c.post("/api/rules/run", json=body).status_code == 422
+    assert c.post("/api/alerts/1/false-alarm", json=body).status_code == 422
 
 
 def test_malformed_json_body_is_422_and_missing_body_is_fine(app):
