@@ -1,0 +1,43 @@
+from datetime import datetime
+from flask import Blueprint, abort, current_app, jsonify, request
+from werkzeug.exceptions import HTTPException
+from sqlalchemy import select
+from . import rules
+
+bp = Blueprint("main", __name__)
+
+
+def db():
+    return current_app.db
+
+def settings():
+    return current_app.config["SETTINGS"]
+
+def json_object():
+    """The JSON request body as a dict: {} when there is no body, 422 for anything but an object."""
+    if not request.get_data(cache=True).strip():
+        return {}
+    body = request.get_json(silent=True, force=True)
+    if not isinstance(body, dict):
+        abort(422, "request body must be a JSON object")
+    return body
+
+def period(source):
+    try:
+        start, end = (datetime.fromisoformat(source[k]) if source.get(k) else None for k in ("from", "to"))
+    except (ValueError, TypeError):
+        abort(422, "from and to must be ISO times without a time zone")
+    if any(t is not None and t.tzinfo is not None for t in (start, end)):
+        # Stored times are naive UTC, so an offset or "Z" cannot be compared with them safely.
+        abort(422, "from and to must be ISO times without a time zone")
+    if start and end and start > end:
+        abort(422, "from is after to")
+    return start, end
+
+@bp.app_errorhandler(HTTPException)
+def http_error(error):
+    return jsonify(error=error.description), error.code
+
+@bp.post("/api/rules/run")
+def run():
+    return jsonify(rules.run_rules(db(), *period(json_object()), settings=settings()))

@@ -5,11 +5,13 @@ from sqlalchemy import event
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.pool import StaticPool
 
-from app import create_app
+from app import create_app, rules
 from app.config import Settings, load_settings
 from app.models import Alert, Asset, Base, Failure, Reading, Sensor, Threshold, WorkOrder
 
 T = datetime(2026, 6, 10, 8)
+
+from app.rules import run_rules
 
 
 @pytest.fixture
@@ -31,6 +33,51 @@ def load(app, values, start=T):
 
 def alerts(app):
     return app.db.query(Alert).all()
+
+
+def test_t01_threshold_raised_at_triggering_reading(app):
+    load(app, [7.2] * 3)
+    run_rules(app.db)
+    [a] = alerts(app)
+    assert a.raised_at == a.last_reading_time == T + timedelta(minutes=20)
+
+
+def test_t02_not_enough_readings(app):
+    load(app, [7.2, 7.2, 7.0])
+    assert run_rules(app.db)["alerts_created"] == 0
+
+
+def test_t03_no_duplicates_while_open(app):
+    load(app, [7.2] * 6)
+    run_rules(app.db)
+    run_rules(app.db)
+    assert len(alerts(app)) == 1
+
+
+def test_t04_invalid_excluded(app):
+    load(app, [7.2, -1, 7.2, None, 7.2])
+    assert run_rules(app.db) == {"alerts_created": 0, "invalid_readings": 2}
+
+
+@pytest.mark.parametrize("hour,expected", [(3.5, 1), (3.0, 0)])
+def test_t05_t06_trend(app, hour, expected):
+    load(app, [2.5] * 144 + [hour] * 6)
+    assert run_rules(app.db)["alerts_created"] == expected
+
+
+def test_api_endpoints_and_json_errors(app):
+    load(app, [7.2] * 3)
+    c = app.test_client()
+    assert c.post("/api/rules/run", json={}).status_code == 200
+    assert c.post("/api/rules/run", json={"from": "2026-07-01", "to": "2026-06-01"}).status_code == 422
+    missing = c.get("/api/nope")
+    assert missing.status_code == 404 and "error" in missing.get_json()
+
+
+def test_threshold_rule_runs_before_trend(app):
+    load(app, [2.5] * 144 + [7.5] * 6)
+    run_rules(app.db)
+    assert [a.alert_type for a in alerts(app)] == ["threshold"]
 
 
 def _alert(**changes):
@@ -83,6 +130,81 @@ def test_work_order_checks(app, changes):
         app.db.commit()
 
 
+@pytest.mark.parametrize("value", ["2026-06-01T00:00:00Z", "2026-06-01T00:00:00+05:30", "2026-06-01T00:00:00+00:00"])
+def test_time_zone_aware_dates_are_422(app, value):
+    load(app, [7.2] * 3)
+    c = app.test_client()
+    for key in ("from", "to"):
+        assert c.post("/api/rules/run", json={key: value}).status_code == 422
+    assert app.db.query(Alert).count() == 0
+
+
+@pytest.mark.parametrize("body", [[1], [{"from": "2026-06-01"}], "text", 5, True])
+def test_body_must_be_an_object(app, body):
+    c = app.test_client()
+    assert c.post("/api/rules/run", json=body).status_code == 422
+
+
+def test_malformed_json_body_is_422_and_missing_body_is_fine(app):
+    load(app, [7.2] * 3)
+    c = app.test_client()
+    assert c.post("/api/rules/run", data="{not json", content_type="application/json").status_code == 422
+    assert c.post("/api/rules/run").status_code == 200
+
+
+@pytest.mark.parametrize("value", [123, ["2026-06-01"], "yesterday"])
+def test_non_string_or_bad_dates_are_422(app, value):
+    assert app.test_client().post("/api/rules/run", json={"from": value}).status_code == 422
+
+
+def test_overlapping_run_skips_the_conflict_and_keeps_other_alerts(app, monkeypatch):
+    app.db.add_all([Asset(asset_id="A2", name="Fan", asset_class="II", criticality="B"),
+                    Sensor(sensor_id="S2", asset_id="A2", indicator="vibration_rms", unit="mm/s")])
+    app.db.commit()
+    load(app, [7.2] * 3)
+    app.db.add_all([Reading(sensor_id="S2", reading_time=T + timedelta(days=1, minutes=10 * i), value=7.2)
+                    for i in range(3)])
+    app.db.commit()
+
+    original, raced = rules.threshold_events, []
+
+    def racing(rows, limit, consecutive=3):
+        # Another run raises the alert for A1 after this run has checked and before it inserts.
+        if rows[0][0] == T and not raced:
+            raced.append(True)
+            app.db.add(_alert(alert_type="threshold", first_reading_time=T, last_reading_time=T, raised_at=T))
+            app.db.commit()
+        return original(rows, limit, consecutive)
+
+    monkeypatch.setattr(rules, "threshold_events", racing)
+    assert run_rules(app.db)["alerts_created"] == 1
+    assert sorted(a.asset_id for a in alerts(app)) == ["A1", "A2"]
+
+
+def test_each_pair_is_committed_on_its_own(app):
+    app.db.add_all([Asset(asset_id="A2", name="Fan", asset_class="II", criticality="B"),
+                    Sensor(sensor_id="S2", asset_id="A2", indicator="vibration_rms", unit="mm/s")])
+    app.db.commit()
+    load(app, [7.2] * 3)
+    app.db.add_all([Reading(sensor_id="S2", reading_time=T + timedelta(minutes=10 * i), value=7.2)
+                    for i in range(3)])
+    app.db.commit()
+    commits = []
+    event.listen(app.engine, "commit", lambda conn: commits.append(1))
+    assert run_rules(app.db)["alerts_created"] == 2
+    assert len(commits) == 2
+
+
+def test_other_integrity_errors_are_not_swallowed(app, monkeypatch):
+    load(app, [7.2] * 3)
+    # A CHECK violation is a real bug, not an overlapping run, so it must surface.
+    monkeypatch.setattr(rules, "threshold_events", lambda *a: iter([("bogus", T, T)]))
+    with pytest.raises(IntegrityError):
+        run_rules(app.db)
+    app.db.rollback()
+    assert alerts(app) == []
+
+
 def test_settings_defaults_and_env_overrides():
     assert load_settings({}) == Settings(3, 1.3, 30, 14)
     custom = load_settings({"CONSECUTIVE_READINGS": "2", "TREND_FACTOR": "1.5",
@@ -102,3 +224,15 @@ def test_invalid_settings_fail_fast(env):
 def test_create_app_reads_settings_from_environment(monkeypatch):
     monkeypatch.setenv("SILENT_MINUTES", "10")
     assert create_app("sqlite://").config["SETTINGS"].silent_minutes == 10
+
+
+def test_consecutive_readings_setting(app):
+    load(app, [7.2, 7.2, 7.0])
+    assert run_rules(app.db, settings=Settings(consecutive_readings=3))["alerts_created"] == 0
+    assert run_rules(app.db, settings=Settings(consecutive_readings=2))["alerts_created"] == 1
+
+
+def test_trend_factor_setting(app):
+    load(app, [2.5] * 144 + [3.0] * 6)
+    assert run_rules(app.db)["alerts_created"] == 0
+    assert run_rules(app.db, settings=Settings(trend_factor=1.1))["alerts_created"] == 1

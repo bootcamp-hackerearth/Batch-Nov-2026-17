@@ -27,4 +27,6 @@ def create_app(database_url=None, settings=None, **engine_options):
     app.engine = engine
 
     app.teardown_appcontext(lambda _: app.db.remove())
+    from .routes import bp
+    app.register_blueprint(bp)
     return app
