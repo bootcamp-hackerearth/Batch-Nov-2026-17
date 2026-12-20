@@ -1,0 +1,20 @@
+"""Reconstruction-only checks for database-independent logic."""
+from datetime import datetime, timedelta
+
+from app.data import is_valid
+from app.rules import threshold_events, trend_events
+from app.alerts import PRIORITY
+
+
+def test_core_validation_and_rules():
+    t = datetime(2026, 6, 10, 8)
+    rows = [(t + timedelta(minutes=10*i), v) for i, v in enumerate([7.2, 7.2, 7.2])]
+    assert list(threshold_events(rows, 7.1)) == [("threshold", t, t + timedelta(minutes=20))]
+    assert list(threshold_events(rows[:2], 7.1)) == []
+    assert list(threshold_events([rows[0], rows[2]], 7.1)) == []
+    series = [(t + timedelta(minutes=10*i), v) for i, v in enumerate([2.5]*144 + [3.5]*6)]
+    assert len(list(trend_events(series))) == 1
+    assert is_valid("temperature", 85)
+    assert not is_valid("vibration_rms", -1)
+    assert not is_valid("current", None)
+    assert PRIORITY == {"A": ("P1", 24), "B": ("P2", 72), "C": ("P3", 168)}
