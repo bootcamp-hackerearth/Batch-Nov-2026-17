@@ -15,3 +15,11 @@ CREATE TABLE asset (
   zone VARCHAR(20)
 ) ENGINE=InnoDB;
 
+CREATE TABLE sensor (
+  sensor_id VARCHAR(20) PRIMARY KEY,
+  asset_id VARCHAR(20) NOT NULL,
+  indicator VARCHAR(20) NOT NULL,
+  unit VARCHAR(10) NOT NULL,
+  FOREIGN KEY (asset_id) REFERENCES asset(asset_id)
+) ENGINE=InnoDB;
+
