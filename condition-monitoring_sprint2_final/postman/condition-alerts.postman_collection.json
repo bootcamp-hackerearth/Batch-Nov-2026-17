@@ -1,0 +1,813 @@
+{
+  "info": {
+    "name": "Condition Alerts API (MFG-CP-05)",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Run the folders in order. Needs: the dataset loaded, `flask db upgrade` done, `flask clear-alerts` for a clean start, and the API running. Folder 8 creates and deletes its own test asset (A-TEST) and leaves the data as it was."
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://127.0.0.1:5000"
+    },
+    {
+      "key": "alertId",
+      "value": "1"
+    }
+  ],
+  "item": [
+    {
+      "name": "1. POST /api/rules/run",
+      "item": [
+        {
+          "name": "Run the rules (200)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/rules/run",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"from\": \"2026-06-01T00:00:00\", \"to\": \"2026-06-30T10:00:00\"}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"has the two counts\", () => { const b = pm.response.json(); pm.expect(b).to.have.property(\"alerts_created\"); pm.expect(b).to.have.property(\"invalid_readings\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Run again: no duplicates (200)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/rules/run",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"from\": \"2026-06-01T00:00:00\", \"to\": \"2026-06-30T10:00:00\"}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"no new alerts\", () => pm.expect(pm.response.json().alerts_created).to.eql(0));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "from after to (422)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/rules/run",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"from\": \"2026-06-30T00:00:00\", \"to\": \"2026-06-01T00:00:00\"}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 422\", () => pm.response.to.have.status(422));",
+                  "pm.test(\"error code is unprocessable\", () => pm.expect(pm.response.json().error.code).to.eql(\"unprocessable\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Missing field (400)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/rules/run",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"from\": \"2026-06-01T00:00:00\"}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"error code is invalid_input\", () => pm.expect(pm.response.json().error.code).to.eql(\"invalid_input\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Bad date (400)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/rules/run",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"from\": \"yesterday\", \"to\": \"today\"}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 400\", () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "2. GET /api/assets",
+      "item": [
+        {
+          "name": "Asset health (200)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/assets"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"6 assets with ok, watch or silent\", () => { const b = pm.response.json(); pm.expect(b).to.have.length(6); b.forEach(a => pm.expect([\"ok\",\"watch\",\"silent\"]).to.include(a.health)); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "3. GET /api/assets/{id}/readings",
+      "item": [
+        {
+          "name": "A-101 vibration on 12 June (200)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/assets/A-101/readings?indicator=vibration_rms&from=2026-06-12T07:50:00&to=2026-06-12T08:30:00"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"5 readings, 7.4 at 08:00\", () => { const b = pm.response.json(); pm.expect(b).to.have.length(5); pm.expect(b[1].reading_time).to.eql(\"2026-06-12T08:00:00\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Invalid reading is excluded: A-203 (200)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/assets/A-203/readings?indicator=vibration_rms&from=2026-06-18T11:50:00&to=2026-06-18T12:10:00"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"12:00 reading (-1) is not returned\", () => pm.expect(pm.response.json().map(r => r.reading_time)).to.not.include(\"2026-06-18T12:00:00\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Unknown asset (404)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/assets/NOPE/readings?indicator=current"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 404\", () => pm.response.to.have.status(404));",
+                  "pm.test(\"error code is not_found\", () => pm.expect(pm.response.json().error.code).to.eql(\"not_found\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Unknown indicator (400)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/assets/A-101/readings?indicator=pressure"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"error code is invalid_input\", () => pm.expect(pm.response.json().error.code).to.eql(\"invalid_input\"));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "4. GET /api/alerts",
+      "item": [
+        {
+          "name": "List open alerts (200)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/alerts?status=open"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"all open\", () => pm.response.json().forEach(a => pm.expect(a.status).to.eql(\"open\")));",
+                  "const open = pm.response.json(); if (open.length) { pm.collectionVariables.set(\"alertId\", open[0].alert_id); }"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "List all alerts (200)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/alerts"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Unknown status (400)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/alerts?status=bogus"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"error code is invalid_input\", () => pm.expect(pm.response.json().error.code).to.eql(\"invalid_input\"));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "5. POST /api/alerts/{id}/false-alarm and /confirm",
+      "item": [
+        {
+          "name": "False alarm with empty reason (422)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/alerts/{{alertId}}/false-alarm",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"reason\": \"\"}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 422\", () => pm.response.to.have.status(422));",
+                  "pm.test(\"error code is unprocessable\", () => pm.expect(pm.response.json().error.code).to.eql(\"unprocessable\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Confirm creates a work order (201)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{baseUrl}}/api/alerts/{{alertId}}/confirm"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 201\", () => pm.response.to.have.status(201));",
+                  "pm.test(\"priority P1, P2 or P3 and a due time\", () => { const b = pm.response.json(); pm.expect([\"P1\",\"P2\",\"P3\"]).to.include(b.priority); pm.expect(b.due_by).to.be.a(\"string\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Confirm again (409)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{baseUrl}}/api/alerts/{{alertId}}/confirm"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 409\", () => pm.response.to.have.status(409));",
+                  "pm.test(\"error code is conflict\", () => pm.expect(pm.response.json().error.code).to.eql(\"conflict\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "False alarm on a confirmed alert (409)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/alerts/{{alertId}}/false-alarm",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"reason\": \"too late\"}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 409\", () => pm.response.to.have.status(409));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Confirm an unknown alert (404)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{baseUrl}}/api/alerts/999999/confirm"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 404\", () => pm.response.to.have.status(404));",
+                  "pm.test(\"error code is not_found\", () => pm.expect(pm.response.json().error.code).to.eql(\"not_found\"));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "6. GET /api/health/sensors",
+      "item": [
+        {
+          "name": "Sensor health (200)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/health/sensors"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"S-A202-TMP is silent\", () => { const s = pm.response.json().find(x => x.sensor_id === \"S-A202-TMP\"); pm.expect(s.status).to.eql(\"silent\"); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "7. GET /api/report/detection",
+      "item": [
+        {
+          "name": "Detection summary (200)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/report/detection"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"has the three values\", () => { const b = pm.response.json(); pm.expect(b).to.have.all.keys(\"failures\", \"detected\", \"alerts_per_asset_per_week\"); pm.expect(b.failures).to.eql(5); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "8. Asset CRUD (extra)",
+      "item": [
+        {
+          "name": "Clean up an old test asset (204 or 404)",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/api/assets/A-TEST"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"deleted or not there\", () => pm.expect([204, 404]).to.include(pm.response.code));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "CREATE an asset (201)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/assets",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"asset_id\": \"A-TEST\", \"name\": \"Demo pump\", \"asset_class\": \"II\", \"criticality\": \"B\", \"zone\": \"Zone 9\"}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 201\", () => pm.response.to.have.status(201));",
+                  "pm.test(\"returns the new asset, not protected\", () => { const b = pm.response.json(); pm.expect(b.asset_id).to.eql(\"A-TEST\"); pm.expect(b.name).to.eql(\"Demo pump\"); pm.expect(b.protected).to.eql(false); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "CREATE the same id again (409)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/assets",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"asset_id\": \"A-TEST\", \"name\": \"Demo pump\", \"asset_class\": \"II\", \"criticality\": \"B\", \"zone\": \"Zone 9\"}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 409\", () => pm.response.to.have.status(409));",
+                  "pm.test(\"error code is conflict\", () => pm.expect(pm.response.json().error.code).to.eql(\"conflict\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "CREATE with a bad class (400)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/assets",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"asset_id\": \"A-BAD\", \"name\": \"x\", \"asset_class\": \"III\", \"criticality\": \"A\"}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"error code is invalid_input\", () => pm.expect(pm.response.json().error.code).to.eql(\"invalid_input\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "READ the asset (200)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/assets/A-TEST"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"same values\", () => { const b = pm.response.json(); pm.expect(b.name).to.eql(\"Demo pump\"); pm.expect(b.criticality).to.eql(\"B\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "UPDATE name and criticality (200)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/assets/A-TEST",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"name\": \"Demo pump v2\", \"criticality\": \"A\"}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"values changed, zone kept\", () => { const b = pm.response.json(); pm.expect(b.name).to.eql(\"Demo pump v2\"); pm.expect(b.criticality).to.eql(\"A\"); pm.expect(b.zone).to.eql(\"Zone 9\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "UPDATE with a bad value (400)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/assets/A-TEST",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"criticality\": \"Z\"}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"error code is invalid_input\", () => pm.expect(pm.response.json().error.code).to.eql(\"invalid_input\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "The new asset is silent in the list (200)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/assets"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"A-TEST is silent: it has no sensors\", () => { const a = pm.response.json().find(x => x.asset_id === \"A-TEST\"); pm.expect(a.health).to.eql(\"silent\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Try to DELETE the provided asset A-101 (409)",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/api/assets/A-101"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 409\", () => pm.response.to.have.status(409));",
+                  "pm.test(\"error code is conflict\", () => pm.expect(pm.response.json().error.code).to.eql(\"conflict\"));",
+                  "pm.test(\"says why\", () => pm.expect(pm.response.json().error.message).to.include(\"sensor\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Try to UPDATE the provided asset A-101 (409)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/assets/A-101",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"name\": \"hacked\"}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 409\", () => pm.response.to.have.status(409));",
+                  "pm.test(\"error code is conflict\", () => pm.expect(pm.response.json().error.code).to.eql(\"conflict\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "DELETE the new asset (204)",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/api/assets/A-TEST"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 204\", () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "READ the deleted asset (404)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/assets/A-TEST"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 404\", () => pm.response.to.have.status(404));",
+                  "pm.test(\"error code is not_found\", () => pm.expect(pm.response.json().error.code).to.eql(\"not_found\"));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
