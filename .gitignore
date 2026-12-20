@@ -1,36 +1,10 @@
-# Python
-__pycache__/
-*.py[cod]
 .venv/
-venv/
-env/
-*.egg-info/
+__pycache__/
 .pytest_cache/
-.ipynb_checkpoints/
-
-# Environment and secrets
+.mypy_cache/
+*.py[cod]
 .env
-*.env
-config.local.*
-
-# Data and models (large or generated files)
-data/raw/
-data/*.csv
-data/*.zip
-models/*.pkl
-models/*.joblib
-
-# Java / Spring Boot (if used)
-target/
-build/
-*.class
-*.jar
-
-# IDE and OS
-.vscode/
-.idea/
-.DS_Store
-Thumbs.db
-
-# Logs
 *.log
+*.pyc
+postman/*
+!postman/condition-alerts.postman_collection.json
