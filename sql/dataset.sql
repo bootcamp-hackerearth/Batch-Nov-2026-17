@@ -23,3 +23,12 @@ CREATE TABLE sensor (
   FOREIGN KEY (asset_id) REFERENCES asset(asset_id)
 ) ENGINE=InnoDB;
 
+CREATE TABLE sensor_reading (
+  reading_id BIGINT AUTO_INCREMENT PRIMARY KEY,
+  sensor_id VARCHAR(20) NOT NULL,
+  reading_time DATETIME NOT NULL,
+  value DECIMAL(10,3),
+  UNIQUE KEY uq_sensor_time (sensor_id, reading_time),
+  FOREIGN KEY (sensor_id) REFERENCES sensor(sensor_id)
+) ENGINE=InnoDB;
+

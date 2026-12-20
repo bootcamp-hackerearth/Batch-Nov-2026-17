@@ -20,3 +20,11 @@ class Sensor(Base):
     asset_id = Column(String(20), ForeignKey("asset.asset_id"), nullable=False)
     indicator = Column(String(20), nullable=False)
     unit = Column(String(10), nullable=False)
+
+class Reading(Base):
+    __tablename__ = "sensor_reading"
+    reading_id = Column(BigInteger().with_variant(Integer, "sqlite"), primary_key=True, autoincrement=True)
+    sensor_id = Column(String(20), ForeignKey("sensor.sensor_id"), nullable=False)
+    reading_time = Column(DateTime, nullable=False)
+    value = Column(Numeric(10, 3))
+    __table_args__ = (UniqueConstraint("sensor_id", "reading_time", name="uq_sensor_time"),)
