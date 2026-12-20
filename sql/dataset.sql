@@ -39,3 +39,11 @@ CREATE TABLE threshold (
   PRIMARY KEY (indicator, asset_class)
 ) ENGINE=InnoDB;
 
+CREATE TABLE failure_record (
+  failure_id INT AUTO_INCREMENT PRIMARY KEY,
+  asset_id VARCHAR(20) NOT NULL,
+  failed_at DATETIME NOT NULL,
+  failure_mode VARCHAR(50),
+  FOREIGN KEY (asset_id) REFERENCES asset(asset_id)
+) ENGINE=InnoDB;
+

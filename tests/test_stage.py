@@ -19,8 +19,8 @@ def test_core_validation_and_rules():
     assert not is_valid("current", None)
     assert PRIORITY == {"A": ("P1", 24), "B": ("P2", 72), "C": ("P3", 168)}
 
-TABLES = ['asset', 'sensor', 'sensor_reading', 'threshold']
-FK_PAIRS = [('sensor', 'asset'), ('sensor_reading', 'sensor')]
+TABLES = ['asset', 'sensor', 'sensor_reading', 'threshold', 'failure_record']
+FK_PAIRS = [('sensor', 'asset'), ('sensor_reading', 'sensor'), ('failure_record', 'asset')]
 
 
 def test_stage_schema():

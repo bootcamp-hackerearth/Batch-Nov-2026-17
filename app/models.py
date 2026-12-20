@@ -34,3 +34,10 @@ class Threshold(Base):
     indicator = Column(String(20), primary_key=True)
     asset_class = Column(String(10), primary_key=True)
     limit_value = Column(Numeric(10, 3), nullable=False)
+
+class Failure(Base):
+    __tablename__ = "failure_record"
+    failure_id = Column(Integer, primary_key=True)
+    asset_id = Column(String(20), ForeignKey("asset.asset_id"), nullable=False)
+    failed_at = Column(DateTime, nullable=False)
+    failure_mode = Column(String(50))
