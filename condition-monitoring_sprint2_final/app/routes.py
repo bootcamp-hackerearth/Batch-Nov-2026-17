@@ -18,7 +18,7 @@ def rules_run():
         raise ApiError(400, "invalid_input", "Send JSON like {\"from\": \"2026-06-01T00:00:00\", \"to\": \"2026-06-30T10:00:00\"}")
     start, end = parse_time(body["from"], "from"), parse_time(body["to"], "to")
     if start > end:
-        raise ApiError(422, "unprocessable", "'from' must not be after 'to'")
+        raise ApiError(400, "invalid_input", "'from' must not be after 'to'")
     created, invalid = run_rules(start, end)
     return jsonify({"alerts_created": created, "invalid_readings": invalid})
 

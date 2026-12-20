@@ -22,10 +22,10 @@ def test_rules_run_success_shape(app, client):
     assert set(body.get_json()) == {"alerts_created", "invalid_readings"}
 
 
-def test_rules_run_reversed_range_is_422(app, client):
+def test_rules_run_reversed_range_is_400(app, client):
     response = client.post("/api/rules/run", json={"from": "2026-06-02T00:00:00", "to": "2026-06-01T00:00:00"})
-    assert response.status_code == 422
-    assert response.get_json()["error"]["code"] == "unprocessable"
+    assert response.status_code == 400
+    assert response.get_json()["error"]["code"] == "invalid_input"
 
 
 def test_rules_run_bad_input_is_400(app, client):
