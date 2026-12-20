@@ -54,4 +54,4 @@ def test_stage_seed_data():
             assert connection.execute(text(f"SELECT COUNT(*) FROM {table}")).scalar_one() == count
         assert connection.exec_driver_sql("PRAGMA foreign_key_check").all() == []
 
-EXPECTED_COUNTS = {'asset': 6, 'sensor': 18, 'threshold': 3, 'failure_record': 5}
+EXPECTED_COUNTS = {'asset': 6, 'sensor': 18, 'threshold': 3, 'failure_record': 5, 'sensor_reading': 76245}
