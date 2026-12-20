@@ -1,10 +1,12 @@
 from datetime import datetime
+
 from flask import Blueprint, abort, current_app, jsonify, request
 from werkzeug.exceptions import HTTPException
 from sqlalchemy import select
-from . import rules, health, alerts
+
+from . import alerts, health, report, rules
 from .data import RANGES, read_readings
-from .models import Asset, Alert
+from .models import Alert, Asset
 
 bp = Blueprint("main", __name__)
 
@@ -12,8 +14,14 @@ bp = Blueprint("main", __name__)
 def db():
     return current_app.db
 
+
+def as_of():
+    return current_app.config["AS_OF_TIME"]
+
+
 def settings():
     return current_app.config["SETTINGS"]
+
 
 def json_object():
     """The JSON request body as a dict: {} when there is no body, 422 for anything but an object."""
@@ -23,6 +31,13 @@ def json_object():
     if not isinstance(body, dict):
         abort(422, "request body must be a JSON object")
     return body
+
+
+def row(obj):
+    # open_key is a database helper column, not part of the alert.
+    values = {c.name: getattr(obj, c.name) for c in obj.__table__.columns if c.name != "open_key"}
+    return {k: v.isoformat(" ") if isinstance(v, datetime) else v for k, v in values.items()}
+
 
 def period(source):
     try:
@@ -36,25 +51,27 @@ def period(source):
         abort(422, "from is after to")
     return start, end
 
+
 @bp.app_errorhandler(HTTPException)
 def http_error(error):
     return jsonify(error=error.description), error.code
 
-def as_of():
-    return current_app.config["AS_OF_TIME"]
-
-def row(obj):
-    # open_key is a database helper column, not part of the alert.
-    values = {c.name: getattr(obj, c.name) for c in obj.__table__.columns if c.name != "open_key"}
-    return {k: v.isoformat(" ") if isinstance(v, datetime) else v for k, v in values.items()}
 
 @bp.errorhandler(alerts.AlertError)
 def alert_error(error):
     return jsonify(error=str(error)), error.code
 
+
 @bp.post("/api/rules/run")
 def run():
     return jsonify(rules.run_rules(db(), *period(json_object()), settings=settings()))
+
+
+@bp.get("/api/assets")
+def assets():
+    return jsonify([{"asset_id": a["asset_id"], "health": a["health"]}
+                    for a in health.asset_health(db(), as_of(), settings())])
+
 
 @bp.get("/api/assets/<asset_id>/readings")
 def readings(asset_id):
@@ -66,16 +83,6 @@ def readings(asset_id):
     valid, _ = read_readings(db(), asset_id, indicator, *period(request.args))
     return jsonify([{"reading_time": t.isoformat(" "), "value": v} for t, v in valid])
 
-@bp.get("/api/health/sensors")
-def sensors():
-    return jsonify([{"sensor_id": s["sensor_id"], "status": s["status"],
-                     "last_reading_time": s["last_reading_time"] and s["last_reading_time"].isoformat(" ")}
-                    for s in health.sensor_health(db(), as_of(), settings())])
-
-@bp.get("/api/assets")
-def assets():
-    return jsonify([{"asset_id": a["asset_id"], "health": a["health"]}
-                    for a in health.asset_health(db(), as_of(), settings())])
 
 @bp.get("/api/alerts")
 def list_alerts():
@@ -87,13 +94,27 @@ def list_alerts():
         query = query.where(Alert.status == status)
     return jsonify([row(a) for a in db().scalars(query)])
 
+
 @bp.post("/api/alerts/<int:alert_id>/confirm")
 def confirm(alert_id):
     order = alerts.confirm(db(), alert_id)
     return jsonify(work_order_id=order.work_order_id, priority=order.priority,
                    due_by=order.due_by.isoformat(" ")), 201
 
+
 @bp.post("/api/alerts/<int:alert_id>/false-alarm")
 def false_alarm(alert_id):
     alerts.false_alarm(db(), alert_id, json_object().get("reason"))
     return jsonify(status="false_alarm")
+
+
+@bp.get("/api/health/sensors")
+def sensors():
+    return jsonify([{"sensor_id": s["sensor_id"], "status": s["status"],
+                     "last_reading_time": s["last_reading_time"] and s["last_reading_time"].isoformat(" ")}
+                    for s in health.sensor_health(db(), as_of(), settings())])
+
+
+@bp.get("/api/report/detection")
+def detection():
+    return jsonify(report.detection_summary(db(), settings()))

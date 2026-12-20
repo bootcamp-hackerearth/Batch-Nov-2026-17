@@ -5,16 +5,16 @@ from sqlalchemy import event
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.pool import StaticPool
 
+from app import alerts as alerts_module
 from app import create_app, rules
 from app.config import Settings, load_settings
+from app.alerts import confirm
+from app.health import sensor_health
 from app.models import Alert, Asset, Base, Failure, Reading, Sensor, Threshold, WorkOrder
+from app.report import detection_summary
+from app.rules import run_rules
 
 T = datetime(2026, 6, 10, 8)
-
-from app.rules import run_rules
-from app.health import sensor_health
-from app import alerts as alerts_module
-from app.alerts import confirm
 
 
 @pytest.fixture
@@ -85,20 +85,29 @@ def test_t08_t09_work_order(app):
     assert app.db.query(WorkOrder).count() == 1
 
 
+def test_t10_detection(app):
+    load(app, [7.2] * 3)
+    run_rules(app.db)
+    app.db.add_all([Failure(asset_id="A1", failed_at=datetime(2026, 6, 20)),
+                    Failure(asset_id="A1", failed_at=datetime(2026, 6, 30))])
+    app.db.commit()
+    result = detection_summary(app.db)
+    assert (result["detected"], result["failures"]) == (1, 2)
+
+
 def test_api_endpoints_and_json_errors(app):
     load(app, [7.2] * 3)
     c = app.test_client()
     assert c.post("/api/rules/run", json={}).status_code == 200
     assert c.post("/api/rules/run", json={"from": "2026-07-01", "to": "2026-06-01"}).status_code == 422
+    for url in ["/api/assets", "/api/alerts?status=open", "/api/health/sensors", "/api/report/detection",
+                "/api/assets/A1/readings?indicator=vibration_rms"]:
+        assert c.get(url).status_code == 200, url
     assert c.get("/api/alerts?status=x").status_code == 400
     assert c.get("/api/assets/zz/readings").status_code == 404
     assert c.post("/api/alerts/1/false-alarm", json={"reason": ""}).status_code == 422
     assert c.post("/api/alerts/1/false-alarm", json={"reason": "test run"}).status_code == 200
     assert c.post("/api/alerts/1/false-alarm", json={"reason": "again"}).status_code == 409
-    assert c.get("/api/assets").status_code == 200
-    assert c.get("/api/health/sensors").status_code == 200
-    assert c.get("/api/assets/A1/readings?indicator=vibration_rms").status_code == 200
-    assert c.get("/api/alerts?status=open").status_code == 200
     missing = c.get("/api/nope")
     assert missing.status_code == 404 and "error" in missing.get_json()
     assert "error" in c.get("/api/alerts?status=x").get_json()
@@ -109,6 +118,8 @@ def test_threshold_rule_runs_before_trend(app):
     run_rules(app.db)
     assert [a.alert_type for a in alerts(app)] == ["threshold"]
 
+
+# --- Schema constraints: the ORM models must enforce what sql/dataset.sql enforces -------------
 
 def _alert(**changes):
     values = dict(asset_id="A1", indicator="vibration_rms", alert_type="threshold",
@@ -167,6 +178,8 @@ def test_alert_json_hides_open_key(app):
     assert "open_key" not in item and item["asset_id"] == "A1"
 
 
+# --- Bad input gives 422, never 500 ---------------------------------------------------------------
+
 @pytest.mark.parametrize("value", ["2026-06-01T00:00:00Z", "2026-06-01T00:00:00+05:30", "2026-06-01T00:00:00+00:00"])
 def test_time_zone_aware_dates_are_422(app, value):
     load(app, [7.2] * 3)
@@ -197,6 +210,8 @@ def test_non_string_or_bad_dates_are_422(app, value):
     assert app.test_client().post("/api/rules/run", json={"from": value}).status_code == 422
 
 
+# --- Work order times are UTC --------------------------------------------------------------------
+
 def test_work_order_uses_utc_not_server_local_time(app, monkeypatch):
     utc_now = datetime(2026, 6, 30, 12, 47, 30, 123456, tzinfo=timezone.utc)
 
@@ -214,6 +229,8 @@ def test_work_order_uses_utc_not_server_local_time(app, monkeypatch):
     assert order.created_at == datetime(2026, 6, 30, 12, 47, 30)
     assert order.due_by == datetime(2026, 7, 1, 12, 47, 30)
 
+
+# --- Overlapping rule runs ------------------------------------------------------------------------
 
 def test_overlapping_run_skips_the_conflict_and_keeps_other_alerts(app, monkeypatch):
     app.db.add_all([Asset(asset_id="A2", name="Fan", asset_class="II", criticality="B"),
@@ -263,6 +280,8 @@ def test_other_integrity_errors_are_not_swallowed(app, monkeypatch):
     assert alerts(app) == []
 
 
+# --- Settings (TDD section 19) --------------------------------------------------------------------
+
 def test_settings_defaults_and_env_overrides():
     assert load_settings({}) == Settings(3, 1.3, 30, 14)
     custom = load_settings({"CONSECUTIVE_READINGS": "2", "TREND_FACTOR": "1.5",
@@ -302,6 +321,15 @@ def test_silent_minutes_setting(app):
     assert sensor_health(app.db, T, Settings(silent_minutes=30))[0]["status"] == "silent"
 
 
+def test_detection_window_setting(app):
+    load(app, [7.2] * 3)
+    run_rules(app.db)  # alert raised 10 June 08:20
+    app.db.add(Failure(asset_id="A1", failed_at=datetime(2026, 6, 20)))
+    app.db.commit()
+    assert detection_summary(app.db)["detected"] == 1
+    assert detection_summary(app.db, Settings(detection_window_days=5))["detected"] == 0
+
+
 def test_routes_use_app_settings():
     app = create_app("sqlite://", settings=Settings(silent_minutes=5), poolclass=StaticPool)
     Base.metadata.create_all(app.engine)
@@ -314,6 +342,8 @@ def test_routes_use_app_settings():
     [s] = app.test_client().get("/api/health/sensors").get_json()
     assert s["status"] == "silent"  # 10 minutes old, limit 5 (as-of 2026-06-30 10:00)
 
+
+# --- Sensor health reads one grouped row per sensor, not every reading -----------------------
 
 def test_sensor_health_uses_one_grouped_query(app):
     load(app, [2.0] * 50)
