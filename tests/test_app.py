@@ -13,6 +13,8 @@ T = datetime(2026, 6, 10, 8)
 
 from app.rules import run_rules
 from app.health import sensor_health
+from app import alerts as alerts_module
+from app.alerts import confirm
 
 
 @pytest.fixture
@@ -48,9 +50,11 @@ def test_t02_not_enough_readings(app):
     assert run_rules(app.db)["alerts_created"] == 0
 
 
-def test_t03_no_duplicates_while_open(app):
+def test_t03_no_duplicates_even_after_review(app):
     load(app, [7.2] * 6)
     run_rules(app.db)
+    run_rules(app.db)
+    confirm(app.db, 1)
     run_rules(app.db)
     assert len(alerts(app)) == 1
 
@@ -70,6 +74,15 @@ def test_t05_t06_trend(app, hour, expected):
 def test_t07_silent(app, minutes, status):
     load(app, [2.0], T - timedelta(minutes=minutes))
     assert sensor_health(app.db, T)[0]["status"] == status
+
+
+def test_t08_t09_work_order(app):
+    load(app, [7.2] * 3)
+    run_rules(app.db)
+    order = confirm(app.db, 1, now=T)
+    assert (order.priority, order.due_by) == ("P1", T + timedelta(days=1))
+    assert app.test_client().post("/api/alerts/1/confirm").status_code == 409
+    assert app.db.query(WorkOrder).count() == 1
 
 
 def test_api_endpoints_and_json_errors(app):
@@ -178,6 +191,24 @@ def test_malformed_json_body_is_422_and_missing_body_is_fine(app):
 @pytest.mark.parametrize("value", [123, ["2026-06-01"], "yesterday"])
 def test_non_string_or_bad_dates_are_422(app, value):
     assert app.test_client().post("/api/rules/run", json={"from": value}).status_code == 422
+
+
+def test_work_order_uses_utc_not_server_local_time(app, monkeypatch):
+    utc_now = datetime(2026, 6, 30, 12, 47, 30, 123456, tzinfo=timezone.utc)
+
+    class IndiaServer(datetime):
+        @classmethod
+        def now(cls, tz=None):
+            if tz is None:  # naive local time on a server running on IST (UTC+5:30)
+                return (utc_now + timedelta(hours=5, minutes=30)).replace(tzinfo=None)
+            return utc_now.astimezone(tz)
+
+    monkeypatch.setattr(alerts_module, "datetime", IndiaServer)
+    load(app, [7.2] * 3)
+    run_rules(app.db)
+    order = confirm(app.db, 1)
+    assert order.created_at == datetime(2026, 6, 30, 12, 47, 30)
+    assert order.due_by == datetime(2026, 7, 1, 12, 47, 30)
 
 
 def test_overlapping_run_skips_the_conflict_and_keeps_other_alerts(app, monkeypatch):

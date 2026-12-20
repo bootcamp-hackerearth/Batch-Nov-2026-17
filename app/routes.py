@@ -2,7 +2,7 @@ from datetime import datetime
 from flask import Blueprint, abort, current_app, jsonify, request
 from werkzeug.exceptions import HTTPException
 from sqlalchemy import select
-from . import rules, health
+from . import rules, health, alerts
 from .data import RANGES, read_readings
 from .models import Asset, Alert
 
@@ -48,6 +48,10 @@ def row(obj):
     values = {c.name: getattr(obj, c.name) for c in obj.__table__.columns if c.name != "open_key"}
     return {k: v.isoformat(" ") if isinstance(v, datetime) else v for k, v in values.items()}
 
+@bp.errorhandler(alerts.AlertError)
+def alert_error(error):
+    return jsonify(error=str(error)), error.code
+
 @bp.post("/api/rules/run")
 def run():
     return jsonify(rules.run_rules(db(), *period(json_object()), settings=settings()))
@@ -82,3 +86,9 @@ def list_alerts():
     if status:
         query = query.where(Alert.status == status)
     return jsonify([row(a) for a in db().scalars(query)])
+
+@bp.post("/api/alerts/<int:alert_id>/confirm")
+def confirm(alert_id):
+    order = alerts.confirm(db(), alert_id)
+    return jsonify(work_order_id=order.work_order_id, priority=order.priority,
+                   due_by=order.due_by.isoformat(" ")), 201
