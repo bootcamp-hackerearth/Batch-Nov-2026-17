@@ -1,0 +1,9 @@
+-- MFG-CP-05 sample dataset for the Condition Alert capstone (practice project, not production)
+-- Load with: mysql -u root -p < MFG-CP-05_condition_dataset.sql
+-- Creates database condition_db with the provided tables. Trainees create the alert and work_order tables.
+-- Expected counts after loading: asset 6, sensor 18, threshold 3, failure_record 5, sensor_reading 76245
+
+DROP DATABASE IF EXISTS condition_db;
+CREATE DATABASE condition_db CHARACTER SET utf8mb4;
+USE condition_db;
+

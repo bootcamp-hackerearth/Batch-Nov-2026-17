@@ -1,5 +1,6 @@
 import pytest
 
+from app import create_app
 from app.config import Settings, load_settings
 
 
@@ -16,3 +17,8 @@ def test_settings_defaults_and_env_overrides():
 def test_invalid_settings_fail_fast(env):
     with pytest.raises(ValueError):
         load_settings(env)
+
+
+def test_create_app_reads_settings_from_environment(monkeypatch):
+    monkeypatch.setenv("SILENT_MINUTES", "10")
+    assert create_app("sqlite://").config["SETTINGS"].silent_minutes == 10
