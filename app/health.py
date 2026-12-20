@@ -5,7 +5,7 @@ from sqlalchemy import and_, func, or_, select
 
 from .config import Settings
 from .data import RANGES
-from .models import Reading, Sensor
+from .models import Alert, Asset, Reading, Sensor
 
 
 def _last_valid_times(db, as_of):
@@ -33,3 +33,11 @@ def sensor_health(db, as_of, settings=None):
         result.append({"sensor_id": s.sensor_id, "asset_id": s.asset_id,
                        "last_reading_time": last, "status": "silent" if silent else "ok"})
     return result
+
+
+def asset_health(db, as_of, settings=None):
+    silent = {s["asset_id"] for s in sensor_health(db, as_of, settings) if s["status"] == "silent"}
+    watch = set(db.scalars(select(Alert.asset_id).where(Alert.status == "open")))
+    return [{"asset_id": a.asset_id, "name": a.name,
+             "health": "silent" if a.asset_id in silent else "watch" if a.asset_id in watch else "ok"}
+            for a in db.scalars(select(Asset).order_by(Asset.asset_id))]

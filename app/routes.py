@@ -62,3 +62,8 @@ def sensors():
     return jsonify([{"sensor_id": s["sensor_id"], "status": s["status"],
                      "last_reading_time": s["last_reading_time"] and s["last_reading_time"].isoformat(" ")}
                     for s in health.sensor_health(db(), as_of(), settings())])
+
+@bp.get("/api/assets")
+def assets():
+    return jsonify([{"asset_id": a["asset_id"], "health": a["health"]}
+                    for a in health.asset_health(db(), as_of(), settings())])

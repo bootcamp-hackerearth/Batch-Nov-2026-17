@@ -78,6 +78,7 @@ def test_api_endpoints_and_json_errors(app):
     assert c.post("/api/rules/run", json={}).status_code == 200
     assert c.post("/api/rules/run", json={"from": "2026-07-01", "to": "2026-06-01"}).status_code == 422
     assert c.get("/api/assets/zz/readings").status_code == 404
+    assert c.get("/api/assets").status_code == 200
     assert c.get("/api/health/sensors").status_code == 200
     assert c.get("/api/assets/A1/readings?indicator=vibration_rms").status_code == 200
     missing = c.get("/api/nope")
