@@ -4,7 +4,7 @@ from werkzeug.exceptions import HTTPException
 from sqlalchemy import select
 from . import rules, health
 from .data import RANGES, read_readings
-from .models import Asset
+from .models import Asset, Alert
 
 bp = Blueprint("main", __name__)
 
@@ -43,6 +43,11 @@ def http_error(error):
 def as_of():
     return current_app.config["AS_OF_TIME"]
 
+def row(obj):
+    # open_key is a database helper column, not part of the alert.
+    values = {c.name: getattr(obj, c.name) for c in obj.__table__.columns if c.name != "open_key"}
+    return {k: v.isoformat(" ") if isinstance(v, datetime) else v for k, v in values.items()}
+
 @bp.post("/api/rules/run")
 def run():
     return jsonify(rules.run_rules(db(), *period(json_object()), settings=settings()))
@@ -67,3 +72,13 @@ def sensors():
 def assets():
     return jsonify([{"asset_id": a["asset_id"], "health": a["health"]}
                     for a in health.asset_health(db(), as_of(), settings())])
+
+@bp.get("/api/alerts")
+def list_alerts():
+    status = request.args.get("status")
+    if status and status not in ("open", "confirmed", "false_alarm"):
+        abort(400, "unknown status")
+    query = select(Alert).order_by(Alert.raised_at)
+    if status:
+        query = query.where(Alert.status == status)
+    return jsonify([row(a) for a in db().scalars(query)])

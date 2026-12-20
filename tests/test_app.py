@@ -77,12 +77,15 @@ def test_api_endpoints_and_json_errors(app):
     c = app.test_client()
     assert c.post("/api/rules/run", json={}).status_code == 200
     assert c.post("/api/rules/run", json={"from": "2026-07-01", "to": "2026-06-01"}).status_code == 422
+    assert c.get("/api/alerts?status=x").status_code == 400
     assert c.get("/api/assets/zz/readings").status_code == 404
     assert c.get("/api/assets").status_code == 200
     assert c.get("/api/health/sensors").status_code == 200
     assert c.get("/api/assets/A1/readings?indicator=vibration_rms").status_code == 200
+    assert c.get("/api/alerts?status=open").status_code == 200
     missing = c.get("/api/nope")
     assert missing.status_code == 404 and "error" in missing.get_json()
+    assert "error" in c.get("/api/alerts?status=x").get_json()
 
 
 def test_threshold_rule_runs_before_trend(app):
@@ -139,6 +142,13 @@ def test_work_order_checks(app, changes):
     app.db.add(WorkOrder(**{**values, **changes}))
     with pytest.raises(IntegrityError):
         app.db.commit()
+
+
+def test_alert_json_hides_open_key(app):
+    app.db.add(_alert())
+    app.db.commit()
+    [item] = app.test_client().get("/api/alerts").get_json()
+    assert "open_key" not in item and item["asset_id"] == "A1"
 
 
 @pytest.mark.parametrize("value", ["2026-06-01T00:00:00Z", "2026-06-01T00:00:00+05:30", "2026-06-01T00:00:00+00:00"])
