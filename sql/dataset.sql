@@ -94,3 +94,23 @@ INSERT INTO asset (asset_id, name, asset_class, criticality, zone) VALUES
   ('A-202', 'Mixer motor 2', 'I', 'B', 'Zone 3'),
   ('A-203', 'Compressor motor 3', 'I', 'C', 'Zone 3');
 
+INSERT INTO sensor (sensor_id, asset_id, indicator, unit) VALUES
+  ('S-A101-VIB', 'A-101', 'vibration_rms', 'mm/s'),
+  ('S-A101-TMP', 'A-101', 'temperature', 'deg C'),
+  ('S-A101-CUR', 'A-101', 'current', 'A'),
+  ('S-A102-VIB', 'A-102', 'vibration_rms', 'mm/s'),
+  ('S-A102-TMP', 'A-102', 'temperature', 'deg C'),
+  ('S-A102-CUR', 'A-102', 'current', 'A'),
+  ('S-A103-VIB', 'A-103', 'vibration_rms', 'mm/s'),
+  ('S-A103-TMP', 'A-103', 'temperature', 'deg C'),
+  ('S-A103-CUR', 'A-103', 'current', 'A'),
+  ('S-A201-VIB', 'A-201', 'vibration_rms', 'mm/s'),
+  ('S-A201-TMP', 'A-201', 'temperature', 'deg C'),
+  ('S-A201-CUR', 'A-201', 'current', 'A'),
+  ('S-A202-VIB', 'A-202', 'vibration_rms', 'mm/s'),
+  ('S-A202-TMP', 'A-202', 'temperature', 'deg C'),
+  ('S-A202-CUR', 'A-202', 'current', 'A'),
+  ('S-A203-VIB', 'A-203', 'vibration_rms', 'mm/s'),
+  ('S-A203-TMP', 'A-203', 'temperature', 'deg C'),
+  ('S-A203-CUR', 'A-203', 'current', 'A');
+
