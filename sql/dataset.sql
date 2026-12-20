@@ -119,3 +119,10 @@ INSERT INTO threshold (indicator, asset_class, limit_value) VALUES
   ('vibration_rms', 'I', 4.500),
   ('temperature', 'all', 85.000);
 
+INSERT INTO failure_record (asset_id, failed_at, failure_mode) VALUES
+  ('A-101', '2026-06-14 10:00:00', 'bearing'),
+  ('A-201', '2026-06-20 16:00:00', 'motor winding'),
+  ('A-103', '2026-06-25 03:00:00', 'lubrication'),
+  ('A-202', '2026-06-08 09:00:00', 'imbalance'),
+  ('A-102', '2026-06-29 11:00:00', 'misalignment');
+
