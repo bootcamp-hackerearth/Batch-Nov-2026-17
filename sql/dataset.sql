@@ -85,3 +85,12 @@ ALTER TABLE alert ADD CONSTRAINT fk_alert_work_order FOREIGN KEY (work_order_id)
 
 
 
+-- Reference data
+INSERT INTO asset (asset_id, name, asset_class, criticality, zone) VALUES
+  ('A-101', 'Main feed pump 1', 'II', 'A', 'Zone 1'),
+  ('A-102', 'Cooling fan 2', 'II', 'B', 'Zone 1'),
+  ('A-103', 'Conveyor drive 3', 'II', 'C', 'Zone 2'),
+  ('A-201', 'Packing motor 1', 'I', 'A', 'Zone 2'),
+  ('A-202', 'Mixer motor 2', 'I', 'B', 'Zone 3'),
+  ('A-203', 'Compressor motor 3', 'I', 'C', 'Zone 3');
+

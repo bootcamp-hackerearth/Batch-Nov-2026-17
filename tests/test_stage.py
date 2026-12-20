@@ -35,3 +35,23 @@ def test_stage_schema():
         assert inspector.get_pk_constraint(name)["constrained_columns"]
     for name, target in FK_PAIRS:
         assert target in {fk["referred_table"] for fk in inspector.get_foreign_keys(name)}
+
+
+def test_stage_seed_data():
+    import re
+    from pathlib import Path
+    from app import create_app
+    from app.models import Base
+    from sqlalchemy import text
+    app = create_app("sqlite://")
+    Base.metadata.create_all(app.engine)
+    sql = Path("sql/dataset.sql").read_text()
+    inserts = re.findall(r"(?ms)^INSERT INTO .*?;", sql)
+    with app.engine.begin() as connection:
+        for statement in inserts:
+            connection.exec_driver_sql(statement)
+        for table, count in EXPECTED_COUNTS.items():
+            assert connection.execute(text(f"SELECT COUNT(*) FROM {table}")).scalar_one() == count
+        assert connection.exec_driver_sql("PRAGMA foreign_key_check").all() == []
+
+EXPECTED_COUNTS = {'asset': 6}
