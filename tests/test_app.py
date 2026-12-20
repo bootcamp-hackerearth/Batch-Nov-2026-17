@@ -484,3 +484,40 @@ def test_monitored_asset_health_precedence(app, value, has_open_alert, expected)
         app.db.add(_alert())
         app.db.commit()
     assert asset_health(app.db, T)[0]["health"] == expected
+
+
+# --- False-alarm reasons must be non-empty strings, not coerced JSON values ---
+
+@pytest.mark.parametrize("reason", [123, 1.5, 0, True, False, ["sensor issue"],
+                                    [], {"cause": "noise"}, {}, None, "", "   ", "x" * 201])
+def test_false_alarm_rejects_invalid_reason_without_changing_alert(app, reason):
+    app.db.add(_alert())
+    app.db.commit()
+
+    response = app.test_client().post("/api/alerts/1/false-alarm", json={"reason": reason})
+    assert response.status_code == 422
+    assert "error" in response.get_json()
+    alert = app.db.get(Alert, 1)
+    assert alert.status == "open"
+    assert alert.false_alarm_reason is None
+
+
+@pytest.mark.parametrize("reason,stored", [("  Sensor calibration  ", "Sensor calibration"),
+                                          ("x", "x"), ("x" * 200, "x" * 200)])
+def test_false_alarm_accepts_valid_string_and_trims_whitespace(app, reason, stored):
+    app.db.add(_alert())
+    app.db.commit()
+
+    response = app.test_client().post("/api/alerts/1/false-alarm", json={"reason": reason})
+    assert response.status_code == 200
+    alert = app.db.get(Alert, 1)
+    assert alert.status == "false_alarm"
+    assert alert.false_alarm_reason == stored
+
+
+def test_false_alarm_rejects_missing_reason(app):
+    app.db.add(_alert())
+    app.db.commit()
+    response = app.test_client().post("/api/alerts/1/false-alarm", json={})
+    assert response.status_code == 422
+    assert app.db.get(Alert, 1).status == "open"

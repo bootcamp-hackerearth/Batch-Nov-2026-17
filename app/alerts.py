@@ -36,7 +36,9 @@ def confirm(db, alert_id, now=None):
 
 
 def false_alarm(db, alert_id, reason):
-    reason = str(reason or "").strip()
+    if not isinstance(reason, str):
+        raise AlertError(422, "reason must be a string")
+    reason = reason.strip()
     if not reason or len(reason) > 200:
         raise AlertError(422, "reason must be 1 to 200 characters")
     alert = _open_alert(db, alert_id)
