@@ -3,6 +3,8 @@ from flask import Blueprint, abort, current_app, jsonify, request
 from werkzeug.exceptions import HTTPException
 from sqlalchemy import select
 from . import rules
+from .data import RANGES, read_readings
+from .models import Asset
 
 bp = Blueprint("main", __name__)
 
@@ -41,3 +43,13 @@ def http_error(error):
 @bp.post("/api/rules/run")
 def run():
     return jsonify(rules.run_rules(db(), *period(json_object()), settings=settings()))
+
+@bp.get("/api/assets/<asset_id>/readings")
+def readings(asset_id):
+    if not db().get(Asset, asset_id):
+        abort(404, "unknown asset")
+    indicator = request.args.get("indicator")
+    if indicator not in RANGES:
+        abort(422, "unknown indicator")
+    valid, _ = read_readings(db(), asset_id, indicator, *period(request.args))
+    return jsonify([{"reading_time": t.isoformat(" "), "value": v} for t, v in valid])

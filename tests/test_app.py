@@ -70,6 +70,8 @@ def test_api_endpoints_and_json_errors(app):
     c = app.test_client()
     assert c.post("/api/rules/run", json={}).status_code == 200
     assert c.post("/api/rules/run", json={"from": "2026-07-01", "to": "2026-06-01"}).status_code == 422
+    assert c.get("/api/assets/zz/readings").status_code == 404
+    assert c.get("/api/assets/A1/readings?indicator=vibration_rms").status_code == 200
     missing = c.get("/api/nope")
     assert missing.status_code == 404 and "error" in missing.get_json()
 
@@ -136,6 +138,8 @@ def test_time_zone_aware_dates_are_422(app, value):
     c = app.test_client()
     for key in ("from", "to"):
         assert c.post("/api/rules/run", json={key: value}).status_code == 422
+        r = c.get("/api/assets/A1/readings", query_string={"indicator": "vibration_rms", key: value})
+        assert r.status_code == 422 and "time zone" in r.get_json()["error"]
     assert app.db.query(Alert).count() == 0
 
 
