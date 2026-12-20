@@ -114,3 +114,8 @@ INSERT INTO sensor (sensor_id, asset_id, indicator, unit) VALUES
   ('S-A203-TMP', 'A-203', 'temperature', 'deg C'),
   ('S-A203-CUR', 'A-203', 'current', 'A');
 
+INSERT INTO threshold (indicator, asset_class, limit_value) VALUES
+  ('vibration_rms', 'II', 7.100),
+  ('vibration_rms', 'I', 4.500),
+  ('temperature', 'all', 85.000);
+
