@@ -1,0 +1,13 @@
+MFG-CP-05 Postman Collection Guide
+==================================
+
+1. Import postman/Condition_Monitoring_API.postman_collection.json.
+2. Set collection variable baseUrl=http://127.0.0.1:5000.
+3. Create Asset first. The request body asset_id is stored exactly as supplied and the response script captures the returned ID.
+4. Create sensors for that asset, then submit readings.
+5. Update Asset and Update Sensor return the updated database values. Sensor type changes are blocked with HTTP 409 if readings already exist.
+6. Delete Asset and Delete Sensor are no longer skipped by pre-request scripts. They return HTTP 200 with JSON when deleted, 404 when missing, or 409 with dependency details when historical records prevent deletion.
+7. 25 H-cases are grouped under 04_H_Cases_By_Method_And_Endpoint by HTTP method and endpoint. Create a test asset first so {{asset_id}} is populated.
+8. Existing 26 edge validation requests and eight core API requests are retained.
+
+Note: This collection has not been run against your local MySQL instance. Verify database migrations and existing data before running destructive requests.

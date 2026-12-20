@@ -1,0 +1,41 @@
+MFG-CP-05 Postman quick start
+
+1. Open PowerShell in this project folder.
+2. Create/activate the virtual environment and install requirements:
+   python -m venv .venv
+   .\.venv\Scripts\Activate.ps1
+   pip install -r requirements.txt
+3. Copy .env.example to .env and replace YOUR_MYSQL_PASSWORD.
+4. For your existing condition_db with seven empty tables, open
+   database/IMPORT_DATA_ONLY_existing_db.sql in MySQL Workbench and execute it.
+   This file does NOT drop/create the database or tables.
+5. Run the migration if not already applied:
+   flask --app run_api db upgrade
+6. Start the API:
+   python run_api.py
+7. Import postman/MFG-CP-05.postman_collection.json.
+8. Set collection variable baseUrl = http://127.0.0.1:5000
+   (do not append /api or /api/v1).
+9. The collection uses /api/v1/...; the app supports both /api/... and /api/v1/...
+10. First test GET http://127.0.0.1:5000/api/v1/ or GET /health.
+
+Dataset asset IDs: A-101, A-102, A-103, A-201, A-202, A-203.
+Sensor IDs: S-A101-VIB, S-A101-TMP, S-A101-CUR, etc.
+
+
+11. For API-only Temperature/Current alert testing, open the collection folder:
+    "Temperature & Current Alert Testing (API only)".
+12. The folder first lists sensors and thresholds, then configures a demo current
+    threshold (100 A), creates three 10-minute-spaced readings for temperature
+    and current, runs rules, and lists open alerts. Temperature's seeded threshold
+    is 85 C. The 100 A current threshold is a DEMO value, not a BRD-approved limit;
+    replace it with the approved engineering threshold when available.
+13. The sample readings use 2026-07-01, after the June dataset window. If you run
+    the folder more than once, change the timestamps to a new date/time because
+    sensor_id + reading_time must be unique.
+14. To verify the database used by the API in MySQL Workbench, run SELECT DATABASE();
+    It should show condition_db, matching DATABASE_URL in .env. Then query
+    sensor_reading by the sensor IDs and July 1 timestamps.
+15. The API rules require 3 valid readings above the configured threshold, exactly
+    10 minutes apart. An existing open alert for the same asset + indicator blocks
+    duplicate alert creation; review GET /api/v1/alerts?status=open first.

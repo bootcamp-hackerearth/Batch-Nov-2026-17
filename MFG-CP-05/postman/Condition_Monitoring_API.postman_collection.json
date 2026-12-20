@@ -1,0 +1,2339 @@
+{
+  "info": {
+    "name": "Condition Monitoring API - Complete CRUD, Readings, Edge Cases and H-Cases",
+    "description": "Database-backed API CRUD, sensor readings, 26 edge cases, and preserved eight core APIs.\n\nCRUD DELETE requests are executable manually and return JSON success responses or 409 dependency details. 25 H-cases are grouped by HTTP method and endpoint in 04_H_Cases_By_Method_And_Endpoint.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://127.0.0.1:5000"
+    },
+    {
+      "key": "asset_id",
+      "value": ""
+    },
+    {
+      "key": "vibration_sensor_id",
+      "value": ""
+    },
+    {
+      "key": "temperature_sensor_id",
+      "value": ""
+    },
+    {
+      "key": "current_sensor_id",
+      "value": ""
+    },
+    {
+      "key": "reading_id",
+      "value": ""
+    },
+    {
+      "key": "alert_id",
+      "value": ""
+    },
+    {
+      "key": "openAlertId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "confirmedAlertId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "falseAlarmAlertId",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "01_CRUD_Operations",
+      "item": [
+        {
+          "name": "Asset_CRUD",
+          "item": [
+            {
+              "name": "Create Asset",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": "{{baseUrl}}/api/assets",
+                "description": "",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"asset_id\": \"A1000\", \"name\": \"Postman Test Asset\", \"asset_class\": \"II\", \"criticality\": \"B\", \"zone\": \"POSTMAN\"}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Created\",()=>pm.response.to.have.status(201));",
+                      "const j=pm.response.json(); pm.collectionVariables.set(\"asset_id\",j.asset_id);"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Get All Assets",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": "{{baseUrl}}/api/assets",
+                "description": ""
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"OK\",()=>pm.response.to.have.status(200));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Get Asset by ID",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": "{{baseUrl}}/api/assets/{{asset_id}}",
+                "description": ""
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Found\",()=>pm.response.to.have.status(200));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Update Asset",
+              "request": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": "{{baseUrl}}/api/assets/{{asset_id}}",
+                "description": "",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"name\": \"Postman Test Asset Updated\", \"zone\": \"POSTMAN-UPDATED\"}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Updated\",()=>pm.response.to.have.status(200));"
+                    ]
+                  }
+                }
+              ],
+              "description": "Updates the asset name, asset_class, criticality and/or zone. Verify the returned values with Get Asset by ID."
+            },
+            {
+              "name": "Delete Asset",
+              "request": {
+                "method": "DELETE",
+                "header": [],
+                "url": "{{baseUrl}}/api/assets/{{asset_id}}",
+                "description": ""
+              },
+              "description": "Manual destructive CRUD request. Send executes the DELETE. The API returns 409 with dependency details when related sensors/readings/maintenance history must be preserved.",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Delete returned success or a dependency conflict\", function () { pm.expect([200, 404, 409]).to.include(pm.response.code); });",
+                      "if (pm.response.code === 200) pm.test(\"Asset deletion confirmed\", function () { pm.expect(pm.response.json().deleted).to.eql(true); });"
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Sensor_CRUD",
+          "item": [
+            {
+              "name": "Create Sensor for Asset - Vibration RMS",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": "{{baseUrl}}/api/sensors",
+                "description": "",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"asset_id\": \"{{asset_id}}\", \"sensor_type\": \"Vibration RMS\", \"unit\": \"mm/s\"}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Created\",()=>pm.response.to.have.status(201));",
+                      "pm.collectionVariables.set(\"vibration_sensor_id\",pm.response.json().sensor_id);"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Create Sensor for Asset - Temperature",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": "{{baseUrl}}/api/sensors",
+                "description": "",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"asset_id\": \"{{asset_id}}\", \"sensor_type\": \"Temperature\", \"unit\": \"°C\"}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Created\",()=>pm.response.to.have.status(201));",
+                      "pm.collectionVariables.set(\"temperature_sensor_id\",pm.response.json().sensor_id);"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Create Sensor for Asset - Current",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": "{{baseUrl}}/api/sensors",
+                "description": "",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"asset_id\": \"{{asset_id}}\", \"sensor_type\": \"Current\", \"unit\": \"A\"}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Created\",()=>pm.response.to.have.status(201));",
+                      "pm.collectionVariables.set(\"current_sensor_id\",pm.response.json().sensor_id);"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Get All Sensors",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": "{{baseUrl}}/api/sensors",
+                "description": ""
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"OK\",()=>pm.response.to.have.status(200));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Get Sensor by ID",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": "{{baseUrl}}/api/sensors/{{vibration_sensor_id}}",
+                "description": ""
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Found\",()=>pm.response.to.have.status(200));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Get Sensors by Asset",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": "{{baseUrl}}/api/assets/{{asset_id}}/sensors",
+                "description": ""
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"OK\",()=>pm.response.to.have.status(200));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Update Sensor",
+              "request": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": "{{baseUrl}}/api/sensors/{{vibration_sensor_id}}",
+                "description": "",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"sensor_type\": \"Vibration RMS\", \"unit\": \"mm/s\"}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Updated\",()=>pm.response.to.have.status(200));"
+                    ]
+                  }
+                }
+              ],
+              "description": "Updates the sensor type/unit or asset association. Changing sensor type is rejected with 409 if historical readings already exist."
+            },
+            {
+              "name": "Delete Sensor",
+              "request": {
+                "method": "DELETE",
+                "header": [],
+                "url": "{{baseUrl}}/api/sensors/{{current_sensor_id}}",
+                "description": ""
+              },
+              "description": "Manual destructive CRUD request. Send executes the DELETE. The API returns 409 with dependency details when related sensors/readings/maintenance history must be preserved.",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Delete returned success or a dependency conflict\", function () { pm.expect([200, 404, 409]).to.include(pm.response.code); });",
+                      "if (pm.response.code === 200) pm.test(\"Sensor deletion confirmed\", function () { pm.expect(pm.response.json().deleted).to.eql(true); });"
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "02_Sensor_Readings",
+      "item": [
+        {
+          "name": "Submit Normal Reading",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/readings",
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"sensor_id\": \"{{vibration_sensor_id}}\", \"reading_time\": \"2026-12-19T10:00:00\", \"value\": 3.2}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Stored\",()=>pm.response.to.have.status(201)); pm.collectionVariables.set(\"reading_id\",String(pm.response.json().reading_id));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Submit Threshold Exceeded Reading",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/readings",
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"sensor_id\": \"{{vibration_sensor_id}}\", \"reading_time\": \"2026-12-19T10:10:00\", \"value\": 9.0}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Physically valid threshold reading is stored\",()=>pm.response.to.have.status(201));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get Sensor Readings",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/readings?sensor_id={{vibration_sensor_id}}&limit=50",
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"OK\",()=>pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get Readings by Asset",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/assets/{{asset_id}}/readings?indicator=vibration_rms&from=2026-12-19T00:00:00&to=2026-12-20T00:00:00",
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"OK\",()=>pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get Readings by Date Range",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/readings?from=2026-12-19T00:00:00&to=2026-12-20T00:00:00&limit=100",
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"OK\",()=>pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Submit Third Threshold Reading",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/readings",
+            "description": "Third consecutive 10-minute vibration reading; existing rule engine can create the threshold alert.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"sensor_id\": \"{{vibration_sensor_id}}\", \"reading_time\": \"2026-12-19T10:20:00\", \"value\": 9.2}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Third consecutive threshold reading stored\",()=>pm.response.to.have.status(201));",
+                  "const j=pm.response.json(); if (j.alert_ids && j.alert_ids.length) pm.collectionVariables.set(\"alert_id\",String(j.alert_ids[0]));"
+                ]
+              }
+            }
+          ],
+          "description": "Second consecutive above-threshold vibration reading; the next request supplies the third."
+        },
+        {
+          "name": "Submit Temperature Reading",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/readings",
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"sensor_id\": \"{{temperature_sensor_id}}\", \"reading_time\": \"2026-12-19T10:30:00\", \"value\": 45.0}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Temperature reading stored\",()=>pm.response.to.have.status(201));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Submit Current Reading",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/readings",
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"sensor_id\": \"{{current_sensor_id}}\", \"reading_time\": \"2026-12-19T10:40:00\", \"value\": 12.5}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Current reading stored\",()=>pm.response.to.have.status(201));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Submit Third Consecutive Threshold Reading",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/readings",
+            "description": "This is the third consecutive vibration value above the configured threshold, spaced 10 minutes apart from the two preceding threshold readings.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"sensor_id\": \"{{vibration_sensor_id}}\", \"reading_time\": \"2026-12-19T10:30:00\", \"value\": 9.4}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Third consecutive threshold reading stored\",()=>pm.response.to.have.status(201));",
+                  "const j=pm.response.json(); if (j.alert_ids && j.alert_ids.length) pm.collectionVariables.set(\"alert_id\",String(j.alert_ids[0]));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "03_Edge_Case_Validation",
+      "item": [
+        {
+          "name": "01_Invalid Asset ID",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/sensors",
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"asset_id\": \"NO-SUCH-ASSET\", \"sensor_type\": \"Temperature\", \"unit\": \"°C\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Expected HTTP 404\",()=>pm.response.to.have.status(404));",
+                  "pm.test(\"Response is JSON or empty\",()=>pm.expect([ \"application/json\", None ]).to.include(pm.response.headers.get(\"Content-Type\")?.split(\";\")[0] || null));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "02_Invalid Sensor ID",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/readings",
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"sensor_id\": \"NO-SUCH-SENSOR\", \"reading_time\": \"2026-12-19T10:00:00\", \"value\": 22}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Expected HTTP 404\",()=>pm.response.to.have.status(404));",
+                  "pm.test(\"Response is JSON or empty\",()=>pm.expect([ \"application/json\", None ]).to.include(pm.response.headers.get(\"Content-Type\")?.split(\";\")[0] || null));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "03_Missing Required Fields",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/assets",
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"name\": \"Missing fields\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Expected HTTP 400\",()=>pm.response.to.have.status(400));",
+                  "pm.test(\"Response is JSON or empty\",()=>pm.expect([ \"application/json\", None ]).to.include(pm.response.headers.get(\"Content-Type\")?.split(\";\")[0] || null));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "04_Invalid Data Types",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/readings",
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"sensor_id\": \"{{vibration_sensor_id}}\", \"reading_time\": \"2026-12-19T10:00:00\", \"value\": \"not-number\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Expected HTTP 400\",()=>pm.response.to.have.status(400));",
+                  "pm.test(\"Response is JSON or empty\",()=>pm.expect([ \"application/json\", None ]).to.include(pm.response.headers.get(\"Content-Type\")?.split(\";\")[0] || null));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "05_Negative Sensor Reading",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/readings",
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"sensor_id\": \"{{vibration_sensor_id}}\", \"reading_time\": \"2026-12-19T10:01:00\", \"value\": -1}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Expected HTTP 422\",()=>pm.response.to.have.status(422));",
+                  "pm.test(\"Response is JSON or empty\",()=>pm.expect([ \"application/json\", None ]).to.include(pm.response.headers.get(\"Content-Type\")?.split(\";\")[0] || null));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "06_Zero Sensor Reading",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/readings",
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"sensor_id\": \"{{vibration_sensor_id}}\", \"reading_time\": \"2026-12-19T10:02:00\", \"value\": 0}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Expected HTTP 201\",()=>pm.response.to.have.status(201));",
+                  "pm.test(\"Response is JSON or empty\",()=>pm.expect([ \"application/json\", None ]).to.include(pm.response.headers.get(\"Content-Type\")?.split(\";\")[0] || null));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "07_Extremely High Sensor Value",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/readings",
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"sensor_id\": \"{{vibration_sensor_id}}\", \"reading_time\": \"2026-12-19T10:03:00\", \"value\": 999999}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Expected HTTP 422\",()=>pm.response.to.have.status(422));",
+                  "pm.test(\"Response is JSON or empty\",()=>pm.expect([ \"application/json\", None ]).to.include(pm.response.headers.get(\"Content-Type\")?.split(\";\")[0] || null));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "08_Threshold Boundary Value",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/readings",
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"sensor_id\": \"{{vibration_sensor_id}}\", \"reading_time\": \"2026-12-19T10:04:00\", \"value\": 7.1}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Expected HTTP 201\",()=>pm.response.to.have.status(201));",
+                  "pm.test(\"Response is JSON or empty\",()=>pm.expect([ \"application/json\", None ]).to.include(pm.response.headers.get(\"Content-Type\")?.split(\";\")[0] || null));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "09_Duplicate Sensor Reading",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/readings",
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"sensor_id\": \"{{vibration_sensor_id}}\", \"reading_time\": \"2026-12-19T10:04:00\", \"value\": 7.1}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Expected HTTP 409\",()=>pm.response.to.have.status(409));",
+                  "pm.test(\"Response is JSON or empty\",()=>pm.expect([ \"application/json\", None ]).to.include(pm.response.headers.get(\"Content-Type\")?.split(\";\")[0] || null));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "10_Nonexistent Asset Association",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/sensors",
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"asset_id\": \"UNKNOWN\", \"sensor_type\": \"Current\", \"unit\": \"A\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Expected HTTP 404\",()=>pm.response.to.have.status(404));",
+                  "pm.test(\"Response is JSON or empty\",()=>pm.expect([ \"application/json\", None ]).to.include(pm.response.headers.get(\"Content-Type\")?.split(\";\")[0] || null));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "11_Nonexistent Sensor Association",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/readings",
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"sensor_id\": \"UNKNOWN\", \"reading_time\": \"2026-12-19T10:05:00\", \"value\": 1}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Expected HTTP 404\",()=>pm.response.to.have.status(404));",
+                  "pm.test(\"Response is JSON or empty\",()=>pm.expect([ \"application/json\", None ]).to.include(pm.response.headers.get(\"Content-Type\")?.split(\";\")[0] || null));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "12_Reading for Inactive Sensor",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/readings",
+            "description": "The current supplied schema has no active/inactive sensor column. This case uses an unavailable sensor ID and verifies safe rejection (404); no new active-state business rule is introduced.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"sensor_id\": \"{{inactive_sensor_id}}\", \"reading_time\": \"2026-12-19T10:06:00\", \"value\": 1}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Expected HTTP 404\",()=>pm.response.to.have.status(404));",
+                  "pm.test(\"Response is JSON or empty\",()=>pm.expect([ \"application/json\", None ]).to.include(pm.response.headers.get(\"Content-Type\")?.split(\";\")[0] || null));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "13_Reading Without Sensor ID",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/readings",
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"reading_time\": \"2026-12-19T10:07:00\", \"value\": 1}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Expected HTTP 400\",()=>pm.response.to.have.status(400));",
+                  "pm.test(\"Response is JSON or empty\",()=>pm.expect([ \"application/json\", None ]).to.include(pm.response.headers.get(\"Content-Type\")?.split(\";\")[0] || null));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "14_Empty Request Body",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{baseUrl}}/api/readings",
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Expected HTTP 400\",()=>pm.response.to.have.status(400));",
+                  "pm.test(\"Response is JSON or empty\",()=>pm.expect([ \"application/json\", None ]).to.include(pm.response.headers.get(\"Content-Type\")?.split(\";\")[0] || null));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "15_Sensor Belongs to a Different Asset",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/readings",
+            "description": "The API validates the optional asset_id against the parent asset of sensor_id. The reading is not inserted.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"sensor_id\": \"{{vibration_sensor_id}}\", \"asset_id\": \"NOT-PARENT-ASSET\", \"reading_time\": \"2026-12-19T10:08:00\", \"value\": 1}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Reject sensor/asset mismatch\",()=>pm.response.to.have.status(422));",
+                  "pm.test(\"Response is JSON or empty\",()=>pm.expect([ \"application/json\", None ]).to.include(pm.response.headers.get(\"Content-Type\")?.split(\";\")[0] || null));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "16_Invalid Sensor Type",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/sensors",
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"asset_id\": \"{{asset_id}}\", \"sensor_type\": \"Pressure\", \"unit\": \"bar\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Expected HTTP 422\",()=>pm.response.to.have.status(422));",
+                  "pm.test(\"Response is JSON or empty\",()=>pm.expect([ \"application/json\", None ]).to.include(pm.response.headers.get(\"Content-Type\")?.split(\";\")[0] || null));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "17_Missing Asset Association",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/sensors",
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"sensor_type\": \"Temperature\", \"unit\": \"°C\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Expected HTTP 400\",()=>pm.response.to.have.status(400));",
+                  "pm.test(\"Response is JSON or empty\",()=>pm.expect([ \"application/json\", None ]).to.include(pm.response.headers.get(\"Content-Type\")?.split(\";\")[0] || null));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "18_Invalid Sensor Unit",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/sensors",
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"asset_id\": \"{{asset_id}}\", \"sensor_type\": \"Temperature\", \"unit\": \"F\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Expected HTTP 422\",()=>pm.response.to.have.status(422));",
+                  "pm.test(\"Response is JSON or empty\",()=>pm.expect([ \"application/json\", None ]).to.include(pm.response.headers.get(\"Content-Type\")?.split(\";\")[0] || null));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "19_Alert Not Generated for Normal Reading",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/readings",
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"sensor_id\": \"{{temperature_sensor_id}}\", \"reading_time\": \"2026-12-19T10:09:00\", \"value\": 25}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Expected HTTP 201\",()=>pm.response.to.have.status(201));",
+                  "pm.test(\"Response is JSON or empty\",()=>pm.expect([ \"application/json\", None ]).to.include(pm.response.headers.get(\"Content-Type\")?.split(\";\")[0] || null));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "20_Reading for Deleted Sensor",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/readings",
+            "description": "The supplied schema uses hard deletes and foreign-key constraints. These requests verify that deleted/unavailable identifiers are rejected.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"sensor_id\": \"{{deleted_sensor_id}}\", \"reading_time\": \"2026-12-19T10:11:00\", \"value\": 1}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Expected HTTP 404\",()=>pm.response.to.have.status(404));",
+                  "pm.test(\"Response is JSON or empty\",()=>pm.expect([ \"application/json\", None ]).to.include(pm.response.headers.get(\"Content-Type\")?.split(\";\")[0] || null));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "21_Reading for Deleted Asset",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/sensors",
+            "description": "The supplied schema uses hard deletes and foreign-key constraints. These requests verify that deleted/unavailable identifiers are rejected.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"asset_id\": \"{{deleted_asset_id}}\", \"sensor_type\": \"Current\", \"unit\": \"A\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Expected HTTP 404\",()=>pm.response.to.have.status(404));",
+                  "pm.test(\"Response is JSON or empty\",()=>pm.expect([ \"application/json\", None ]).to.include(pm.response.headers.get(\"Content-Type\")?.split(\";\")[0] || null));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "22_Null Sensor Reading",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/readings",
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"sensor_id\": \"{{vibration_sensor_id}}\", \"reading_time\": \"2026-12-19T10:12:00\", \"value\": null}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Expected HTTP 400\",()=>pm.response.to.have.status(400));",
+                  "pm.test(\"Response is JSON or empty\",()=>pm.expect([ \"application/json\", None ]).to.include(pm.response.headers.get(\"Content-Type\")?.split(\";\")[0] || null));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "23_Unsupported Content Type",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "text/plain"
+              }
+            ],
+            "url": "{{baseUrl}}/api/readings",
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"sensor_id\":\"{{vibration_sensor_id}}\",\"reading_time\":\"2026-12-19T10:13:00\",\"value\":1}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Expected HTTP 400\",()=>pm.response.to.have.status(400));",
+                  "pm.test(\"Response is JSON or empty\",()=>pm.expect([ \"application/json\", None ]).to.include(pm.response.headers.get(\"Content-Type\")?.split(\";\")[0] || null));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "24_Invalid Timestamp Format",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/readings",
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"sensor_id\": \"{{vibration_sensor_id}}\", \"reading_time\": \"19-12-2026 10:00\", \"value\": 1}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Expected HTTP 400\",()=>pm.response.to.have.status(400));",
+                  "pm.test(\"Response is JSON or empty\",()=>pm.expect([ \"application/json\", None ]).to.include(pm.response.headers.get(\"Content-Type\")?.split(\";\")[0] || null));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "25_Future Timestamp",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/readings",
+            "description": "The current implementation does not define a future-timestamp rejection rule; this verifies a parseable timestamp is accepted (201), without inventing a new business rule.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"sensor_id\": \"{{vibration_sensor_id}}\", \"reading_time\": \"2099-01-01T00:00:00\", \"value\": 1}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Expected HTTP 201\",()=>pm.response.to.have.status(201));",
+                  "pm.test(\"Response is JSON or empty\",()=>pm.expect([ \"application/json\", None ]).to.include(pm.response.headers.get(\"Content-Type\")?.split(\";\")[0] || null));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "26_Reverse Date - Out-of-Order Timestamp",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/readings?from=2026-12-20T00:00:00&to=2026-12-19T00:00:00",
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Expected HTTP 422\",()=>pm.response.to.have.status(422));",
+                  "pm.test(\"Response is JSON or empty\",()=>pm.expect([ \"application/json\", None ]).to.include(pm.response.headers.get(\"Content-Type\")?.split(\";\")[0] || null));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "04_H_Cases_By_Method_And_Endpoint",
+      "description": "The 25 important H-cases are grouped into separate folders by HTTP method and endpoint. Run these after creating a test asset and setting asset_id collection variable.",
+      "item": [
+        {
+          "name": "GET_Assets",
+          "description": "3 H-case requests grouped by HTTP method and endpoint.",
+          "item": [
+            {
+              "name": "01 Invalid as_of date format",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": "{{baseUrl}}/api/assets?as_of=not-a-date"
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Expected HTTP 400\", function () { pm.response.to.have.status(400); });"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "05 List assets - valid request",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": "{{baseUrl}}/api/assets",
+                "description": ""
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Expected HTTP 200\", function () { pm.response.to.have.status(200); });"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "10 Invalid asset as_of timestamp",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": "{{baseUrl}}/api/assets?as_of=not-a-date",
+                "description": ""
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Expected HTTP 400\", function () { pm.response.to.have.status(400); });"
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "GET_Sensor_Health",
+          "description": "2 H-case requests grouped by HTTP method and endpoint.",
+          "item": [
+            {
+              "name": "02 Invalid sensor health as_of date",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": "{{baseUrl}}/api/health/sensors?as_of=not-a-date"
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Expected HTTP 400\", function () { pm.response.to.have.status(400); });"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "24 Sensor health boundary - exactly 30 minutes",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": "{{baseUrl}}/api/health/sensors?as_of=2026-06-30T09:50:00",
+                "description": ""
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Expected HTTP 200\", function () { pm.response.to.have.status(200); });"
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "GET_Readings",
+          "description": "1 H-case requests grouped by HTTP method and endpoint.",
+          "item": [
+            {
+              "name": "03 Invalid readings date format",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": "{{baseUrl}}/api/readings?from=not-a-date&to=2026-06-30T23:50:00"
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Expected HTTP 400\", function () { pm.response.to.have.status(400); });"
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "GET_Asset_Readings",
+          "description": "5 H-case requests grouped by HTTP method and endpoint.",
+          "item": [
+            {
+              "name": "11 Unknown asset readings",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": "{{baseUrl}}/api/assets/UNKNOWN-ASSET/readings?indicator=vibration_rms&from=2026-06-01T00:00:00&to=2026-06-02T00:00:00",
+                "description": ""
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Expected HTTP 404\", function () { pm.response.to.have.status(404); });"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "12 Invalid indicator",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": "{{baseUrl}}/api/assets/{{asset_id}}/readings?indicator=pressure&from=2026-06-01T00:00:00&to=2026-06-02T00:00:00",
+                "description": ""
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Expected HTTP 400\", function () { pm.response.to.have.status(400); });"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "13 Missing readings time bound",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": "{{baseUrl}}/api/assets/{{asset_id}}/readings?indicator=vibration_rms&from=2026-06-01T00:00:00",
+                "description": ""
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Expected HTTP 400\", function () { pm.response.to.have.status(400); });"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "14 Reversed readings time range",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": "{{baseUrl}}/api/assets/{{asset_id}}/readings?indicator=vibration_rms&from=2026-06-20T00:00:00&to=2026-06-10T00:00:00",
+                "description": ""
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Expected HTTP 422\", function () { pm.response.to.have.status(422); });"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "15 Invalid readings excluded and counted",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": "{{baseUrl}}/api/assets/{{asset_id}}/readings?indicator=vibration_rms&from=2026-06-18T11:50:00&to=2026-06-18T12:10:00",
+                "description": "Verify X-Invalid-Readings is 1 for the planted negative vibration reading."
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Expected HTTP 200\",()=>pm.response.to.have.status(200));",
+                      "pm.test(\"Invalid readings counted\",()=>pm.expect(pm.response.headers.get(\"X-Invalid-Readings\")).to.eql(\"1\"));"
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "POST_Run_Rules",
+          "description": "5 H-case requests grouped by HTTP method and endpoint.",
+          "item": [
+            {
+              "name": "04 Invalid rule date format",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": "{{baseUrl}}/api/rules/run",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"from\": \"not-a-date\", \"to\": \"2026-06-30T23:50:00\"}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Expected HTTP 400\", function () { pm.response.to.have.status(400); });"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "06 Run rules - valid request",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": "{{baseUrl}}/api/rules/run",
+                "description": "",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"from\": \"2026-06-01T00:00:00\", \"to\": \"2026-06-30T23:50:00\"}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Expected HTTP 200\", function () { pm.response.to.have.status(200); });"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "07 Malformed JSON",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": "{{baseUrl}}/api/rules/run",
+                "description": "",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"from\":",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Expected HTTP 400\", function () { pm.response.to.have.status(400); });"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "08 Missing one rule date bound",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": "{{baseUrl}}/api/rules/run",
+                "description": "",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"from\": \"2026-06-01T00:00:00\"}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Expected HTTP 400\", function () { pm.response.to.have.status(400); });"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "09 Reversed rule date range",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": "{{baseUrl}}/api/rules/run",
+                "description": "",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"from\": \"2026-06-20T00:00:00\", \"to\": \"2026-06-10T00:00:00\"}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Expected HTTP 422\", function () { pm.response.to.have.status(422); });"
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "GET_Alerts",
+          "description": "2 H-case requests grouped by HTTP method and endpoint.",
+          "item": [
+            {
+              "name": "16 List open alerts",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": "{{baseUrl}}/api/alerts?status=open",
+                "description": ""
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Expected HTTP 200\", function () { pm.response.to.have.status(200); });"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "17 Unknown alert status",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": "{{baseUrl}}/api/alerts?status=pending",
+                "description": ""
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Expected HTTP 400\", function () { pm.response.to.have.status(400); });"
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "POST_Alert_Confirm",
+          "description": "3 H-case requests grouped by HTTP method and endpoint.",
+          "item": [
+            {
+              "name": "18 Confirm unknown alert ID",
+              "request": {
+                "method": "POST",
+                "header": [],
+                "url": "{{baseUrl}}/api/alerts/999999/confirm",
+                "description": ""
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Expected HTTP 404\", function () { pm.response.to.have.status(404); });"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "19 Confirm a real open alert - creates work order",
+              "request": {
+                "method": "POST",
+                "header": [],
+                "url": "{{baseUrl}}/api/alerts/{{openAlertId}}/confirm",
+                "description": "Set openAlertId to a real disposable open alert ID before running."
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Expected HTTP 201\",()=>pm.response.to.have.status(201));",
+                      "const j=pm.response.json(); pm.collectionVariables.set(\"confirmedAlertId\", String(j.alert_id));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "20 Confirm same alert again - conflict",
+              "request": {
+                "method": "POST",
+                "header": [],
+                "url": "{{baseUrl}}/api/alerts/{{confirmedAlertId}}/confirm",
+                "description": "Set confirmedAlertId to the ID confirmed in case 19."
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Expected HTTP 409\", function () { pm.response.to.have.status(409); });"
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "POST_Alert_False_Alarm",
+          "description": "3 H-case requests grouped by HTTP method and endpoint.",
+          "item": [
+            {
+              "name": "21 Empty false-alarm reason",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": "{{baseUrl}}/api/alerts/{{openAlertId}}/false-alarm",
+                "description": "",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"reason\": \"   \"}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Expected HTTP 422\", function () { pm.response.to.have.status(422); });"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "22 False alarm for unknown alert",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": "{{baseUrl}}/api/alerts/999999/false-alarm",
+                "description": "",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"reason\": \"inspection found no issue\"}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Expected HTTP 404\", function () { pm.response.to.have.status(404); });"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "23 Mark disposable open alert false alarm",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": "{{baseUrl}}/api/alerts/{{falseAlarmAlertId}}/false-alarm",
+                "description": "Set falseAlarmAlertId to a separate disposable open alert.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"reason\": \"Postman test: inspection found no abnormal condition.\"}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Expected HTTP 200\", function () { pm.response.to.have.status(200); });"
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "GET_Detection_Report",
+          "description": "1 H-case requests grouped by HTTP method and endpoint.",
+          "item": [
+            {
+              "name": "25 Detection summary",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": "{{baseUrl}}/api/report/detection",
+                "description": ""
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Expected HTTP 200\", function () { pm.response.to.have.status(200); });"
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "05_Existing_Core_APIs",
+      "item": [
+        {
+          "name": "Run rules",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/rules/run",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"from\":\"2026-06-01T00:00:00\",\"to\":\"2026-06-30T23:50:00\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "List assets",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/assets"
+          }
+        },
+        {
+          "name": "Read asset readings",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/assets/A-101/readings?indicator=vibration_rms&from=2026-06-01T00:00:00&to=2026-06-02T00:00:00"
+          }
+        },
+        {
+          "name": "List open alerts",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/alerts?status=open"
+          }
+        },
+        {
+          "name": "Confirm alert",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/alerts/{{alertId}}/confirm"
+          }
+        },
+        {
+          "name": "Mark false alarm",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/alerts/{{alertId}}/false-alarm",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"reason\": \"Reviewed and determined to be a false alarm\"}"
+            }
+          }
+        },
+        {
+          "name": "Sensor health",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/health/sensors?as_of=2026-06-30T10:00:00"
+          }
+        },
+        {
+          "name": "Detection report",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/report/detection"
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+ID,Sprint,User Story,Acceptance Criteria,Code Evidence,Status
+F-01,Sprint 1 + 2,Read asset indicator readings by time window,Valid readings returned; NULL/out-of-range excluded and counted,app/api/routes.py; app/cli/main.py; app/services/rules.py,Implemented - verify on local MySQL
+F-02,Sprint 1 + 2,Create threshold alert,3 consecutive values above threshold at 10-minute intervals create one alert,app/services/rules.py; tests/test_acceptance_t01_t10.py,Implemented - verify on local MySQL
+F-03,Sprint 1 + 2,Detect rising trend,Rolling mean of 6 valid readings exceeds 1.3 times previous 144,app/services/rules.py; tests/test_rules.py,Implemented - verify on local MySQL
+F-04,Sprint 1 + 2,Review alerts,Open alert can be confirmed or marked false alarm with reason,app/services/maintenance.py; app/api/routes.py,Implemented - verify in Postman
+F-05,Sprint 1 + 2,Create maintenance work order,One work order per alert; A/P1 24h, B/P2 72h, C/P3 168h,app/services/maintenance.py; app/models.py,Implemented - verify in Postman
+F-06,Sprint 1 + 2,Show sensor and asset health,Sensor older than 30 minutes is silent; asset silent/watch/ok,app/services/health.py,Implemented - verify on local MySQL
+F-07,Sprint 1 + 2,Report detection summary,Same-asset alert raised within prior 14 days counts as detected,app/services/reports.py; sql_assessment/report_queries.sql,Implemented - verify on local MySQL
+S2-CRUD,Sprint 2,Provide reading CRUD APIs,Create/list/read/update/delete sensor readings with validation,app/api/routes.py; tests/test_acceptance_t01_t10.py,Implemented - verify in Postman
+S2-DB,Sprint 2,Create ORM and migration layer,Seven tables mapped and app tables upgrade/downgrade,app/models.py; migrations/,Implemented - verify on local MySQL
+S2-SQL,Sprint 2,Demonstrate SQL transactions and reports,INSERT/UPDATE/DELETE/WHERE/COMMIT/ROLLBACK/SAVEPOINT and query examples,sql_assessment/,Implemented - execute in MySQL
