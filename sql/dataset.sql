@@ -47,3 +47,23 @@ CREATE TABLE failure_record (
   FOREIGN KEY (asset_id) REFERENCES asset(asset_id)
 ) ENGINE=InnoDB;
 
+CREATE TABLE alert (
+      alert_id INT AUTO_INCREMENT PRIMARY KEY,
+      asset_id VARCHAR(20) NOT NULL,
+      indicator VARCHAR(20) NOT NULL,
+      alert_type VARCHAR(10) NOT NULL,
+      first_reading_time DATETIME NOT NULL,
+      last_reading_time DATETIME NOT NULL,
+      raised_at DATETIME NOT NULL,
+      status VARCHAR(15) NOT NULL DEFAULT 'open',
+      false_alarm_reason VARCHAR(200),
+      work_order_id INT,
+      open_key VARCHAR(45) GENERATED ALWAYS AS
+        (IF(status = 'open', CONCAT(asset_id, '|', indicator), NULL)) STORED,
+      UNIQUE KEY uq_open_alert (open_key),
+      KEY ix_alert_asset_time (asset_id, raised_at),
+      CONSTRAINT ck_alert_type CHECK (alert_type IN ('threshold', 'trend')),
+      CONSTRAINT ck_alert_status CHECK (status IN ('open', 'confirmed', 'false_alarm')),
+      CONSTRAINT fk_alert_asset FOREIGN KEY (asset_id) REFERENCES asset(asset_id)
+    ) ENGINE=InnoDB;
+
