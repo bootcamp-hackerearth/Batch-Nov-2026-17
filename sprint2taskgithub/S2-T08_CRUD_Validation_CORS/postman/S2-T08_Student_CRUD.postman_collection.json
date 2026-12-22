@@ -1,0 +1,131 @@
+{
+  "info": {
+    "name": "S2-T08 Student CRUD API",
+    "description": "CRUD, validation and error handling practice.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://127.0.0.1:5000"
+    }
+  ],
+  "item": [
+    {
+      "name": "GET - List students",
+      "request": {
+        "method": "GET",
+        "url": "{{base_url}}/api/students"
+      }
+    },
+    {
+      "name": "GET - Get student 1",
+      "request": {
+        "method": "GET",
+        "url": "{{base_url}}/api/students/1"
+      }
+    },
+    {
+      "name": "POST - Create student",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Kavin\",\n  \"email\": \"kavin@example.com\",\n  \"age\": 22\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": "{{base_url}}/api/students"
+      }
+    },
+    {
+      "name": "PUT - Update student 1",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Arun Kumar\",\n  \"email\": \"arun.kumar@example.com\",\n  \"age\": 23\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": "{{base_url}}/api/students/1"
+      }
+    },
+    {
+      "name": "DELETE - Delete student 2",
+      "request": {
+        "method": "DELETE",
+        "url": "{{base_url}}/api/students/2"
+      }
+    },
+    {
+      "name": "POST - Invalid student (400)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"\",\n  \"email\": \"wrong-email\",\n  \"age\": \"twenty\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": "{{base_url}}/api/students"
+      }
+    },
+    {
+      "name": "GET - Student not found (404)",
+      "request": {
+        "method": "GET",
+        "url": "{{base_url}}/api/students/999"
+      }
+    },
+    {
+      "name": "POST - Duplicate email (409)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Another Arun\",\n  \"email\": \"arun@example.com\",\n  \"age\": 24\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": "{{base_url}}/api/students"
+      }
+    }
+  ]
+}

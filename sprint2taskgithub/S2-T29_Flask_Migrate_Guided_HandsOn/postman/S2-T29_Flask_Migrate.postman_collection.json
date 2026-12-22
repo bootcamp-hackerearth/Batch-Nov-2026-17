@@ -1,0 +1,58 @@
+{
+  "info": {
+    "name": "S2-T29 Flask-Migrate Guided Hands-on",
+    "_postman_id": "s2-t29-flask-migrate-guided",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://127.0.0.1:5000/api/v1"
+    }
+  ],
+  "item": [
+    {
+      "name": "Health",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/health"
+      }
+    },
+    {
+      "name": "List assets",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/assets"
+      }
+    },
+    {
+      "name": "Create asset",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"asset_code\": \"T29-A001\",\n  \"name\": \"Practice Motor\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": "{{baseUrl}}/assets"
+      }
+    },
+    {
+      "name": "Get asset by ID",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/assets/1"
+      }
+    }
+  ]
+}

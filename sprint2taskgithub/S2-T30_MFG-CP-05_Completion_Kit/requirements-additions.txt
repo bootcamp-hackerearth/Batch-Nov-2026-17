@@ -1,0 +1,3 @@
+# Add these to the existing requirements.txt if not already present.
+Flask-Migrate>=4.0
+python-dotenv>=1.0

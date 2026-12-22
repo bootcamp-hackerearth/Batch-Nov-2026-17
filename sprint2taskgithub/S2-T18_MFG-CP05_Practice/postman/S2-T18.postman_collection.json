@@ -1,0 +1,12 @@
+{
+  "info": {"name":"S2-T18 Alert Confirmation and False Alarm","schema":"https://schema.getpostman.com/json/collection/v2.1.0/collection.json"},
+  "variable":[{"key":"base_url","value":"http://127.0.0.1:5000"}],
+  "item":[
+    {"name":"Confirm alert - 201 creates work order","request":{"method":"POST","header":[{"key":"Content-Type","value":"application/json"}],"body":{"mode":"raw","raw":"{\n  \"technician_note\": \"Inspect motor vibration and bearing condition\"\n}"},"url":"{{base_url}}/api/v1/alerts/ALT-0001/confirm"}},
+    {"name":"Confirm same alert again - 409","request":{"method":"POST","header":[{"key":"Content-Type","value":"application/json"}],"body":{"mode":"raw","raw":"{\n  \"technician_note\": \"Try confirming again\"\n}"},"url":"{{base_url}}/api/v1/alerts/ALT-0001/confirm"}},
+    {"name":"Mark false alarm - 200","request":{"method":"POST","header":[{"key":"Content-Type","value":"application/json"}],"body":{"mode":"raw","raw":"{\n  \"reason\": \"Sensor reading checked; no actual fault found\"\n}"},"url":"{{base_url}}/api/v1/alerts/ALT-0002/false-alarm"}},
+    {"name":"Mark same alert again - 409","request":{"method":"POST","header":[{"key":"Content-Type","value":"application/json"}],"body":{"mode":"raw","raw":"{\n  \"reason\": \"Duplicate review\"\n}"},"url":"{{base_url}}/api/v1/alerts/ALT-0002/false-alarm"}},
+    {"name":"Unknown alert - 404","request":{"method":"POST","header":[{"key":"Content-Type","value":"application/json"}],"body":{"mode":"raw","raw":"{\n  \"reason\": \"Test unknown ID\"\n}"},"url":"{{base_url}}/api/v1/alerts/ALT-9999/false-alarm"}},
+    {"name":"List alerts - verify statuses","request":{"method":"GET","url":"{{base_url}}/api/v1/alerts"}}
+  ]
+}
