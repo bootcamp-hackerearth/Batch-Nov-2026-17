@@ -71,6 +71,11 @@ condition-alerts/
    flask --app app db upgrade
    ```
 
+   Revision 0001 validates the five reference tables before adopting an
+   unversioned database. If validation fails, keep the existing data and
+   investigate the reported columns or constraints. Do not reimport the
+   destructive dataset script into an active project database.
+
 7. Start the application:
 
    ```powershell
@@ -160,7 +165,10 @@ Threshold limits are retrieved directly from the database as specified
 in the BRD. Invalid readings and time gaps reset the threshold streak.
 
 Trend detection evaluates each eligible historical timestamp in the
-requested period using valid readings. Overlapping threshold and trend
+requested period using valid readings. A trend candidate needs at least
+150 valid readings within the selected period (144 baseline + 6 recent).
+A shorter window may therefore produce no trend alert. Earlier stored
+history is used for episode deduplication. Overlapping threshold and trend
 events are treated as one problem, with threshold taking priority.
 Stored history also prevents the same episode from being raised again
 after review, even when the requested date range changes.
@@ -191,7 +199,13 @@ checks. Run the EXPLAIN queries in sql/review_queries.sql to inspect the
 actual MySQL execution plans.
 
 Migrations 0001 and 0002 define the supplied schema and the two additional
-tables. They are unchanged by the code quality refactor.
+tables. Revision 0001 now checks required columns, types, nullability,
+primary and foreign keys, the sensor/time unique constraint, and MySQL
+auto-increment columns before adopting a pre-existing reference schema.
+An incompatible schema causes migration failure without modifying the
+reference data. The expected table definitions and revision IDs have
+not changed. A database already upgraded to 0002 does not need to
+reapply 0001; use the normal schema check on the existing database.
 
 ## Testing
 
@@ -256,9 +270,19 @@ python -m black --check app tests tools
 python -m flake8 app tests tools --max-line-length=88 --extend-ignore=E203
 ```
 
-The updated snapshot passed 40 automated tests using SQLite, with two
-MySQL-specific tests skipped. Re-run with the dedicated MySQL test
-databases configured, and run the Postman collection before merging.
+The corrected Sprint 2 snapshot was tested again using isolated SQLite and dedicated MySQL test databases:
+
+| Test | Result |
+|---|---|
+| Automated pytest | 68 passed, 0 failed, 0 skipped |
+| T-01 to T-10 acceptance scenarios | Passed |
+| Clean migration upgrade/downgrade | Passed |
+| Adoption of populated official reference data | Passed |
+| Invalid existing reference schema | Four regression cases correctly rejected |
+| Postman collection | 22 requests, 44 assertions passed; 0 failures (MySQL test database) |
+| Actual MySQL 8 verification of this correction | Passed |
+
+The corrected revision passed the complete SQLite and MySQL test suite. The earlier Day 3 results above are historical.
 
 ## Results
 
@@ -274,6 +298,51 @@ The initial rule execution on the provided dataset produces:
 | Alerts per asset per week | 0.11898 |
 
 Repeated rule execution does not create duplicate alerts.
-All tested GET endpoints respond within one second.
+MySQL rule execution completed in 1.691 seconds (target: under 10 seconds). All tested GET endpoints responded within one second; the slowest took 0.164 seconds.
 
 SQL verification queries are available in `sql/review_queries.sql`.
+
+### BRD requirement traceability matrix
+
+| Requirement | Description | Test coverage | Status |
+|---|---|---|---|
+| BR-01 | Asset-class vibration and temperature limits from threshold table | T-01; test_threshold_table_authority; test_expected_official_events | Passed |
+| BR-02 | Three consecutive readings above the applicable threshold | T-01, T-02, T-03, T-04; test_gap_and_invalid_break_streak | Passed |
+| BR-03 | Exactly one work order on confirmation, with due time by criticality | T-08, T-09; test_atomic_rollback | Passed |
+| BR-04 | Assets with silent sensors never appear healthy | T-07; test_r04_silent_takes_precedence_over_watch; test_silence | Passed |
+
+| Functional requirement | Acceptance test coverage |
+|---|---|
+| F-01: Read and validate readings | T-04 |
+| F-02: Threshold rule | T-01, T-02, T-03, T-04 |
+| F-03: Trend rule | T-05, T-06 |
+| F-04: Alert review | T-09; test_review_and_overlap_then_new_problem; test_errors |
+| F-05: Work order | T-08, T-09 |
+| F-06: Sensor and asset health | T-07 |
+| F-07: Detection summary | T-10 |
+
+All ten acceptance scenarios passed in the complete SQLite and MySQL test run.
+
+### Official dataset hand-check
+
+The official SQL file is unchanged. Calculations below use the raw
+readings rather than the application's output:
+
+| Asset | Trigger time (UTC) | Hand-check | Result |
+|---|---|---|---|
+| A-101 | 12 June 2026, 08:20 | Class II limit 7.1; readings 7.4, 7.6, 7.8 at 08:00, 08:10, 08:20 | Threshold alert |
+| A-102 | 27 June 2026, 14:20 | Previous 144 mean 2.766215; 1.3 × mean = 3.596080; last 6 mean 3.665833 | Trend alert |
+| A-201 | 28 June 2026, 22:20 | Previous 144 mean 1.457646; 1.3 × mean = 1.894940; last 6 mean 1.914500 | Trend alert |
+
+The overlapping A-101 trend is merged with its threshold event. The
+A-203 vibration reading of -1 (18 June, 12:00) and A-201 temperature
+NULL (22 June, 06:00) account for the two invalid readings. S-A202-TMP
+last reported on 30 June at 09:20, 40 minutes before the as-of time.
+
+The A-101 and A-102 alerts are within 14 days before their respective
+recorded failures. The A-201 alert is later than its failure; A-103 and
+A-202 have no qualifying alert. Thus 2 of 5 failures are detected.
+The data period is approximately 4.202381 weeks including the final
+10-minute sample interval, so 3 / (6 × 4.202381) = 0.11898 alerts
+per asset per week. These calculations match the automated dataset
+test and the verified API responses.

@@ -143,7 +143,13 @@ def test_official_dataset_sqlite_api():
 
     app = create_app({"TESTING": True, "SQLALCHEMY_DATABASE_URI": "sqlite:///:memory:"})
     with app.app_context():
-        db.create_all()
+        db.metadata.create_all(
+            bind=db.engine,
+            tables=[
+                model.__table__
+                for model in (Asset, Sensor, SensorReading, Threshold, FailureRecord)
+            ],
+        )
         try:
             raw = (Path(__file__).parents[1] / "sql/dataset.sql").read_text()
             with db.engine.begin() as conn:
@@ -156,10 +162,22 @@ def test_official_dataset_sqlite_api():
                         statement,
                     )
                     conn.exec_driver_sql(statement)
-            assert (
-                db.session.scalar(select(func.count()).select_from(SensorReading))
-                == 76245
+            # Adopt the populated five-table schema through the real migrations.
+            directory = str(Path(__file__).parents[1] / "migrations")
+            result = app.test_cli_runner().invoke(
+                args=["db", "upgrade", "--directory", directory]
             )
+            assert result.exit_code == 0, result.output + str(result.exception)
+            for model, count in [
+                (Asset, 6),
+                (Sensor, 18),
+                (SensorReading, 76245),
+                (Threshold, 3),
+                (FailureRecord, 5),
+            ]:
+                assert (
+                    db.session.scalar(select(func.count()).select_from(model)) == count
+                )
             verify_official_flow(app.test_client(), "SQLite", False)
         finally:
             db.session.remove()
