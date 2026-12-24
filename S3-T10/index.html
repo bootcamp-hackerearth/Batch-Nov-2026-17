@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Student Registration</title>
+
+    <link rel="stylesheet" href="style.css">
+
+    <script src="script.js" defer></script>
+</head>
+
+<body>
+
+    <header class="card">
+        <h1>Student Portal</h1>
+        <p>Student Registration Form</p>
+    </header>
+
+    <main>
+
+        <section class="card">
+
+            <h2 id="registration-title">Register Student</h2>
+
+            <form id="registration-form">
+
+                <div class="form-group">
+                    <label for="name">Full Name</label>
+
+                    <input
+                        type="text"
+                        id="name"
+                        name="name"
+                        minlength="3"
+                        required
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="email">Email Address</label>
+
+                    <input
+                        type="email"
+                        id="email"
+                        name="email"
+                        required
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="age">Age</label>
+
+                    <input
+                        type="number"
+                        id="age"
+                        name="age"
+                        min="17"
+                        max="60"
+                        required
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="phone">Phone Number</label>
+
+                    <input
+                        type="tel"
+                        id="phone"
+                        name="phone"
+                        pattern="[0-9]{10}"
+                        title="Enter a 10-digit phone number"
+                        required
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="course">Course</label>
+
+                    <select id="course" name="course" required>
+
+                        <option value="">Select Course</option>
+                        <option value="IT">Information Technology</option>
+                        <option value="CSE">Computer Science</option>
+                        <option value="ECE">Electronics</option>
+
+                    </select>
+                </div>
+
+                <button type="submit">Register</button>
+
+                <button type="reset" class="reset-button">
+                    Reset
+                </button>
+
+            </form>
+
+            <p id="success-message"
+               class="success-message"
+               role="status">
+                Registration form submitted successfully!
+            </p>
+
+        </section>
+
+    </main>
+
+    <footer>
+        <p>Student Registration Portal</p>
+    </footer>
+
+</body>
+</html>
