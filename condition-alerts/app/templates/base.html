@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}{% endblock %} | Condition Monitoring</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='vendor/bootstrap/bootstrap.min.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+<script defer src="{{ url_for('static', filename='vendor/bootstrap/bootstrap.bundle.min.js') }}"></script>
+{% block scripts %}{% endblock %}
+</head>
+<body>
+<header>
+<nav class="navbar" aria-label="Main navigation"><div class="container-xl">
+<span class="navbar-brand">Condition Monitoring</span>
+<ul class="nav">
+<li class="nav-item"><a class="nav-link {% if request.endpoint=='pages.assets_page' %}active{% endif %}" {% if request.endpoint=='pages.assets_page' %}aria-current="page"{% endif %} href="{{ url_for('pages.assets_page') }}">Assets</a></li>
+<li class="nav-item"><a class="nav-link {% if request.endpoint=='pages.alerts_page' %}active{% endif %}" {% if request.endpoint=='pages.alerts_page' %}aria-current="page"{% endif %} href="{{ url_for('pages.alerts_page') }}">Alerts</a></li>
+<li class="nav-item"><a class="nav-link {% if request.endpoint=='pages.work_orders_page' %}active{% endif %}" {% if request.endpoint=='pages.work_orders_page' %}aria-current="page"{% endif %} href="{{ url_for('pages.work_orders_page') }}">Work orders</a></li>
+<li class="nav-item"><a class="nav-link {% if request.endpoint=='pages.sensor_health_page' %}active{% endif %}" {% if request.endpoint=='pages.sensor_health_page' %}aria-current="page"{% endif %} href="{{ url_for('pages.sensor_health_page') }}">Sensor health</a></li>
+<li class="nav-item"><a class="nav-link {% if request.endpoint=='pages.detection_page' %}active{% endif %}" {% if request.endpoint=='pages.detection_page' %}aria-current="page"{% endif %} href="{{ url_for('pages.detection_page') }}">Detection summary</a></li>
+</ul></div></nav>
+</header>
+<main id="main" class="container-xl py-4" tabindex="-1">
+<h1>{{ self.title() }}</h1>
+{% block content %}{% endblock %}
+</main>
+<footer class="container-xl py-3 border-top"><p class="mb-0">MFG-CP-05 · Predictive maintenance &amp; condition monitoring · All times are UTC</p></footer>
+</body>
+</html>

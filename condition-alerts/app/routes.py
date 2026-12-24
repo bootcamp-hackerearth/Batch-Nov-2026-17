@@ -4,7 +4,17 @@ from collections.abc import Mapping
 from datetime import datetime, timezone
 from typing import Any
 
-from flask import Blueprint, Flask, Response, current_app, jsonify, request
+from flask import (
+    Blueprint,
+    Flask,
+    Response,
+    current_app,
+    jsonify,
+    redirect,
+    render_template,
+    request,
+    url_for,
+)
 from sqlalchemy import select
 
 from .alerts import confirm, reject
@@ -21,10 +31,12 @@ assets_api = Blueprint("assets", __name__, url_prefix="/api")
 alerts_api = Blueprint("alerts", __name__, url_prefix="/api")
 health_api = Blueprint("health", __name__, url_prefix="/api")
 report_api = Blueprint("report", __name__, url_prefix="/api")
+pages = Blueprint("pages", __name__)
 
 
 def register_blueprints(app: Flask) -> None:
-    for blueprint in (rules_api, assets_api, alerts_api, health_api, report_api):
+    blueprints = (rules_api, assets_api, alerts_api, health_api, report_api, pages)
+    for blueprint in blueprints:
         app.register_blueprint(blueprint)
 
 
@@ -135,3 +147,40 @@ def health() -> Response:
 @report_api.get("/report/detection")
 def report() -> dict[str, int | float]:
     return detection_summary(current_app.config["RULE_SETTINGS"].detection_window_days)
+
+
+# Sprint 3 pages share one Jinja2 layout; records are loaded by fetch().
+@pages.get("/")
+def dashboard_page() -> Response:
+    """Home page."""
+    return redirect(url_for("pages.assets_page"))
+
+
+@pages.get("/assets")
+def assets_page() -> str:
+    """Asset list page."""
+    return render_template("assets.html")
+
+
+@pages.get("/alerts")
+def alerts_page() -> str:
+    """Alert review page."""
+    return render_template("alerts.html")
+
+
+@pages.get("/work-orders")
+def work_orders_page() -> str:
+    """Work order list page."""
+    return render_template("work_orders.html")
+
+
+@pages.get("/sensor-health")
+def sensor_health_page() -> str:
+    """Sensor health page."""
+    return render_template("sensor_health.html")
+
+
+@pages.get("/detection")
+def detection_page() -> str:
+    """Detection summary page."""
+    return render_template("detection.html")

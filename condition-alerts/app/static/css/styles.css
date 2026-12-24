@@ -1,0 +1,33 @@
+@font-face { font-family: "Fira Sans"; src: url("../fonts/FiraSans-Regular.ttf") format("truetype"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Fira Sans"; src: url("../fonts/FiraSans-SemiBold.ttf") format("truetype"); font-weight: 500 650; font-display: swap; }
+@font-face { font-family: "Fira Sans"; src: url("../fonts/FiraSans-Bold.ttf") format("truetype"); font-weight: 700 900; font-display: swap; }
+:root {
+  --bs-body-font-family: "Fira Sans", "Segoe UI", sans-serif;
+  --app-bg: #eceded;
+  --app-text: #1b1e20;
+  --app-muted: #50575d;
+  --app-line: #c8cbcd;
+  --app-primary: #2b3136;
+  --app-primary-hover: #121517;
+  --app-focus: #0b62c4;
+  --bs-body-color: var(--app-text);
+  --bs-body-bg: var(--app-bg);
+  --bs-secondary-color: var(--app-muted);
+  --bs-secondary-rgb: 80, 87, 93;
+  --bs-link-color: #2b3136;
+  --bs-link-color-rgb: 43, 49, 54;
+  --bs-link-hover-color: #121517;
+  --bs-link-hover-color-rgb: 18, 21, 23;
+  --bs-border-color: var(--app-line);
+}
+*, *::before, *::after { box-sizing: border-box; }
+body { min-height: 100vh; font-family: "Fira Sans", "Segoe UI", sans-serif; }
+.navbar { background: #fff; border-bottom: 1px solid var(--app-line); padding-block: .8rem; }
+.navbar-brand { color: var(--app-text); font-weight: 700; font-size: 1.05rem; white-space: normal; max-width: calc(100% - 64px); }
+.nav-link { color: var(--app-muted); font-size: .94rem; border-radius: .2rem; padding-inline: .7rem !important; }
+.nav .nav-link.active, .navbar-nav .nav-link.active { background: #2b3136; color: #fff; font-weight: 700; }
+.nav-link:hover { color: #121517; background: #f2f3f3; }
+h1 { font-size: clamp(1.8rem, 3vw, 2.4rem); font-weight: 700; margin-bottom: .45rem; }
+h2 { font-size: 1.25rem; font-weight: 650; margin-bottom: 1rem; }
+h3 { font-size: 1rem; font-weight: 650; }
+[hidden] { display: none !important; }
