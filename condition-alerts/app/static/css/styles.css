@@ -27,6 +27,10 @@ body { min-height: 100vh; font-family: "Fira Sans", "Segoe UI", sans-serif; }
 .nav-link { color: var(--app-muted); font-size: .94rem; border-radius: .2rem; padding-inline: .7rem !important; }
 .nav .nav-link.active, .navbar-nav .nav-link.active { background: #2b3136; color: #fff; font-weight: 700; }
 .nav-link:hover { color: #121517; background: #f2f3f3; }
+.skip-link { position: absolute; z-index: 1100; top: 0; left: 1rem; padding: .75rem; background: #fff; color: #121517; transform: translateY(-115%); }
+.skip-link:focus { transform: translateY(0); }
+:focus-visible { outline: 3px solid var(--app-focus) !important; outline-offset: 3px; }
+main:focus { outline: none; }
 h1 { font-size: clamp(1.8rem, 3vw, 2.4rem); font-weight: 700; margin-bottom: .45rem; }
 h2 { font-size: 1.25rem; font-weight: 650; margin-bottom: 1rem; }
 h3 { font-size: 1rem; font-weight: 650; }
