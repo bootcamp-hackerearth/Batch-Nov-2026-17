@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="240" viewBox="0 0 480 240">
+<rect width="480" height="240" fill="#e8f2ff"/>
+<circle cx="240" cy="78" r="34" fill="#f2c9a5"/>
+<path d="M205 72 Q240 20 275 72" fill="#34495e"/>
+<path d="M165 220 Q170 125 240 125 Q310 125 315 220" fill="#4b83c3"/>
+<rect x="155" y="185" width="170" height="18" rx="4" fill="#8b5e3c"/>
+<text x="240" y="230" font-family="Arial" font-size="16" text-anchor="middle" fill="#243447">Student studying</text>
+</svg>

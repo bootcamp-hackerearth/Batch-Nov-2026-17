@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="240" viewBox="0 0 480 240">
+<rect width="480" height="240" fill="#e9f5e9"/>
+<rect x="85" y="90" width="310" height="125" fill="#d7c6a5"/>
+<path d="M65 95 L240 25 L415 95 Z" fill="#4d6b55"/>
+<rect x="215" y="145" width="50" height="70" fill="#8b5e3c"/>
+<g fill="#8fb6d8"><rect x="115" y="115" width="42" height="35"/><rect x="175" y="115" width="42" height="35"/><rect x="265" y="115" width="42" height="35"/><rect x="325" y="115" width="42" height="35"/></g>
+<text x="240" y="235" font-family="Arial" font-size="16" text-anchor="middle" fill="#243447">College campus</text>
+</svg>
