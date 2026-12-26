@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Registration and Results</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 24px; background: #f5f7fa; color: #222; }
+        main { max-width: 900px; margin: auto; }
+        section { background: white; padding: 20px; margin-bottom: 24px; border-radius: 8px; }
+        label { display: block; margin-top: 12px; }
+        input, select, button { padding: 8px; margin-top: 5px; max-width: 100%; }
+        input, select { width: 280px; }
+        button { margin-top: 16px; cursor: pointer; }
+        table { border-collapse: collapse; width: 100%; margin-top: 12px; background: white; }
+        th, td { border: 1px solid #777; padding: 10px; text-align: center; }
+        thead, tfoot { background: #e8eef5; }
+        caption { font-weight: bold; margin-bottom: 10px; }
+    </style>
+</head>
+<body>
+<main>
+    <h1>Student Registration and Results</h1>
+
+    <section>
+        <h2>Student Registration Form</h2>
+        <form action="#" method="get">
+            <label for="full-name">Full name:</label>
+            <input type="text" id="full-name" name="full_name"
+                   required minlength="3" pattern="[A-Za-z ]{3,}"
+                   title="Enter at least 3 letters.">
+
+            <label for="email">Email:</label>
+            <input type="email" id="email" name="email" required>
+
+            <label for="phone">Phone number:</label>
+            <input type="tel" id="phone" name="phone"
+                   pattern="[0-9]{10}" required
+                   title="Enter exactly 10 digits.">
+
+            <label for="age">Age:</label>
+            <input type="number" id="age" name="age"
+                   min="17" max="30" required>
+
+            <label for="dob">Date of birth:</label>
+            <input type="date" id="dob" name="dob" required>
+
+            <label for="department">Department:</label>
+            <select id="department" name="department" required>
+                <option value="">Choose a department</option>
+                <option value="CSE">Computer Science</option>
+                <option value="IT">Information Technology</option>
+                <option value="ECE">Electronics</option>
+            </select>
+
+            <button type="submit">Register</button>
+            <button type="reset">Clear</button>
+        </form>
+    </section>
+
+    <section>
+        <h2>Student Results</h2>
+        <table>
+            <caption>Student Marks and Total</caption>
+            <thead>
+                <tr>
+                    <th rowspan="2" scope="col">Roll No.</th>
+                    <th rowspan="2" scope="col">Student Name</th>
+                    <th colspan="3" scope="colgroup">Subject Marks</th>
+                    <th rowspan="2" scope="col">Total</th>
+                </tr>
+                <tr>
+                    <th scope="col">HTML</th>
+                    <th scope="col">CSS</th>
+                    <th scope="col">JavaScript</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>101</td>
+                    <td>Arun</td>
+                    <td>85</td>
+                    <td>80</td>
+                    <td>90</td>
+                    <td>255</td>
+                </tr>
+                <tr>
+                    <td>102</td>
+                    <td>Priya</td>
+                    <td>90</td>
+                    <td>88</td>
+                    <td>92</td>
+                    <td>270</td>
+                </tr>
+                <tr>
+                    <td>103</td>
+                    <td>Kumar</td>
+                    <td>75</td>
+                    <td>82</td>
+                    <td>78</td>
+                    <td>235</td>
+                </tr>
+            </tbody>
+            <tfoot>
+                <tr>
+                    <th colspan="2" scope="row">Class Total</th>
+                    <td>250</td>
+                    <td>250</td>
+                    <td>260</td>
+                    <td>760</td>
+                </tr>
+            </tfoot>
+        </table>
+    </section>
+</main>
+</body>
+</html>
