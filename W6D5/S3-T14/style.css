@@ -1,0 +1,81 @@
+/* Font stack and light theme colours */
+:root {
+    font-family: Arial, Helvetica, sans-serif;
+    --background: white;
+    --text: #222222;
+    --main-color: #2457a7;
+}
+
+/* Dark theme */
+.dark-theme {
+    --background: #222222;
+    --text: white;
+    --main-color: #8bb8ff;
+}
+
+body {
+    margin: 0;
+    background: var(--background);
+    color: var(--text);
+    font-family: Arial, Helvetica, sans-serif;
+}
+
+header {
+    position: sticky;
+    top: 0;
+    padding: 15px;
+    background: var(--background);
+    border-bottom: 1px solid gray;
+}
+
+nav a {
+    margin-right: 15px;
+    color: var(--main-color);
+    text-decoration: none;
+    transition: color 0.3s;
+}
+
+nav a:hover {
+    color: red;
+    text-decoration: underline;
+}
+
+nav a:focus {
+    outline: 2px solid var(--main-color);
+}
+
+.badge {
+    position: absolute;
+    top: 10px;
+    right: 15px;
+    padding: 5px 10px;
+    background: var(--main-color);
+    color: white;
+}
+
+main {
+    padding: 20px;
+}
+
+section {
+    margin-bottom: 20px;
+    padding: 15px;
+    border: 1px solid gray;
+}
+
+button {
+    padding: 10px 15px;
+    background: var(--main-color);
+    color: white;
+    border: none;
+    cursor: pointer;
+    transition: background 0.3s;
+}
+
+button:hover {
+    background: #173d7a;
+}
+
+button:focus {
+    outline: 2px solid black;
+}
