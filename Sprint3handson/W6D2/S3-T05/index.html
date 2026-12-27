@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Registration and Results</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <a class="skip-link" href="#main-content">Skip to main content</a>
+
+    <header class="site-header">
+        <h1>Student Registration</h1>
+    </header>
+
+    <main id="main-content" tabindex="-1">
+        <section aria-labelledby="registration-heading">
+            <h2 id="registration-heading">Registration Form</h2>
+            <form action="#" method="get">
+                <div class="form-field">
+                    <label for="name">Full name</label>
+                    <input id="name" name="name" type="text" required minlength="3" autocomplete="name">
+                </div>
+                <div class="form-field">
+                    <label for="email">Email</label>
+                    <input id="email" name="email" type="email" required autocomplete="email">
+                </div>
+                <div class="form-field">
+                    <label for="age">Age</label>
+                    <input id="age" name="age" type="number" min="16" max="100" required>
+                </div>
+                <div class="form-field">
+                    <label for="phone">Phone (10 digits)</label>
+                    <input id="phone" name="phone" type="tel" pattern="[0-9]{10}" title="Enter exactly 10 digits." required autocomplete="tel" inputmode="numeric">
+                </div>
+                <div class="form-field">
+                    <label for="dob">Date of birth</label>
+                    <input id="dob" name="dob" type="date" required autocomplete="bday">
+                </div>
+                <button type="submit">Register</button>
+            </form>
+        </section>
+
+        <section aria-labelledby="results-heading">
+            <h2 id="results-heading">Student Results</h2>
+            <div class="table-wrapper">
+                <table>
+                    <caption>Term examination results</caption>
+                    <thead>
+                        <tr>
+                            <th scope="col" rowspan="2">Student</th>
+                            <th scope="colgroup" colspan="2">Marks</th>
+                            <th scope="col" rowspan="2">Total</th>
+                        </tr>
+                        <tr>
+                            <th scope="col">Theory</th>
+                            <th scope="col">Practical</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <th scope="row">Asha</th>
+                            <td>85</td><td>90</td><td>175</td>
+                        </tr>
+                        <tr>
+                            <th scope="row">Ravi</th>
+                            <td>78</td><td>82</td><td>160</td>
+                        </tr>
+                        <tr>
+                            <th scope="row">Meena</th>
+                            <td>92</td><td>88</td><td>180</td>
+                        </tr>
+                    </tbody>
+                    <tfoot>
+                        <tr>
+                            <th scope="row">Class total</th>
+                            <td>255</td><td>260</td><td>515</td>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+        </section>
+    </main>
+</body>
+</html>
