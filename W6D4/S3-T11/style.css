@@ -1,0 +1,65 @@
+/* Apply border-box sizing to all elements */
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    padding: 2rem;
+    font-family: Arial, sans-serif;
+    background-color: #f2f5f8;
+}
+
+.container {
+    max-width: 40rem;
+    margin: 0 auto;
+}
+
+.card {
+    background-color: white;
+    padding: 2rem;
+    border: 1px solid #cccccc;
+    margin: 1rem;
+}
+
+h1 {
+    color: #174a70;
+    margin-bottom: 1.5rem;
+}
+
+label {
+    display: block;
+    margin-top: 1rem;
+}
+
+input,
+select {
+    display: block;
+    width: 100%;
+    padding: 0.7rem;
+    margin-top: 0.4rem;
+    border: 1px solid #999999;
+}
+
+button {
+    display: inline-block;
+    padding: 0.7rem 1.2rem;
+    margin-top: 1rem;
+    border: 1px solid #174a70;
+    background-color: #174a70;
+    color: white;
+}
+
+/* Success message is hidden by default */
+.success-message {
+    display: none;
+    padding: 1rem;
+    margin-top: 1rem;
+    border: 1px solid green;
+    color: green;
+}
+
+/* Add the show class to display the message */
+.success-message.show {
+    display: block;
+}
