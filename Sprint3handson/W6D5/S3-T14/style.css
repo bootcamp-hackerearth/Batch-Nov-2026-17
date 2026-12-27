@@ -1,0 +1,6 @@
+:root { font-family: Arial, sans-serif; --bg: #fff; --text: #202833; --surface: #f1f5f9; --accent: #174f86; --border: #cbd5e1; }
+html[data-theme="dark"] { --bg: #17212b; --text: #f3f6f9; --surface: #263544; --accent: #8ec5ff; --border: #536579; }
+* { box-sizing: border-box; } body { margin: 0; background: var(--bg); color: var(--text); font-family: Arial, sans-serif; line-height: 1.6; }
+.site-header { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; gap: 1rem; padding: 1rem 5vw; background: var(--surface); border-bottom: 1px solid var(--border); }
+.site-header h1 { margin: 0 auto 0 0; font-size: 1.4rem; } .badge { position: relative; top: -.35rem; padding: .2rem .5rem; border-radius: 1rem; background: #b42318; color: #fff; font-size: .8rem; }
+main { max-width: 60rem; margin: 2rem auto; padding: 0 1rem; } a, button { color: var(--accent); } a:hover, button:hover { text-decoration-thickness: 2px; } a:focus-visible, button:focus-visible { outline: 3px solid #e09f00; outline-offset: 3px; } button { padding: .55rem .8rem; border: 1px solid var(--border); border-radius: .3rem; background: var(--surface); cursor: pointer; transition: background-color .2s ease; } @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition-duration: .01ms !important; } }

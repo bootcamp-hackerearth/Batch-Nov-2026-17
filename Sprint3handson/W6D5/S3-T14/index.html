@@ -1,0 +1,43 @@
+
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Theme and Positioning</title>
+
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <header class="site-header">
+        <h1>Condition Monitor</h1>
+
+        <span class="badge">3 active alerts</span>
+
+        <button id="theme-toggle" type="button">
+            Toggle theme
+        </button>
+    </header>
+
+    <main>
+        <h2>Asset overview</h2>
+
+        <p>
+            Review current machine condition and sensor status.
+        </p>
+
+        <a href="#alerts">View alerts</a>
+
+        <button type="button">Acknowledge</button>
+
+        <section id="alerts">
+            <h2>Alerts</h2>
+            <p>Vibration threshold requires review.</p>
+        </section>
+    </main>
+
+    <script src="script.js"></script>
+
+</body>
+</html>
