@@ -1,0 +1,60 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+
+<section class="content-panel">
+
+    <div class="section-toolbar">
+
+        <div>
+            <h2>Maintenance work orders</h2>
+
+            <p>
+                Work orders created when an alert is confirmed.
+            </p>
+        </div>
+
+        <button
+            class="btn btn-outline-primary"
+            id="refresh-orders"
+            type="button"
+        >
+            Refresh
+        </button>
+
+    </div>
+
+    <div class="table-responsive">
+
+        <table class="table align-middle">
+
+            <caption class="visually-hidden">
+                Maintenance work orders
+            </caption>
+
+            <thead>
+                <tr>
+                    <th scope="col">Work order</th>
+                    <th scope="col">Alert</th>
+                    <th scope="col">Asset</th>
+                    <th scope="col">Priority</th>
+                    <th scope="col">Created</th>
+                    <th scope="col">Due by</th>
+                    <th scope="col">Status</th>
+                </tr>
+            </thead>
+
+            <tbody id="work-order-rows">
+                <tr>
+                    <td colspan="7">Loading work orders…</td>
+                </tr>
+            </tbody>
+
+        </table>
+
+    </div>
+
+</section>
+
+{% endblock %}

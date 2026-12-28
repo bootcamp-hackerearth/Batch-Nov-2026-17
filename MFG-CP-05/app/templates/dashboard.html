@@ -1,0 +1,117 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+
+<section class="hero-panel mb-4">
+
+    <div>
+        <p class="eyebrow">OPERATIONS AT A GLANCE</p>
+
+        <h2>Keep critical equipment reliable.</h2>
+
+        <p class="lead-copy">
+            Review asset condition, investigate alerts and coordinate
+            maintenance from one workspace.
+        </p>
+
+        <a class="btn btn-primary" href="/alerts">
+            Review open alerts
+        </a>
+    </div>
+
+    <div class="hero-mark" aria-hidden="true">
+        MFG<span>05</span>
+    </div>
+
+</section>
+
+<section class="row g-3" aria-label="Workspace sections">
+
+    <!-- Asset Management -->
+    <div class="col-12 col-md-6 col-xl-3">
+
+        <a class="overview-card" href="/assets">
+
+            <span class="card-kicker">01 / EQUIPMENT</span>
+
+            <h2>Assets</h2>
+
+            <p>
+                Latest vibration, temperature and current readings.
+            </p>
+
+            <span class="card-link">
+                View asset register →
+            </span>
+
+        </a>
+
+    </div>
+
+    <!-- Alert Management -->
+    <div class="col-12 col-md-6 col-xl-3">
+
+        <a class="overview-card" href="/alerts">
+
+            <span class="card-kicker">02 / DETECTION</span>
+
+            <h2>Alerts</h2>
+
+            <p>
+                Review threshold and trend alerts raised by the rule engine.
+            </p>
+
+            <span class="card-link">
+                Review alerts →
+            </span>
+
+        </a>
+
+    </div>
+
+    <!-- Work Order Management -->
+    <div class="col-12 col-md-6 col-xl-3">
+
+        <a class="overview-card" href="/work-orders">
+
+            <span class="card-kicker">03 / MAINTENANCE</span>
+
+            <h2>Work orders</h2>
+
+            <p>
+                Track maintenance work created from confirmed alerts.
+            </p>
+
+            <span class="card-link">
+                View work orders →
+            </span>
+
+        </a>
+
+    </div>
+
+    <!-- Sensor Health -->
+    <div class="col-12 col-md-6 col-xl-3">
+
+        <a class="overview-card" href="/health">
+
+            <span class="card-kicker">04 / TELEMETRY</span>
+
+            <h2>Sensor health</h2>
+
+            <p>
+                Check sensor freshness and asset health status.
+            </p>
+
+            <span class="card-link">
+                Check sensor health →
+            </span>
+
+        </a>
+
+    </div>
+
+</section>
+
+{% endblock %}

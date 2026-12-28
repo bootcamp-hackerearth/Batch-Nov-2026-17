@@ -1,0 +1,3 @@
+Flask-Migrate directory. Generate the initial migration after installing dependencies:
+flask --app run_api db migrate -m "initial schema"
+flask --app run_api db upgrade

@@ -1,0 +1,58 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+
+<section class="content-panel">
+
+    <div class="section-toolbar">
+
+        <div>
+            <h2>Sensor health</h2>
+
+            <p>
+                Sensor freshness and asset-level health from the monitoring API.
+            </p>
+        </div>
+
+        <button
+            class="btn btn-outline-primary"
+            id="refresh-health"
+            type="button"
+        >
+            Refresh
+        </button>
+
+    </div>
+
+    <div class="table-responsive">
+
+        <table class="table align-middle">
+
+            <caption class="visually-hidden">
+                Sensor health status
+            </caption>
+
+            <thead>
+                <tr>
+                    <th scope="col">Asset</th>
+                    <th scope="col">Sensor</th>
+                    <th scope="col">Indicator</th>
+                    <th scope="col">Last reading</th>
+                    <th scope="col">Status</th>
+                </tr>
+            </thead>
+
+            <tbody id="health-rows">
+                <tr>
+                    <td colspan="5">Loading sensor health…</td>
+                </tr>
+            </tbody>
+
+        </table>
+
+    </div>
+
+</section>
+
+{% endblock %}

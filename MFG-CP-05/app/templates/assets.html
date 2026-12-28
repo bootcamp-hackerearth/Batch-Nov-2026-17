@@ -1,0 +1,58 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+
+<section class="content-panel">
+
+    <div class="section-toolbar">
+
+        <div>
+            <h2>Asset register</h2>
+           
+        </div>
+
+        <button
+            class="btn btn-outline-primary"
+            id="refresh-assets"
+            type="button"
+        >
+            Refresh assets
+        </button>
+
+    </div>
+
+    <div class="table-responsive">
+
+        <table class="table align-middle">
+
+            <caption class="visually-hidden">
+                Assets and latest condition indicators
+            </caption>
+
+            <thead>
+                <tr>
+                    <th scope="col">Asset</th>
+                    <th scope="col">Class</th>
+                    <th scope="col">Criticality</th>
+                    <th scope="col">Zone</th>
+                    <th scope="col">Vibration RMS</th>
+                    <th scope="col">Temperature</th>
+                    <th scope="col">Current</th>
+                    <th scope="col">Health</th>
+                </tr>
+            </thead>
+
+            <tbody id="asset-rows">
+                <tr>
+                    <td colspan="8">Loading assets…</td>
+                </tr>
+            </tbody>
+
+        </table>
+
+    </div>
+
+</section>
+
+{% endblock %}

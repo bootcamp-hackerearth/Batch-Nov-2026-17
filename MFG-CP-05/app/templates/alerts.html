@@ -1,0 +1,62 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+
+<section class="content-panel">
+
+    <div class="section-toolbar">
+
+        <div>
+            <h2>Alert review</h2>
+            <p>Review open alerts and record a maintenance decision.</p>
+        </div>
+
+        <div class="filter-control">
+            <label for="alert-status" class="form-label">
+                Status
+            </label>
+
+            <select class="form-select" id="alert-status">
+                <option value="open" selected>Open</option>
+                <option value="confirmed">Confirmed</option>
+                <option value="false_alarm">False alarm</option>
+                <option value="all">All alerts</option>
+            </select>
+        </div>
+
+    </div>
+
+    <div class="table-responsive">
+
+        <table class="table align-middle">
+
+            <caption class="visually-hidden">
+                Condition monitoring alerts
+            </caption>
+
+            <thead>
+                <tr>
+                    <th scope="col">Alert</th>
+                    <th scope="col">Asset</th>
+                    <th scope="col">Indicator</th>
+                    <th scope="col">Type</th>
+                    <th scope="col">Raised at</th>
+                    <th scope="col">Status</th>
+                    <th scope="col">Review action</th>
+                </tr>
+            </thead>
+
+            <tbody id="alert-rows">
+                <tr>
+                    <td colspan="7">Loading alerts…</td>
+                </tr>
+            </tbody>
+
+        </table>
+
+    </div>
+
+</section>
+
+{% endblock %}
