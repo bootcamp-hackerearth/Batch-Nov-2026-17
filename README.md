@@ -61,6 +61,13 @@ and `/api/report/detection` in the browser. To start again: `python -m flask --a
 **Postman:** import `postman/condition-alerts.postman_collection.json` (32 requests) and run it.
 Run `clear-alerts` first for a clean start.
 
+## Web pages (Sprint 3)
+
+Start the API with `python -m flask --app main run`, then open http://127.0.0.1:5000/.
+The pages are `/assets`, `/alerts`, `/work-orders`, `/sensor-health` and `/detection-summary`.
+They are served by the same Flask app and read their data from the API with `fetch()`.
+Bootstrap 5 is loaded from a CDN, so the browser needs internet access.
+
 ## 3. Endpoints
 
 | Method and path | Success | Errors |

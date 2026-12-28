@@ -1,0 +1,44 @@
+:root {
+  --header-bg: #16324a;
+  --header-text: #ffffff;
+  --footer-bg: #eef1f4;
+  --border-colour: #c9d1d9;
+}
+
+.site-header {
+  background: var(--header-bg);
+  color: var(--header-text);
+}
+
+.site-name {
+  font-size: 1.25rem;
+  font-weight: 600;
+}
+
+.site-nav .nav-link {
+  color: var(--header-text);
+}
+
+.site-nav .nav-link[aria-current="page"] {
+  text-decoration: underline;
+  text-underline-offset: 0.4em;
+  font-weight: 600;
+}
+
+.site-nav .nav-link:focus-visible {
+  outline: 3px solid var(--header-text);
+}
+
+.skip-link {
+  padding: 0.5rem 1rem;
+}
+
+.site-footer {
+  background: var(--footer-bg);
+  border-top: 1px solid var(--border-colour);
+}
+
+.placeholder-note {
+  border: 1px dashed var(--border-colour);
+  padding: 1rem;
+}

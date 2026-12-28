@@ -34,9 +34,11 @@ def create_app(test_config=None):
     migrate.init_app(app, db)
 
     from app.crud import crud
+    from app.pages import pages
     from app.routes import api
     app.register_blueprint(api, url_prefix="/api")
     app.register_blueprint(crud, url_prefix="/api")          # asset create / read / update / delete
+    app.register_blueprint(pages)
     register_error_handlers(app)
     register_commands(app)
     return app
