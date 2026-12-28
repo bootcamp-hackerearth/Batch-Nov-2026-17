@@ -1,0 +1,92 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Flexbox Layout Lab</title>
+
+    <!-- External CSS -->
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <!-- Navigation Bar -->
+    <header class="navbar">
+
+        <strong>Asset Monitor</strong>
+
+        <nav aria-label="Main navigation">
+            <a href="#overview">Overview</a>
+            <a href="#assets">Assets</a>
+            <a href="#reports">Reports</a>
+        </nav>
+
+    </header>
+
+    <!-- Main Content -->
+    <main id="overview">
+
+        <h1>Asset Cards</h1>
+
+        <!-- Asset Cards Section -->
+        <section class="cards" id="assets">
+
+            <article class="card">
+                <h2>Motor M-100</h2>
+                <p>Healthy sensor readings</p>
+            </article>
+
+            <article class="card">
+                <h2>Pump P-200</h2>
+                <p>Temperature warning</p>
+            </article>
+
+            <article class="card">
+                <h2>Compressor C-300</h2>
+                <p>Inspection due</p>
+            </article>
+
+            <article class="card">
+                <h2>Fan F-400</h2>
+                <p>Healthy sensor readings</p>
+            </article>
+
+        </section>
+
+        <!-- Three Column Layout -->
+        <section id="reports">
+
+            <h2>Three-Column Layout</h2>
+
+            <div class="columns">
+
+                <article>
+                    <h3>Asset Summary</h3>
+                    <p>Overview of monitored assets.</p>
+                </article>
+
+                <article class="wide">
+                    <h3>Condition Monitoring Details</h3>
+                    <p>
+                        This middle card grows to twice
+                        the base share using Flexbox.
+                    </p>
+                </article>
+
+                <article>
+                    <h3>Recent Alerts</h3>
+                    <p>View recent maintenance alerts.</p>
+                </article>
+
+            </div>
+
+        </section>
+
+    </main>
+
+</body>
+</html>
