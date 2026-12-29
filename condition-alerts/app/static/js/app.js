@@ -60,7 +60,7 @@ async function loadAssets() {
             return `
                 <tr>
                     <td>${asset.asset_id}</td>
-                    <td>—</td>
+                    <td>${escapeAlertHTML(asset.name)}</td>
                     <td>
                         <span class="badge ${badgeClass}">
                             ${health.toUpperCase()}
@@ -133,6 +133,60 @@ document.addEventListener("DOMContentLoaded", () => {
             alertMessage.className = "message-area text-danger";
         }
     });
+            // Handle false alarm
+        alertTableBody.addEventListener("click", async (event) => {
+            const falseAlarmButton = event.target.closest(".false-alarm-btn");
+
+            if (!falseAlarmButton) return;
+
+            const alertId = falseAlarmButton.dataset.alertId;
+
+            const reason = window.prompt(
+                `Enter the reason for marking Alert ${alertId} as a false alarm:`
+            );
+
+            if (reason === null) return;
+
+            if (!reason.trim() || reason.trim().length > 200) {
+                alert("Reason must contain 1 to 200 characters.");
+                return;
+            }
+
+            const alertMessage = document.getElementById("alertMessage");
+
+            try {
+                const response = await fetch(
+                    `/api/alerts/${alertId}/false-alarm`,
+                    {
+                        method: "POST",
+                        headers: {
+                            "Content-Type": "application/json"
+                        },
+                        body: JSON.stringify({
+                            reason: reason.trim()
+                        })
+                    }
+                );
+
+                if (!response.ok) {
+                    throw new Error(`HTTP error: ${response.status}`);
+                }
+
+                alertMessage.textContent =
+                    `Alert ${alertId} marked as false alarm successfully.`;
+                alertMessage.className = "message-area text-success";
+
+                loadAlerts(alertStatusFilter?.value || "open");
+
+            } catch (error) {
+                console.error("False alarm error:", error);
+
+                alertMessage.textContent =
+                    "Unable to mark the alert as false alarm. Please try again.";
+                alertMessage.className = "message-area text-danger";
+            }
+        });
+
     }
 });
 
@@ -195,15 +249,24 @@ async function loadAlerts(status = "open") {
                         </span>
                     </td>
                     <td> ${
-                            alertStatus === "open"
-                                ? `<button
-                                        type="button"
-                                        class="btn btn-sm btn-primary confirm-alert-btn"
-                                        data-alert-id="${escapeAlertHTML(alert.alert_id)}">
-                                        Confirm
-                                   </button>`
-                                : "—"
-                        }</td>
+        alertStatus === "open"
+            ? `
+                <button
+                    type="button"
+                    class="btn btn-sm btn-primary confirm-alert-btn"
+                    data-alert-id="${escapeAlertHTML(alert.alert_id)}">
+                    Confirm
+                </button>
+
+                <button
+                    type="button"
+                    class="btn btn-sm btn-danger false-alarm-btn"
+                    data-alert-id="${escapeAlertHTML(alert.alert_id)}">
+                    False Alarm
+                </button>
+            `
+            : "—"
+    }</td>
                 </tr>
             `;
         }).join("");
