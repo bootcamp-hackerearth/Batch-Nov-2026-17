@@ -95,6 +95,44 @@ document.addEventListener("DOMContentLoaded", () => {
         alertStatusFilter?.addEventListener("change", () => {
             loadAlerts(alertStatusFilter.value);
         });
+
+            // Handle alert confirmation
+    alertTableBody.addEventListener("click", async (event) => {
+        const confirmButton = event.target.closest(".confirm-alert-btn");
+
+        if (!confirmButton) return;
+
+        const alertId = confirmButton.dataset.alertId;
+
+        const userConfirmed = window.confirm(
+            `Are you sure you want to confirm Alert ${alertId}?`
+        );
+
+        if (!userConfirmed) return;
+
+        const alertMessage = document.getElementById("alertMessage");
+
+        try {
+            const response = await fetch(`/api/alerts/${alertId}/confirm`, {
+                method: "POST"
+            });
+
+            if (!response.ok) {
+                throw new Error(`HTTP error: ${response.status}`);
+            }
+
+            alertMessage.textContent = `Alert ${alertId} confirmed successfully.`;
+            alertMessage.className = "message-area text-success";
+
+            loadAlerts(alertStatusFilter?.value || "open");
+
+        } catch (error) {
+            console.error("Alert confirmation error:", error);
+
+            alertMessage.textContent = "Unable to confirm the alert. Please try again.";
+            alertMessage.className = "message-area text-danger";
+        }
+    });
     }
 });
 
@@ -156,7 +194,16 @@ async function loadAlerts(status = "open") {
                             ${escapeAlertHTML(alertStatus.toUpperCase())}
                         </span>
                     </td>
-                    <td>—</td>
+                    <td> ${
+                            alertStatus === "open"
+                                ? `<button
+                                        type="button"
+                                        class="btn btn-sm btn-primary confirm-alert-btn"
+                                        data-alert-id="${escapeAlertHTML(alert.alert_id)}">
+                                        Confirm
+                                   </button>`
+                                : "—"
+                        }</td>
                 </tr>
             `;
         }).join("");
