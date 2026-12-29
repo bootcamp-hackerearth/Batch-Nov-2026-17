@@ -509,3 +509,23 @@ button:focus-visible {
     font-weight: 600;
     border-radius: 6px;
 }
+
+/* Alert status filter dropdown */
+#alertStatusFilter {
+    min-width: 150px;
+    height: 42px;
+    padding: 8px 36px 8px 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    background-color: #ffffff;
+    color: #202832;
+    font-size: 14px;
+    cursor: pointer;
+    appearance: auto;
+}
+
+#alertStatusFilter:focus {
+    border-color: var(--accent);
+    outline: 2px solid rgba(0, 166, 200, 0.15);
+}
+
