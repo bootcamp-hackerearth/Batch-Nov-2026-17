@@ -1,0 +1,898 @@
+{
+  "info": {
+    "name": "MFG-CP-05 | 02 - Supplemental CRUD",
+    "description": "Temporary DEMO asset only. CRUD asset, sensors and readings, then insert all three indicator cases and explicitly run the original rules. Confirm one new alert to demonstrate related work-order cleanup. The final DELETE removes only the demo asset and its associated data. Run folders in order on the dedicated demo database. Do not start a new demo when an abandoned temporary asset exists.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:5002"
+    },
+    {
+      "key": "demo_asset_id",
+      "value": ""
+    },
+    {
+      "key": "vib_id",
+      "value": ""
+    },
+    {
+      "key": "temp_id",
+      "value": ""
+    },
+    {
+      "key": "cur_id",
+      "value": ""
+    },
+    {
+      "key": "reading_id",
+      "value": ""
+    },
+    {
+      "key": "vibration_rms_alert_id",
+      "value": ""
+    },
+    {
+      "key": "temperature_alert_id",
+      "value": ""
+    },
+    {
+      "key": "current_alert_id",
+      "value": ""
+    },
+    {
+      "key": "before_assets",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "01 - Asset CRUD",
+      "description": "Capture the original asset list. Create, retrieve, update and protect the provided assets. The demo asset is deleted last.",
+      "item": [
+        {
+          "name": "Original assets - before demo (200)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/api/assets"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.collectionVariables.set(\"before_assets\", JSON.stringify(pm.response.json()));",
+                  "pm.test(\"Baseline captured\", () => pm.expect(pm.response.json()).to.not.equal(null));",
+                  "pm.test(\"Six official assets; no unfinished demo\", () => { pm.expect(pm.response.json()).to.have.lengthOf(6); pm.expect(pm.response.json().some(a=>a.asset_id.startsWith(\"DEMO-\"))).to.be.false; });",
+                  "if (!(pm.response.code === 200 && Array.isArray(pm.response.json()) && pm.response.json().length === 6 && !pm.response.json().some(a=>a.asset_id.startsWith(\"DEMO-\")))) { pm.execution.setNextRequest(null); }"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create demo asset (201)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/assets",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Demo pump\",\n  \"asset_class\": \"II\",\n  \"criticality\": \"A\",\n  \"zone\": \"Demo zone\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+                  "const body = pm.response.json();",
+                  "pm.test(\"Reserved demo ID\", () => pm.expect(body.asset_id).to.match(/^DEMO-/));",
+                  "pm.collectionVariables.set(\"demo_asset_id\", body.asset_id);",
+                  "if (!(pm.response.code === 201 && typeof body.asset_id === \"string\" && body.asset_id.startsWith(\"DEMO-\"))) { pm.execution.setNextRequest(null); }"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get demo asset (200)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/api/assets/{{demo_asset_id}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Demo asset returned\", () => pm.expect(pm.response.json().name).to.eql(\"Demo pump\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Update demo asset (200)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/assets/{{demo_asset_id}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Demo pump updated\",\n  \"zone\": \"Demo zone 2\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Asset updated\", () => pm.expect(pm.response.json().name).to.eql(\"Demo pump updated\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Reject deletion of A-101 (403)",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{base_url}}/api/assets/A-101"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 403\", () => pm.response.to.have.status(403));",
+                  "pm.test(\"Protected source record\", () => pm.expect(pm.response.json().error.field).to.eql(\"asset_id\"));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "02 - Sensor CRUD",
+      "description": "Create a vibration sensor, demonstrate a disposable sensor update and deletion, then register temperature and current.",
+      "item": [
+        {
+          "name": "Create vibration sensor (201)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/sensors",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"asset_id\": \"{{demo_asset_id}}\",\n  \"indicator\": \"vibration_rms\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+                  "const body = pm.response.json();",
+                  "pm.test(\"Indicator registered\", () => pm.expect(body.indicator).to.eql(\"vibration_rms\"));",
+                  "pm.collectionVariables.set(\"vib_id\", body.sensor_id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create disposable current sensor (201)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/sensors",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"asset_id\": \"{{demo_asset_id}}\",\n  \"indicator\": \"current\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+                  "const body = pm.response.json();",
+                  "pm.test(\"Indicator registered\", () => pm.expect(body.indicator).to.eql(\"current\"));",
+                  "pm.collectionVariables.set(\"temp_id\", body.sensor_id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get sensor by ID (200)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/api/sensors/{{temp_id}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Current sensor returned\", () => pm.expect(pm.response.json().indicator).to.eql(\"current\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Update sensor indicator (200)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/sensors/{{temp_id}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"indicator\": \"temperature\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Indicator and unit updated\", () => pm.expect(pm.response.json().indicator).to.eql(\"temperature\"));",
+                  "pm.test(\"Correct temperature unit\", () => pm.expect(pm.response.json().unit).to.eql(\"deg C\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Delete disposable sensor (200)",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{base_url}}/api/sensors/{{temp_id}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Sensor deleted\", () => pm.expect(pm.response.json().deleted.sensors).to.eql(1));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create temperature sensor (201)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/sensors",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"asset_id\": \"{{demo_asset_id}}\",\n  \"indicator\": \"temperature\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+                  "const body = pm.response.json();",
+                  "pm.test(\"Indicator registered\", () => pm.expect(body.indicator).to.eql(\"temperature\"));",
+                  "pm.collectionVariables.set(\"temp_id\", body.sensor_id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create current sensor (201)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/sensors",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"asset_id\": \"{{demo_asset_id}}\",\n  \"indicator\": \"current\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+                  "const body = pm.response.json();",
+                  "pm.test(\"Indicator registered\", () => pm.expect(body.indicator).to.eql(\"current\"));",
+                  "pm.collectionVariables.set(\"cur_id\", body.sensor_id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "List demo sensors (200)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/api/sensors?asset_id={{demo_asset_id}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Three indicators\", () => pm.expect(pm.response.json().map(x=>x.indicator).sort()).to.eql([\"current\",\"temperature\",\"vibration_rms\"]));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "03 - Reading CRUD",
+      "description": "Create, read, update, list and delete a sample reading; validate physical range and uniqueness.",
+      "item": [
+        {
+          "name": "Create sample reading (201)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/readings",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"sensor_id\": \"{{vib_id}}\",\n  \"reading_time\": \"2026-07-01T00:00:00\",\n  \"value\": 2\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+                  "const body=pm.response.json();",
+                  "pm.collectionVariables.set(\"reading_id\",body.reading_id);",
+                  "pm.test(\"Reading saved\",()=>pm.expect(body.value).to.eql(2));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get reading by ID (200)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/api/readings/{{reading_id}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Reading found\",()=>pm.expect(pm.response.json().value).to.eql(2));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Update reading (200)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/readings/{{reading_id}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"value\": 3\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Value updated\",()=>pm.expect(pm.response.json().value).to.eql(3));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "List sensor readings (200)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/api/readings?sensor_id={{vib_id}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Updated reading in list\",()=>pm.expect(pm.response.json()[0].value).to.eql(3));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Invalid value (422)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/readings",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"sensor_id\": \"{{vib_id}}\",\n  \"reading_time\": \"2026-07-01T00:10:00\",\n  \"value\": 101\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 422\", () => pm.response.to.have.status(422));",
+                  "pm.test(\"Consistent error response\", () => { const e = pm.response.json(); pm.expect(e).to.have.all.keys(\"error\"); pm.expect(e.error).to.have.all.keys(\"message\", \"field\"); pm.expect(e.error.message).to.be.a(\"string\").and.not.be.empty; pm.expect(e.error.field).to.eql(\"value\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Duplicate timestamp (409)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/readings",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"sensor_id\": \"{{vib_id}}\",\n  \"reading_time\": \"2026-07-01T00:00:00\",\n  \"value\": 4\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 409\", () => pm.response.to.have.status(409));",
+                  "pm.test(\"Consistent error response\", () => { const e = pm.response.json(); pm.expect(e).to.have.all.keys(\"error\"); pm.expect(e.error).to.have.all.keys(\"message\", \"field\"); pm.expect(e.error.message).to.be.a(\"string\").and.not.be.empty; pm.expect(e.error.field).to.eql(null); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Delete sample reading (204)",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{base_url}}/api/readings/{{reading_id}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 204\", () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "04 - Three-indicator demo",
+      "description": "Insert the three scenarios, prove no automatic rules, manually detect and review one alert.",
+      "item": [
+        {
+          "name": "Insert vibration threshold readings (201)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/readings",
+            "description": "Three 8 mm/s vibration readings exceed the class II limit of 7.1.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"sensor_id\": \"{{vib_id}}\",\n  \"readings\": [\n    {\n      \"reading_time\": \"2026-07-01T00:00:00\",\n      \"value\": 8\n    },\n    {\n      \"reading_time\": \"2026-07-01T00:10:00\",\n      \"value\": 8\n    },\n    {\n      \"reading_time\": \"2026-07-01T00:20:00\",\n      \"value\": 8\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+                  "pm.test(\"Stored 3 readings\",()=>pm.expect(pm.response.json().created).to.eql(3));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Insert temperature threshold readings (201)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/readings",
+            "description": "Three 90°C readings exceed the 85°C temperature limit.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"sensor_id\": \"{{temp_id}}\",\n  \"readings\": [\n    {\n      \"reading_time\": \"2026-07-01T00:00:00\",\n      \"value\": 90\n    },\n    {\n      \"reading_time\": \"2026-07-01T00:10:00\",\n      \"value\": 90\n    },\n    {\n      \"reading_time\": \"2026-07-01T00:20:00\",\n      \"value\": 90\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+                  "pm.test(\"Stored 3 readings\",()=>pm.expect(pm.response.json().created).to.eql(3));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Insert current trend readings (201)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/readings",
+            "description": "144 readings of 10 A followed by six readings of 14 A. Current has no fixed threshold. 14 > 1.3 × 10.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"sensor_id\": \"{{cur_id}}\",\n  \"readings\": [\n    {\n      \"reading_time\": \"2026-07-01T00:00:00\",\n      \"value\": 10\n    },\n    {\n      \"reading_time\": \"2026-07-01T00:10:00\",\n      \"value\": 10\n    },\n    {\n      \"reading_time\": \"2026-07-01T00:20:00\",\n      \"value\": 10\n    },\n    {\n      \"reading_time\": \"2026-07-01T00:30:00\",\n      \"value\": 10\n    },\n    {\n      \"reading_time\": \"2026-07-01T00:40:00\",\n      \"value\": 10\n    },\n    {\n      \"reading_time\": \"2026-07-01T00:50:00\",\n      \"value\": 10\n    },\n    {\n      \"reading_time\": \"2026-07-01T01:00:00\",\n      \"value\": 10\n    },\n    {\n      \"reading_time\": \"2026-07-01T01:10:00\",\n      \"value\": 10\n    },\n    {\n      \"reading_time\": \"2026-07-01T01:20:00\",\n      \"value\": 10\n    },\n    {\n      \"reading_time\": \"2026-07-01T01:30:00\",\n      \"value\": 10\n    },\n    {\n      \"reading_time\": \"2026-07-01T01:40:00\",\n      \"value\": 10\n    },\n    {\n      \"reading_time\": \"2026-07-01T01:50:00\",\n      \"value\": 10\n    },\n    {\n      \"reading_time\": \"2026-07-01T02:00:00\",\n      \"value\": 10\n    },\n    {\n      \"reading_time\": \"2026-07-01T02:10:00\",\n      \"value\": 10\n    },\n    {\n      \"reading_time\": \"2026-07-01T02:20:00\",\n      \"value\": 10\n    },\n    {\n      \"reading_time\": \"2026-07-01T02:30:00\",\n      \"value\": 10\n    },\n    {\n      \"reading_time\": \"2026-07-01T02:40:00\",\n      \"value\": 10\n    },\n    {\n      \"reading_time\": \"2026-07-01T02:50:00\",\n      \"value\": 10\n    },\n    {\n      \"reading_time\": \"2026-07-01T03:00:00\",\n      \"value\": 10\n    },\n    {\n      \"reading_time\": \"2026-07-01T03:10:00\",\n      \"value\": 10\n    },\n    {\n      \"reading_time\": \"2026-07-01T03:20:00\",\n      \"value\": 10\n    },\n    {\n      \"reading_time\": \"2026-07-01T03:30:00\",\n      \"value\": 10\n    },\n    {\n      \"reading_time\": \"2026-07-01T03:40:00\",\n      \"value\": 10\n    },\n    {\n      \"reading_time\": \"2026-07-01T03:50:00\",\n      \"value\": 10\n    },\n    {\n      \"reading_time\": \"2026-07-01T04:00:00\",\n      \"value\": 10\n    },\n    {\n      \"reading_time\": \"2026-07-01T04:10:00\",\n      \"value\": 10\n    },\n    {\n      \"reading_time\": \"2026-07-01T04:20:00\",\n      \"value\": 10\n    },\n    {\n      \"reading_time\": \"2026-07-01T04:30:00\",\n      \"value\": 10\n    },\n    {\n      \"reading_time\": \"2026-07-01T04:40:00\",\n      \"value\": 10\n    },\n    {\n      \"reading_time\": \"2026-07-01T04:50:00\",\n      \"value\": 10\n    },\n    {\n      \"reading_time\": \"2026-07-01T05:00:00\",\n      \"value\": 10\n    },\n    {\n      \"reading_time\": \"2026-07-01T05:10:00\",\n      \"value\": 10\n    },\n    {\n      \"reading_time\": \"2026-07-01T05:20:00\",\n      \"value\": 10\n    },\n    {\n      \"reading_time\": \"2026-07-01T05:30:00\",\n      \"value\": 10\n    },\n    {\n      \"reading_time\": \"2026-07-01T05:40:00\",\n      \"value\": 10\n    },\n    {\n      \"reading_time\": \"2026-07-01T05:50:00\",\n      \"value\": 10\n    },\n    {\n      \"reading_time\": \"2026-07-01T06:00:00\",\n      \"value\": 10\n    },\n    {\n      \"reading_time\": \"2026-07-01T06:10:00\",\n      \"value\": 10\n    },\n    {\n      \"reading_time\": \"2026-07-01T06:20:00\",\n      \"value\": 10\n    },\n    {\n      \"reading_time\": \"2026-07-01T06:30:00\",\n      \"value\": 10\n    },\n    {\n      \"reading_time\": \"2026-07-01T06:40:00\",\n      \"value\": 10\n    },\n    {\n      \"reading_time\": \"2026-07-01T06:50:00\",\n      \"value\": 10\n    },\n    {\n      \"reading_time\": \"2026-07-01T07:00:00\",\n      \"value\": 10\n    },\n    {\n      \"reading_time\": \"2026-07-01T07:10:00\",\n      \"value\": 10\n    },\n    {\n      \"reading_time\": \"2026-07-01T07:20:00\",\n      \"value\": 10\n    },\n    {\n      \"reading_time\": \"2026-07-01T07:30:00\",\n      \"value\": 10\n    },\n    {\n      \"reading_time\": \"2026-07-01T07:40:00\",\n      \"value\": 10\n    },\n    {\n      \"reading_time\": \"2026-07-01T07:50:00\",\n      \"value\": 10\n    },\n    {\n      \"reading_time\": \"2026-07-01T08:00:00\",\n      \"value\": 10\n    },\n    {\n      \"reading_time\": \"2026-07-01T08:10:00\",\n      \"value\": 10\n    },\n    {\n      \"reading_time\": \"2026-07-01T08:20:00\",\n      \"value\": 10\n    },\n    {\n      \"reading_time\": \"2026-07-01T08:30:00\",\n      \"value\": 10\n    },\n    {\n      \"reading_time\": \"2026-07-01T08:40:00\",\n      \"value\": 10\n    },\n    {\n      \"reading_time\": \"2026-07-01T08:50:00\",\n      \"value\": 10\n    },\n    {\n      \"reading_time\": \"2026-07-01T09:00:00\",\n      \"value\": 10\n    },\n    {\n      \"reading_time\": \"2026-07-01T09:10:00\",\n      \"value\": 10\n    },\n    {\n      \"reading_time\": \"2026-07-01T09:20:00\",\n      \"value\": 10\n    },\n    {\n      \"reading_time\": \"2026-07-01T09:30:00\",\n      \"value\": 10\n    },\n    {\n      \"reading_time\": \"2026-07-01T09:40:00\",\n      \"value\": 10\n    },\n    {\n      \"reading_time\": \"2026-07-01T09:50:00\",\n      \"value\": 10\n    },\n    {\n      \"reading_time\": \"2026-07-01T10:00:00\",\n      \"value\": 10\n    },\n    {\n      \"reading_time\": \"2026-07-01T10:10:00\",\n      \"value\": 10\n    },\n    {\n      \"reading_time\": \"2026-07-01T10:20:00\",\n      \"value\": 10\n    },\n    {\n      \"reading_time\": \"2026-07-01T10:30:00\",\n      \"value\": 10\n    },\n    {\n      \"reading_time\": \"2026-07-01T10:40:00\",\n      \"value\": 10\n    },\n    {\n      \"reading_time\": \"2026-07-01T10:50:00\",\n      \"value\": 10\n    },\n    {\n      \"reading_time\": \"2026-07-01T11:00:00\",\n      \"value\": 10\n    },\n    {\n      \"reading_time\": \"2026-07-01T11:10:00\",\n      \"value\": 10\n    },\n    {\n      \"reading_time\": \"2026-07-01T11:20:00\",\n      \"value\": 10\n    },\n    {\n      \"reading_time\": \"2026-07-01T11:30:00\",\n      \"value\": 10\n    },\n    {\n      \"reading_time\": \"2026-07-01T11:40:00\",\n      \"value\": 10\n    },\n    {\n      \"reading_time\": \"2026-07-01T11:50:00\",\n      \"value\": 10\n    },\n    {\n      \"reading_time\": \"2026-07-01T12:00:00\",\n      \"value\": 10\n    },\n    {\n      \"reading_time\": \"2026-07-01T12:10:00\",\n      \"value\": 10\n    },\n    {\n      \"reading_time\": \"2026-07-01T12:20:00\",\n      \"value\": 10\n    },\n    {\n      \"reading_time\": \"2026-07-01T12:30:00\",\n      \"value\": 10\n    },\n    {\n      \"reading_time\": \"2026-07-01T12:40:00\",\n      \"value\": 10\n    },\n    {\n      \"reading_time\": \"2026-07-01T12:50:00\",\n      \"value\": 10\n    },\n    {\n      \"reading_time\": \"2026-07-01T13:00:00\",\n      \"value\": 10\n    },\n    {\n      \"reading_time\": \"2026-07-01T13:10:00\",\n      \"value\": 10\n    },\n    {\n      \"reading_time\": \"2026-07-01T13:20:00\",\n      \"value\": 10\n    },\n    {\n      \"reading_time\": \"2026-07-01T13:30:00\",\n      \"value\": 10\n    },\n    {\n      \"reading_time\": \"2026-07-01T13:40:00\",\n      \"value\": 10\n    },\n    {\n      \"reading_time\": \"2026-07-01T13:50:00\",\n      \"value\": 10\n    },\n    {\n      \"reading_time\": \"2026-07-01T14:00:00\",\n      \"value\": 10\n    },\n    {\n      \"reading_time\": \"2026-07-01T14:10:00\",\n      \"value\": 10\n    },\n    {\n      \"reading_time\": \"2026-07-01T14:20:00\",\n      \"value\": 10\n    },\n    {\n      \"reading_time\": \"2026-07-01T14:30:00\",\n      \"value\": 10\n    },\n    {\n      \"reading_time\": \"2026-07-01T14:40:00\",\n      \"value\": 10\n    },\n    {\n      \"reading_time\": \"2026-07-01T14:50:00\",\n      \"value\": 10\n    },\n    {\n      \"reading_time\": \"2026-07-01T15:00:00\",\n      \"value\": 10\n    },\n    {\n      \"reading_time\": \"2026-07-01T15:10:00\",\n      \"value\": 10\n    },\n    {\n      \"reading_time\": \"2026-07-01T15:20:00\",\n      \"value\": 10\n    },\n    {\n      \"reading_time\": \"2026-07-01T15:30:00\",\n      \"value\": 10\n    },\n    {\n      \"reading_time\": \"2026-07-01T15:40:00\",\n      \"value\": 10\n    },\n    {\n      \"reading_time\": \"2026-07-01T15:50:00\",\n      \"value\": 10\n    },\n    {\n      \"reading_time\": \"2026-07-01T16:00:00\",\n      \"value\": 10\n    },\n    {\n      \"reading_time\": \"2026-07-01T16:10:00\",\n      \"value\": 10\n    },\n    {\n      \"reading_time\": \"2026-07-01T16:20:00\",\n      \"value\": 10\n    },\n    {\n      \"reading_time\": \"2026-07-01T16:30:00\",\n      \"value\": 10\n    },\n    {\n      \"reading_time\": \"2026-07-01T16:40:00\",\n      \"value\": 10\n    },\n    {\n      \"reading_time\": \"2026-07-01T16:50:00\",\n      \"value\": 10\n    },\n    {\n      \"reading_time\": \"2026-07-01T17:00:00\",\n      \"value\": 10\n    },\n    {\n      \"reading_time\": \"2026-07-01T17:10:00\",\n      \"value\": 10\n    },\n    {\n      \"reading_time\": \"2026-07-01T17:20:00\",\n      \"value\": 10\n    },\n    {\n      \"reading_time\": \"2026-07-01T17:30:00\",\n      \"value\": 10\n    },\n    {\n      \"reading_time\": \"2026-07-01T17:40:00\",\n      \"value\": 10\n    },\n    {\n      \"reading_time\": \"2026-07-01T17:50:00\",\n      \"value\": 10\n    },\n    {\n      \"reading_time\": \"2026-07-01T18:00:00\",\n      \"value\": 10\n    },\n    {\n      \"reading_time\": \"2026-07-01T18:10:00\",\n      \"value\": 10\n    },\n    {\n      \"reading_time\": \"2026-07-01T18:20:00\",\n      \"value\": 10\n    },\n    {\n      \"reading_time\": \"2026-07-01T18:30:00\",\n      \"value\": 10\n    },\n    {\n      \"reading_time\": \"2026-07-01T18:40:00\",\n      \"value\": 10\n    },\n    {\n      \"reading_time\": \"2026-07-01T18:50:00\",\n      \"value\": 10\n    },\n    {\n      \"reading_time\": \"2026-07-01T19:00:00\",\n      \"value\": 10\n    },\n    {\n      \"reading_time\": \"2026-07-01T19:10:00\",\n      \"value\": 10\n    },\n    {\n      \"reading_time\": \"2026-07-01T19:20:00\",\n      \"value\": 10\n    },\n    {\n      \"reading_time\": \"2026-07-01T19:30:00\",\n      \"value\": 10\n    },\n    {\n      \"reading_time\": \"2026-07-01T19:40:00\",\n      \"value\": 10\n    },\n    {\n      \"reading_time\": \"2026-07-01T19:50:00\",\n      \"value\": 10\n    },\n    {\n      \"reading_time\": \"2026-07-01T20:00:00\",\n      \"value\": 10\n    },\n    {\n      \"reading_time\": \"2026-07-01T20:10:00\",\n      \"value\": 10\n    },\n    {\n      \"reading_time\": \"2026-07-01T20:20:00\",\n      \"value\": 10\n    },\n    {\n      \"reading_time\": \"2026-07-01T20:30:00\",\n      \"value\": 10\n    },\n    {\n      \"reading_time\": \"2026-07-01T20:40:00\",\n      \"value\": 10\n    },\n    {\n      \"reading_time\": \"2026-07-01T20:50:00\",\n      \"value\": 10\n    },\n    {\n      \"reading_time\": \"2026-07-01T21:00:00\",\n      \"value\": 10\n    },\n    {\n      \"reading_time\": \"2026-07-01T21:10:00\",\n      \"value\": 10\n    },\n    {\n      \"reading_time\": \"2026-07-01T21:20:00\",\n      \"value\": 10\n    },\n    {\n      \"reading_time\": \"2026-07-01T21:30:00\",\n      \"value\": 10\n    },\n    {\n      \"reading_time\": \"2026-07-01T21:40:00\",\n      \"value\": 10\n    },\n    {\n      \"reading_time\": \"2026-07-01T21:50:00\",\n      \"value\": 10\n    },\n    {\n      \"reading_time\": \"2026-07-01T22:00:00\",\n      \"value\": 10\n    },\n    {\n      \"reading_time\": \"2026-07-01T22:10:00\",\n      \"value\": 10\n    },\n    {\n      \"reading_time\": \"2026-07-01T22:20:00\",\n      \"value\": 10\n    },\n    {\n      \"reading_time\": \"2026-07-01T22:30:00\",\n      \"value\": 10\n    },\n    {\n      \"reading_time\": \"2026-07-01T22:40:00\",\n      \"value\": 10\n    },\n    {\n      \"reading_time\": \"2026-07-01T22:50:00\",\n      \"value\": 10\n    },\n    {\n      \"reading_time\": \"2026-07-01T23:00:00\",\n      \"value\": 10\n    },\n    {\n      \"reading_time\": \"2026-07-01T23:10:00\",\n      \"value\": 10\n    },\n    {\n      \"reading_time\": \"2026-07-01T23:20:00\",\n      \"value\": 10\n    },\n    {\n      \"reading_time\": \"2026-07-01T23:30:00\",\n      \"value\": 10\n    },\n    {\n      \"reading_time\": \"2026-07-01T23:40:00\",\n      \"value\": 10\n    },\n    {\n      \"reading_time\": \"2026-07-01T23:50:00\",\n      \"value\": 10\n    },\n    {\n      \"reading_time\": \"2026-07-02T00:00:00\",\n      \"value\": 14\n    },\n    {\n      \"reading_time\": \"2026-07-02T00:10:00\",\n      \"value\": 14\n    },\n    {\n      \"reading_time\": \"2026-07-02T00:20:00\",\n      \"value\": 14\n    },\n    {\n      \"reading_time\": \"2026-07-02T00:30:00\",\n      \"value\": 14\n    },\n    {\n      \"reading_time\": \"2026-07-02T00:40:00\",\n      \"value\": 14\n    },\n    {\n      \"reading_time\": \"2026-07-02T00:50:00\",\n      \"value\": 14\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+                  "pm.test(\"Stored 150 readings\",()=>pm.expect(pm.response.json().created).to.eql(150));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Verify insertion creates no alerts (200)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/api/alerts?status=open"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const id=pm.collectionVariables.get(\"demo_asset_id\");",
+                  "pm.test(\"No demo alerts before manual run\",()=>pm.expect(pm.response.json().filter(x=>x.asset_id===id)).to.have.lengthOf(0));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Run rules manually (200)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/rules/run",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"from\": \"2026-07-01T00:00:00\",\n  \"to\": \"2026-07-02T00:50:00\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Exactly three alerts\",()=>pm.expect(pm.response.json()).to.eql({alerts_created:3,invalid_readings:0}));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Inspect three generated alerts (200)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/api/alerts?status=open"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const id=pm.collectionVariables.get(\"demo_asset_id\");",
+                  "const demo=pm.response.json().filter(x=>x.asset_id===id);",
+                  "pm.test(\"Three demo alerts\",()=>pm.expect(demo).to.have.lengthOf(3));",
+                  "const kinds=Object.fromEntries(demo.map(x=>[x.indicator,x.alert_type]));",
+                  "pm.test(\"Correct rule types\",()=>pm.expect(kinds).to.eql({vibration_rms:\"threshold\",temperature:\"threshold\",current:\"trend\"}));",
+                  "demo.forEach(x=>pm.collectionVariables.set(x.indicator+\"_alert_id\",x.alert_id));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create one demo work order (201)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{base_url}}/api/alerts/{{vibration_rms_alert_id}}/confirm"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+                  "pm.test(\"P1 order created\",()=>pm.expect(pm.response.json().priority).to.eql(\"P1\"));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "05 - Cleanup",
+      "description": "Delete the demo asset and its dependent data. Confirm the original asset list is restored.",
+      "item": [
+        {
+          "name": "Delete demo asset and dependent data (200)",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{base_url}}/api/assets/{{demo_asset_id}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Only demo data removed\",()=>pm.expect(pm.response.json().deleted).to.eql({assets:1,sensors:3,readings:156,alerts:3,work_orders:1}));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Verify original assets restored (200)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/api/assets"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Matches pre-demo snapshot\", () => pm.expect(pm.response.json()).to.eql(JSON.parse(pm.collectionVariables.get(\"before_assets\"))));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

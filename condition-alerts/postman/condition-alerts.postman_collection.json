@@ -1,0 +1,676 @@
+{
+  "info": {
+    "name": "MFG-CP-05 | 01 - Official TDD APIs",
+    "description": "The eight official TDD §14 API operations, arranged by endpoint in demo order. Run on a fresh dedicated official-data copy, with empty alert/work_order tables and default rules/health/CORS settings. Run all folders in order once. A repeated rules run and repeated confirmation/rejection demonstrate the required no-duplicate/final-state checks. The full T-01 to T-10 and other boundaries are covered by pytest.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:5002"
+    },
+    {
+      "key": "alert_id",
+      "value": ""
+    },
+    {
+      "key": "reject_id",
+      "value": ""
+    },
+    {
+      "key": "work_order_id",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "01 - POST /api/rules/run",
+      "description": "Threshold, trend, invalid reading counts and duplicate protection (F-02/F-03, T-03/T-04).",
+      "item": [
+        {
+          "name": "Run rules (200)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/rules/run",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"from\": \"2026-06-01T00:00:00\", \"to\": \"2026-06-30T10:00:00\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "[\"alert_id\",\"reject_id\",\"work_order_id\"].forEach(k => pm.collectionVariables.unset(k));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test(\"Three fresh alerts and two invalid readings\", () => pm.expect(body).to.eql({alerts_created:3,invalid_readings:2}));",
+                  "if (!(pm.response.code === 200 && body.alerts_created === 3 && body.invalid_readings === 2)) { pm.execution.setNextRequest(null); }"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Run again - no duplicates (200)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/rules/run",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"from\": \"2026-06-01T00:00:00\", \"to\": \"2026-06-30T10:00:00\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test(\"No duplicates\", () => pm.expect(body).to.eql({alerts_created:0,invalid_readings:2}));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Reversed date range (422)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/rules/run",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"from\": \"2026-06-30T10:00:00\",\n  \"to\": \"2026-06-01T00:00:00\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 422\", () => pm.response.to.have.status(422));",
+                  "pm.test(\"Consistent error response\", () => { const e = pm.response.json(); pm.expect(e).to.have.all.keys(\"error\"); pm.expect(e.error).to.have.all.keys(\"message\", \"field\"); pm.expect(e.error.message).to.be.a(\"string\").and.not.be.empty; pm.expect(e.error.field).to.eql(\"from\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Missing date fields (400)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/rules/run",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"Consistent error response\", () => { const e = pm.response.json(); pm.expect(e).to.have.all.keys(\"error\"); pm.expect(e.error).to.have.all.keys(\"message\", \"field\"); pm.expect(e.error.message).to.be.a(\"string\").and.not.be.empty; pm.expect(e.error.field).to.eql(\"from\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Invalid date format (400)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/rules/run",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"from\": \"not-a-date\",\n  \"to\": \"2026-06-30T10:00:00\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"Consistent error response\", () => { const e = pm.response.json(); pm.expect(e).to.have.all.keys(\"error\"); pm.expect(e.error).to.have.all.keys(\"message\", \"field\"); pm.expect(e.error.message).to.be.a(\"string\").and.not.be.empty; pm.expect(e.error.field).to.eql(\"from\"); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "02 - GET /api/assets",
+      "description": "Asset health and the configured allowed CORS origin (F-06).",
+      "item": [
+        {
+          "name": "Asset health (200)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "http://localhost:5001"
+              }
+            ],
+            "url": "{{base_url}}/api/assets"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test(\"Six assets; watch and silent correct\", () => { pm.expect(body.length).to.eql(6); const a=Object.fromEntries(body.map(x=>[x.asset_id,x.health])); pm.expect(a[\"A-101\"]).to.eql(\"watch\"); pm.expect(a[\"A-102\"]).to.eql(\"watch\"); pm.expect(a[\"A-202\"]).to.eql(\"silent\"); pm.expect(a[\"A-103\"]).to.eql(\"ok\"); });",
+                  "pm.test(\"Configured CORS origin allowed\", () => pm.expect(pm.response.headers.get(\"Access-Control-Allow-Origin\")).to.eql(\"http://localhost:5001\"));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "03 - GET /api/assets/{id}/readings",
+      "description": "Raw readings, invalid-reading exclusion and essential validation (F-01).",
+      "item": [
+        {
+          "name": "A-101 vibration readings (200)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/api/assets/A-101/readings?indicator=vibration_rms&from=2026-06-12T08:00:00&to=2026-06-12T08:30:00"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test(\"Real stored values\", () => pm.expect(body.map(x=>x.value)).to.eql([7.4,7.6,7.8,7.5]));",
+                  "pm.test(\"Ordered, inclusive range and response fields\", () => { const a=pm.response.json(); a.forEach(x=>pm.expect(x).to.have.all.keys(\"reading_time\",\"value\")); pm.expect(a.map(x=>x.reading_time)).to.eql([\"2026-06-12 08:00:00\",\"2026-06-12 08:10:00\",\"2026-06-12 08:20:00\",\"2026-06-12 08:30:00\"]); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Exclude invalid A-203 reading (200)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/api/assets/A-203/readings?indicator=vibration_rms&from=2026-06-18T12:00:00&to=2026-06-18T12:00:00"
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Negative value is excluded\", () => { pm.expect(pm.response.json()).to.eql([]); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Unknown asset (404)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/api/assets/unknown/readings"
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 404\", () => pm.response.to.have.status(404));",
+                  "pm.test(\"Consistent error response\", () => { const e = pm.response.json(); pm.expect(e).to.have.all.keys(\"error\"); pm.expect(e.error).to.have.all.keys(\"message\", \"field\"); pm.expect(e.error.message).to.be.a(\"string\").and.not.be.empty; pm.expect(e.error.field).to.eql(null); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Unknown indicator (400)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/api/assets/A-101/readings?indicator=invalid&from=2026-06-12T08:00:00&to=2026-06-12T08:30:00"
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"Consistent error response\", () => { const e = pm.response.json(); pm.expect(e).to.have.all.keys(\"error\"); pm.expect(e.error).to.have.all.keys(\"message\", \"field\"); pm.expect(e.error.message).to.be.a(\"string\").and.not.be.empty; pm.expect(e.error.field).to.eql(\"indicator\"); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "04 - GET /api/alerts",
+      "description": "List open alerts and capture real IDs for review (F-04).",
+      "item": [
+        {
+          "name": "List open alerts (200)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/api/alerts?status=open"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "const a=body.find(x=>x.asset_id===\"A-101\" && x.indicator===\"vibration_rms\"); const b=body.find(x=>x.asset_id===\"A-102\" && x.indicator===\"vibration_rms\");",
+                  "pm.test(\"Planted alert evidence\", () => { pm.expect(body.length).to.eql(3); pm.expect(a.alert_type).to.eql(\"threshold\"); pm.expect(a.first_reading_time).to.eql(\"2026-06-12 08:00:00\"); pm.expect(a.raised_at).to.eql(\"2026-06-12 08:20:00\"); pm.expect(b.alert_type).to.eql(\"trend\"); pm.expect(b.raised_at).to.eql(\"2026-06-27 14:20:00\"); });",
+                  "if(a && b){pm.collectionVariables.set(\"alert_id\",a.alert_id);pm.collectionVariables.set(\"reject_id\",b.alert_id);}",
+                  "pm.test(\"Independent A-201 trend\", () => { const c=body.find(x=>x.asset_id===\"A-201\"); pm.expect(c.alert_type).to.eql(\"trend\"); pm.expect(c.raised_at).to.eql(\"2026-06-28 22:20:00\"); pm.expect(body.every(x=>x.status===\"open\")).to.be.true; });",
+                  "if (!(pm.response.code === 200 && a && b && body.length === 3)) { pm.execution.setNextRequest(null); }"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Invalid alert status (400)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/api/alerts?status=unknown"
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"Consistent error response\", () => { const e = pm.response.json(); pm.expect(e).to.have.all.keys(\"error\"); pm.expect(e.error).to.have.all.keys(\"message\", \"field\"); pm.expect(e.error.message).to.be.a(\"string\").and.not.be.empty; pm.expect(e.error.field).to.eql(\"status\"); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "05 - POST /api/alerts/{id}/confirm",
+      "description": "Confirm alert and create exactly one P1 work order (T-08/T-09); inspect its persisted status.",
+      "item": [
+        {
+          "name": "Confirm A-101 - create work order (201)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{base_url}}/api/alerts/{{alert_id}}/confirm"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+                  "const body = pm.response.json();",
+                  "pm.test(\"P1 order\", () => {pm.expect(body.work_order_id).to.be.a(\"number\");pm.expect(body.priority).to.eql(\"P1\");pm.expect(body.due_by).to.be.a(\"string\");});",
+                  "pm.test(\"Response contract\", () => { pm.expect(pm.response.json()).to.have.all.keys(\"work_order_id\",\"priority\",\"due_by\"); });",
+                  "pm.test(\"Due time is UTC confirmation +24 hours\", () => { const due=Date.parse(body.due_by.replace(\" \",\"T\")+\"Z\"); pm.expect(due).to.be.closeTo(Date.now()+86400000,120000); });",
+                  "pm.collectionVariables.set(\"work_order_id\",body.work_order_id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Confirm again - conflict (409)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{base_url}}/api/alerts/{{alert_id}}/confirm"
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 409\", () => pm.response.to.have.status(409));",
+                  "pm.test(\"Consistent error response\", () => { const e = pm.response.json(); pm.expect(e).to.have.all.keys(\"error\"); pm.expect(e.error).to.have.all.keys(\"message\", \"field\"); pm.expect(e.error.message).to.be.a(\"string\").and.not.be.empty; pm.expect(e.error.field).to.eql(null); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Unknown alert (404)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{base_url}}/api/alerts/2147483647/confirm"
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 404\", () => pm.response.to.have.status(404));",
+                  "pm.test(\"Consistent error response\", () => { const e = pm.response.json(); pm.expect(e).to.have.all.keys(\"error\"); pm.expect(e.error).to.have.all.keys(\"message\", \"field\"); pm.expect(e.error.message).to.be.a(\"string\").and.not.be.empty; pm.expect(e.error.field).to.eql(null); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Verify confirmed alert and linked work order (200)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/api/alerts?status=confirmed"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test(\"One order linked\",()=>{pm.expect(body.length).to.eql(1);pm.expect(body[0].work_order_id).to.be.a(\"number\");});",
+                  "pm.test(\"Confirmed alert identity\", () => { pm.expect(String(body[0].alert_id)).to.eql(String(pm.collectionVariables.get(\"alert_id\"))); pm.expect(String(body[0].work_order_id)).to.eql(String(pm.collectionVariables.get(\"work_order_id\"))); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "06 - POST /api/alerts/{id}/false-alarm",
+      "description": "Validate the reason and reject a different open alert (F-04).",
+      "item": [
+        {
+          "name": "Blank reason (422)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/alerts/{{reject_id}}/false-alarm",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reason\": \" \"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 422\", () => pm.response.to.have.status(422));",
+                  "pm.test(\"Consistent error response\", () => { const e = pm.response.json(); pm.expect(e).to.have.all.keys(\"error\"); pm.expect(e.error).to.have.all.keys(\"message\", \"field\"); pm.expect(e.error.message).to.be.a(\"string\").and.not.be.empty; pm.expect(e.error.field).to.eql(\"reason\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Mark A-102 false alarm (200)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/alerts/{{reject_id}}/false-alarm",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"reason\": \"Postman demonstration\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test(\"False alarm state\", () => pm.expect(body.status).to.eql(\"false_alarm\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Reject again - conflict (409)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/alerts/{{reject_id}}/false-alarm",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reason\": \"Again\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 409\", () => pm.response.to.have.status(409));",
+                  "pm.test(\"Consistent error response\", () => { const e = pm.response.json(); pm.expect(e).to.have.all.keys(\"error\"); pm.expect(e.error).to.have.all.keys(\"message\", \"field\"); pm.expect(e.error.message).to.be.a(\"string\").and.not.be.empty; pm.expect(e.error.field).to.eql(null); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Verify false alarm and reason (200)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/api/alerts?status=false_alarm"
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Reviewed alert details\", () => { const x=pm.response.json(); pm.expect(x).to.have.lengthOf(1); pm.expect(String(x[0].alert_id)).to.eql(String(pm.collectionVariables.get(\"reject_id\"))); pm.expect(x[0].false_alarm_reason).to.eql(\"Postman demonstration\"); pm.expect(x[0].work_order_id).to.eql(null); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "07 - GET /api/health/sensors",
+      "description": "Silent sensor detection (T-07).",
+      "item": [
+        {
+          "name": "Sensor health (200)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/api/health/sensors"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test(\"18 sensors; A202 temperature silent\",()=>{pm.expect(body.length).to.eql(18);const s=body.find(x=>x.sensor_id===\"S-A202-TMP\");pm.expect(s.status).to.eql(\"silent\");pm.expect(s.last_reading_time).to.eql(\"2026-06-30 09:20:00\");});",
+                  "pm.test(\"Response contract\", () => { pm.response.json().forEach(x=>pm.expect(x).to.have.all.keys(\"sensor_id\",\"last_reading_time\",\"status\")); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "08 - GET /api/report/detection",
+      "description": "Compare summary with the provided dataset (F-07, T-10).",
+      "item": [
+        {
+          "name": "Detection summary (200)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/api/report/detection"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test(\"Official failure count and rate\",()=>{pm.expect(body.failures).to.eql(5);pm.expect(body.detected).to.eql(2);pm.expect(body.alerts_per_asset_per_week).to.be.closeTo(0.11898,0.000001);});",
+                  "pm.test(\"Exact response fields\", () => { pm.expect(pm.response.json()).to.have.all.keys(\"failures\",\"detected\",\"alerts_per_asset_per_week\"); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
