@@ -45,6 +45,7 @@ def assets_health(as_of: datetime, silent_minutes: int = 30) -> list[dict[str, s
     return [
         {
             "asset_id": a.asset_id,
+            "name": a.name,
             "health": (
                 "silent"
                 if a.asset_id in silent
