@@ -46,7 +46,7 @@
       body.innerHTML = alerts.length ? alerts.map(a => `<tr data-alert-id="${a.alert_id}">
         <th scope="row">#${a.alert_id}</th><td>${escapeHtml(a.asset_id)}</td><td>${escapeHtml(a.indicator)}</td>
         <td>${escapeHtml(a.alert_type)}</td><td>${escapeHtml(a.raised_at)}</td><td class="alert-status">${badge(a.status)}</td>
-        <td>${a.status === "open" ? `<div class="action-stack"><button class="btn btn-sm btn-primary" data-action="confirm" type="button">Confirm</button><label class="visually-hidden" for="reason-${a.alert_id}">False alarm reason for alert ${a.alert_id}</label><input class="form-control form-control-sm reason-input" id="reason-${a.alert_id}" maxlength="200" placeholder="Reason required"><button class="btn btn-sm btn-outline-danger" data-action="false-alarm" type="button">False alarm</button></div>` : `Work order: ${escapeHtml(a.work_order_id ?? "—")}`}</td>
+        <td>${a.status === "open" ? `<div class="action-stack"><button class="btn btn-sm btn-primary" data-action="confirm" type="button">Confirm</button><label class="visually-hidden" for="reason-${a.alert_id}">False alarm reason for alert ${a.alert_id}</label><input class="form-control form-control-sm reason-input" id="reason-${a.alert_id}" maxlength="200" placeholder="Reason required" required aria-required="true"><button class="btn btn-sm btn-outline-danger" data-action="false-alarm" type="button">False alarm</button></div>` : `Work order: ${escapeHtml(a.work_order_id ?? "—")}`}</td>
       </tr>`).join("") : '<tr><td colspan="7">No alerts for this status.</td></tr>';
     } catch (e) { body.innerHTML = `<tr><td colspan="7">${escapeHtml(e.message)}</td></tr>`; }
   }
@@ -75,6 +75,55 @@
       }
     } catch (e) { message(e.message, "danger"); button.disabled = false; }
   });
+
+  async function loadDashboardAssets() {
+    const ok = $("#count-ok");
+    if (!ok) return;
+    const messageBox = $("#dashboard-assets-message");
+    try {
+      const assets = await api("/api/assets");
+      const counts = { ok: 0, watch: 0, silent: 0 };
+      assets.forEach((asset) => {
+        const status = String(asset.health || "silent").trim().toLowerCase().replaceAll("-", "_");
+        if (status === "ok" || status === "healthy") counts.ok += 1;
+        else if (status === "watch") counts.watch += 1;
+        else if (status === "silent") counts.silent += 1;
+      });
+      $("#count-ok").textContent = counts.ok;
+      $("#count-watch").textContent = counts.watch;
+      $("#count-silent").textContent = counts.silent;
+      if (messageBox) messageBox.textContent = assets.length ? `${assets.length} assets loaded.` : "No assets were returned by the API.";
+    } catch (error) {
+      if (messageBox) messageBox.textContent = `Unable to load asset health: ${error.message}`;
+      ["#count-ok", "#count-watch", "#count-silent"].forEach((selector) => { $(selector).textContent = "—"; });
+    }
+  }
+
+  async function loadDetectionSummary() {
+    const detected = $("#detected-failures");
+    if (!detected) return;
+    const rows = $("#weekly-detection-rows");
+    const messageBox = $("#detection-message");
+    try {
+      const summary = await api("/api/report/detection");
+      $("#detected-failures").textContent = summary.detected_failures ?? summary.detected ?? 0;
+      $("#total-failures").textContent = summary.total_failures ?? summary.failures ?? 0;
+      $("#alerts-per-asset-week").textContent = summary.alerts_per_asset_per_week ?? 0;
+      const weekly = Array.isArray(summary.weekly_breakdown) ? summary.weekly_breakdown : [];
+      rows.innerHTML = weekly.length
+        ? weekly.map((item) => `<tr><th scope="row">${escapeHtml(item.asset_id)}</th><td>${escapeHtml(item.week)}</td><td>${escapeHtml(item.count)}</td></tr>`).join("")
+        : '<tr><td colspan="3">No weekly alert data available.</td></tr>';
+      if (messageBox) messageBox.textContent = "Detection summary loaded successfully.";
+    } catch (error) {
+      rows.innerHTML = `<tr><td colspan="3">${escapeHtml(error.message)}</td></tr>`;
+      if (messageBox) messageBox.textContent = `Unable to load detection summary: ${error.message}`;
+      ["#detected-failures", "#total-failures", "#alerts-per-asset-week"].forEach((selector) => { $(selector).textContent = "—"; });
+    }
+  }
+
+  async function loadDashboard() {
+    await Promise.all([loadDashboardAssets(), loadDetectionSummary()]);
+  }
 
   async function loadOrders() {
     const body = $("#work-order-rows"); if (!body) return;
@@ -112,5 +161,7 @@
   $("#alert-status")?.addEventListener("change", loadAlerts);
   $("#refresh-orders")?.addEventListener("click", loadOrders);
   $("#refresh-health")?.addEventListener("click", loadHealth);
+  $("#refresh-dashboard")?.addEventListener("click", loadDashboard);
+  loadDashboard();
   loadAssets(); loadAlerts(); loadOrders(); loadHealth();
 })();

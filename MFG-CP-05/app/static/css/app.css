@@ -579,3 +579,80 @@ h1 {
         transition: none !important;
     }
 }
+
+/* ========================================
+   Sprint 3 W7D2 - Dashboard health grid
+======================================== */
+
+.health-card-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1rem;
+}
+
+.health-summary-card {
+    display: flex;
+    flex-direction: column;
+    gap: .35rem;
+    min-width: 0;
+    padding: 1.25rem;
+    border: 1px solid var(--line);
+    border-radius: .9rem;
+    background: var(--surface);
+}
+
+.health-summary-label,
+.detection-metric span {
+    color: var(--muted);
+    font-size: .88rem;
+    font-weight: 600;
+}
+
+.health-summary-count {
+    font: 700 2.25rem var(--font-heading);
+    line-height: 1.2;
+}
+
+.health-summary-note {
+    color: var(--muted);
+    font-size: .8rem;
+}
+
+.health-summary-ok { border-top: 4px solid var(--success-ink); }
+.health-summary-watch { border-top: 4px solid var(--warning-ink); }
+.health-summary-silent { border-top: 4px solid var(--danger-ink); }
+
+.detection-metrics {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1rem;
+}
+
+.detection-metric {
+    display: flex;
+    flex-direction: column;
+    gap: .4rem;
+    padding: 1rem;
+    border-radius: .75rem;
+    background: var(--canvas);
+}
+
+.detection-metric strong {
+    color: var(--ink);
+    font: 700 1.65rem var(--font-heading);
+}
+
+.dashboard-inline-message {
+    min-height: 1.25rem;
+    margin: .65rem 0 0;
+    color: var(--muted);
+    font-size: .82rem;
+}
+
+@media (max-width: 767.98px) {
+    .health-card-grid,
+    .detection-metrics {
+        grid-template-columns: 1fr;
+    }
+}
+
