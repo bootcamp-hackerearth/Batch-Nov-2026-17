@@ -315,6 +315,13 @@ a:hover {
     border-color: var(--accent-hover);
 }
 
+button.btn.btn-primary.confirm-alert-btn:active {
+    color: #ffffff;
+    background-color: var(--accent-hover);
+    border-color: var(--accent-hover);
+    box-shadow: none;
+}
+
 .btn-outline-primary {
     color: var(--accent-hover);
     border-color: var(--accent);
