@@ -1,0 +1,55 @@
+
+{% extends "base.html" %}
+
+{% block title %}Detection Summary | Condition Monitoring{% endblock %}
+
+{% block content %}
+<div class="page-heading">
+    <h1>Detection Summary</h1>
+    <p>Review equipment failure detection and alert statistics.</p>
+</div>
+
+<div class="content-card">
+    <div class="content-card-title">Detection Report</div>
+
+    <div id="detectionSummary">
+        <div class="row g-3">
+            <div class="col-md-6">
+                <div class="content-card h-100">
+                    <p class="text-secondary mb-2">Detected Failures</p>
+                    <h2 id="detectedFailures">--</h2>
+                </div>
+            </div>
+
+            <div class="col-md-6">
+                <div class="content-card h-100">
+                    <p class="text-secondary mb-2">Detection Count</p>
+                    <h2 id="detectedCount">--</h2>
+                </div>
+            </div>
+        </div>
+
+        <div class="content-card mt-4">
+            <h3 class="content-card-title">Alerts Per Asset Per Week</h3>
+
+            <div class="table-responsive">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Asset ID</th>
+                            <th>Alerts Per Week</th>
+                        </tr>
+                    </thead>
+                    <tbody id="detectionTableBody">
+                        <tr>
+                            <td colspan="2" class="empty-state">
+                                Detection report data will be loaded here.
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

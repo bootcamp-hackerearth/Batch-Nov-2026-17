@@ -1,0 +1,38 @@
+
+{% extends "base.html" %}
+
+{% block title %}Work Orders | Condition Monitoring{% endblock %}
+
+{% block content %}
+<div class="page-heading">
+    <h1>Maintenance Work Orders</h1>
+    <p>View and track maintenance activities generated from confirmed alerts.</p>
+</div>
+
+<div class="content-card">
+    <div class="content-card-title">Work Order List</div>
+
+    <div class="table-responsive">
+        <table class="table" id="workOrdersTable">
+            <thead>
+                <tr>
+                    <th>Work Order ID</th>
+                    <th>Alert ID</th>
+                    <th>Asset ID</th>
+                    <th>Priority</th>
+                    <th>Created At</th>
+                    <th>Due By</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody id="workOrdersTableBody">
+                <tr>
+                    <td colspan="7" class="empty-state">
+                        Work order data will be loaded here.
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

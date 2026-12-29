@@ -3,7 +3,7 @@ import os
 from typing import Any
 
 from dotenv import load_dotenv
-from flask import Flask, Response
+from flask import Flask, Response, render_template,redirect
 from flask_cors import CORS
 from flask_migrate import Migrate
 from sqlalchemy.exc import SQLAlchemyError
@@ -75,5 +75,32 @@ def create_app(test_config: dict[str, Any] | None = None) -> Flask:
         db.session.rollback()
         app.logger.exception("Unexpected application error")
         return error_json("Internal server error"), 500
+
+    
+        # Frontend page routes
+
+    @app.get("/")
+    def home():
+        return redirect("/assets")
+
+    @app.get("/assets")
+    def assets_page():
+        return render_template("assets.html")
+
+    @app.get("/alerts")
+    def alerts_page():
+        return render_template("alerts.html")
+
+    @app.get("/work-orders")
+    def work_orders_page():
+        return render_template("work_orders.html")
+
+    @app.get("/sensor-health")
+    def sensor_health_page():
+        return render_template("sensor_health.html")
+
+    @app.get("/detection-summary")
+    def detection_summary_page():
+        return render_template("detection_summary.html")
 
     return app
