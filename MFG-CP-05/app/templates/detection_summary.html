@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="content-panel mb-4" aria-labelledby="detection-summary-heading">
+    <div class="section-toolbar">
+        <div>
+            <h2 id="detection-summary-heading">Detection summary</h2>
+            <p>Failure detection and weekly alert frequency from the reporting API.</p>
+        </div>
+        <button class="btn btn-outline-primary" id="refresh-detection-summary" type="button">Refresh summary</button>
+    </div>
+
+    <div class="detection-metrics" aria-live="polite">
+        <div class="detection-metric">
+            <span>Detected failures</span>
+            <strong id="detected-failures">—</strong>
+        </div>
+        <div class="detection-metric">
+            <span>Total failures</span>
+            <strong id="total-failures">—</strong>
+        </div>
+        <div class="detection-metric">
+            <span>Alerts per asset / week</span>
+            <strong id="alerts-per-asset-week">—</strong>
+        </div>
+    </div>
+</section>
+
+<section class="content-panel" aria-labelledby="weekly-alert-heading">
+    <h2 id="weekly-alert-heading">Weekly alerts by asset</h2>
+    <div class="table-responsive">
+        <table class="table table-sm align-middle">
+            <caption class="visually-hidden">Weekly alert counts grouped by asset</caption>
+            <thead>
+                <tr><th scope="col">Asset</th><th scope="col">Week</th><th scope="col">Alerts</th></tr>
+            </thead>
+            <tbody id="weekly-detection-rows">
+                <tr><td colspan="3">Loading detection summary…</td></tr>
+            </tbody>
+        </table>
+    </div>
+    <p id="detection-message" class="dashboard-inline-message" role="status" aria-live="polite"></p>
+</section>
+{% endblock %}
