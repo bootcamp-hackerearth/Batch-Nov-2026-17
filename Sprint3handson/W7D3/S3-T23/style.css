@@ -1,0 +1,213 @@
+
+/* =================================
+   1. GENERAL STYLES
+================================= */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background-color: #f4f6f9;
+    color: #333;
+    overflow-x: hidden;
+}
+
+/* =================================
+   2. MOBILE FIRST DESIGN
+   Default: 375px
+================================= */
+
+.dashboard {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+}
+
+/* Sidebar */
+
+.sidebar {
+    width: 100%;
+    background-color: #1e293b;
+    color: white;
+    padding: 20px;
+}
+
+.logo {
+    font-size: 22px;
+    margin-bottom: 20px;
+}
+
+.sidebar nav {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.sidebar nav a {
+    color: white;
+    text-decoration: none;
+    padding: 12px;
+    border-radius: 5px;
+}
+
+.sidebar nav a:hover,
+.sidebar nav a.active {
+    background-color: #334155;
+}
+
+/* Main Content */
+
+.main-content {
+    width: 100%;
+    padding: 20px;
+    min-width: 0;
+}
+
+.header {
+    margin-bottom: 25px;
+}
+
+.header h1 {
+    font-size: 24px;
+    margin-bottom: 8px;
+}
+
+.header p {
+    color: #777;
+}
+
+/* Dashboard Cards */
+
+.card-container {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 15px;
+}
+
+.card {
+    background-color: white;
+    padding: 20px;
+    border-radius: 8px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+}
+
+.card h3 {
+    font-size: 16px;
+    color: #666;
+}
+
+.number {
+    font-size: 28px;
+    font-weight: bold;
+    margin-top: 15px;
+    color: #2563eb;
+}
+
+/* Recent Activity */
+
+.activity {
+    background-color: white;
+    padding: 20px;
+    margin-top: 25px;
+    border-radius: 8px;
+}
+
+.activity h2 {
+    margin-bottom: 15px;
+    font-size: 20px;
+}
+
+.activity p {
+    padding: 12px 0;
+    border-bottom: 1px solid #eee;
+    overflow-wrap: anywhere;
+}
+
+/* =================================
+   3. TABLET BREAKPOINT
+   768px and above
+================================= */
+
+@media (min-width: 768px) {
+
+    .sidebar {
+        padding: 25px;
+    }
+
+    .sidebar nav {
+        flex-direction: row;
+        flex-wrap: wrap;
+    }
+
+    .main-content {
+        padding: 30px;
+    }
+
+    .card-container {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .header h1 {
+        font-size: 28px;
+    }
+}
+
+/* =================================
+   4. DESKTOP BREAKPOINT
+   1024px and above
+================================= */
+
+@media (min-width: 1024px) {
+
+    .dashboard {
+        flex-direction: row;
+    }
+
+    .sidebar {
+        width: 250px;
+        min-width: 250px;
+        min-height: 100vh;
+    }
+
+    .sidebar nav {
+        flex-direction: column;
+    }
+
+    .main-content {
+        flex: 1;
+        padding: 35px;
+    }
+
+    .card-container {
+        grid-template-columns: repeat(3, 1fr);
+    }
+}
+
+/* =================================
+   5. LARGE DESKTOP
+   1280px and above
+================================= */
+
+@media (min-width: 1280px) {
+
+    .sidebar {
+        width: 270px;
+        min-width: 270px;
+    }
+
+    .main-content {
+        padding: 40px;
+    }
+
+    .card-container {
+        grid-template-columns: repeat(4, 1fr);
+    }
+
+    .header h1 {
+        font-size: 32px;
+    }
+}
