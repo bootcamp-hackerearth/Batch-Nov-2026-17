@@ -373,3 +373,81 @@ async function loadDashboardDetection() {
         document.getElementById("failuresCount").textContent = "Unavailable";
     }
 }
+
+
+// Load Sensor Health data from the backend API
+document.addEventListener("DOMContentLoaded", () => {
+    const sensorHealthTableBody = document.getElementById(
+        "sensorHealthTableBody"
+    );
+
+    if (sensorHealthTableBody) {
+        loadSensorHealth();
+    }
+});
+
+async function loadSensorHealth() {
+    const tableBody = document.getElementById("sensorHealthTableBody");
+
+    tableBody.innerHTML = `
+        <tr>
+            <td colspan="3" class="text-center">
+                Loading sensor health data...
+            </td>
+        </tr>
+    `;
+
+    try {
+        const response = await fetch("/api/health/sensors");
+
+        if (!response.ok) {
+            throw new Error(`HTTP error: ${response.status}`);
+        }
+
+        const sensors = await response.json();
+
+        if (!sensors.length) {
+            tableBody.innerHTML = `
+                <tr>
+                    <td colspan="3" class="text-center">
+                        No sensor health data found.
+                    </td>
+                </tr>
+            `;
+            return;
+        }
+
+        tableBody.innerHTML = sensors.map((sensor) => {
+            const status = sensor.status.toLowerCase();
+
+            const badgeClass = {
+                ok: "bg-success",
+                watch: "bg-warning text-dark",
+                silent: "bg-danger"
+            }[status] || "bg-secondary";
+
+            return `
+                <tr>
+                    <td>${escapeAlertHTML(sensor.sensor_id)}</td>
+                    <td>${escapeAlertHTML(sensor.last_reading_time)}</td>
+                    <td>
+                        <span class="badge ${badgeClass}">
+                            ${escapeAlertHTML(status.toUpperCase())}
+                        </span>
+                    </td>
+                </tr>
+            `;
+        }).join("");
+
+    } catch (error) {
+        console.error("Sensor health loading error:", error);
+
+        tableBody.innerHTML = `
+            <tr>
+                <td colspan="3" class="text-danger text-center">
+                    Unable to load sensor health data.
+                </td>
+            </tr>
+        `;
+    }
+}
