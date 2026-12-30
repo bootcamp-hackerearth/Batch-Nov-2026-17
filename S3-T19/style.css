@@ -1,0 +1,86 @@
+* {
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background-color: #f4f4f4;
+    margin: 20px;
+    color: #333;
+}
+
+h1 {
+    text-align: center;
+}
+
+section {
+    margin-bottom: 30px;
+}
+
+.three-column {
+    display: grid;
+    grid-template-columns: 1fr 2fr 1fr;
+    gap: 10px;
+}
+
+.box {
+    background-color: lightblue;
+    padding: 20px 10px;
+    text-align: center;
+    border: 1px solid steelblue;
+    min-width: 0;
+}
+
+.dashboard {
+    display: grid;
+    grid-template-columns: 1fr 3fr;
+    grid-template-areas:
+        "header header"
+        "sidebar main"
+        "footer footer";
+    gap: 10px;
+}
+
+.header {
+    grid-area: header;
+    background-color: steelblue;
+    color: white;
+    padding: 20px;
+    text-align: center;
+}
+
+.sidebar {
+    grid-area: sidebar;
+    background-color: #dddddd;
+    padding: 15px;
+    min-width: 0;
+    overflow-wrap: break-word;
+}
+
+.content {
+    grid-area: main;
+    background-color: white;
+    padding: 20px;
+    min-width: 0;
+}
+
+.footer {
+    grid-area: footer;
+    background-color: steelblue;
+    color: white;
+    text-align: center;
+    padding: 15px;
+}
+
+.gallery {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 15px;
+}
+
+.gallery img {
+    width: 100%;
+    height: 180px;
+    object-fit: cover;
+    border-radius: 5px;
+}
