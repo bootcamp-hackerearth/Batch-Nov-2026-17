@@ -293,3 +293,83 @@ function escapeAlertHTML(value) {
         "'": "&#39;"
     })[character]);
 }
+
+
+// Load Dashboard data
+document.addEventListener("DOMContentLoaded", () => {
+    const dashboard = document.getElementById("okAssetsCount");
+
+    if (dashboard) {
+        loadDashboardAssets();
+        loadDashboardDetection();
+    }
+});
+
+// Load Dashboard asset health counts
+async function loadDashboardAssets() {
+    try {
+        const response = await fetch("/api/assets");
+
+        if (!response.ok) {
+            throw new Error(`HTTP error: ${response.status}`);
+        }
+
+        const assets = await response.json();
+
+        let okCount = 0;
+        let watchCount = 0;
+        let silentCount = 0;
+
+        assets.forEach((asset) => {
+            const health = asset.health.toLowerCase();
+
+            if (health === "ok") {
+                okCount++;
+            } else if (health === "watch") {
+                watchCount++;
+            } else if (health === "silent") {
+                silentCount++;
+            }
+        });
+
+        document.getElementById("okAssetsCount").textContent = okCount;
+        document.getElementById("watchAssetsCount").textContent = watchCount;
+        document.getElementById("silentAssetsCount").textContent = silentCount;
+
+    } catch (error) {
+        console.error("Dashboard asset loading error:", error);
+
+        document.getElementById("okAssetsCount").textContent = "Unavailable";
+        document.getElementById("watchAssetsCount").textContent = "Unavailable";
+        document.getElementById("silentAssetsCount").textContent = "Unavailable";
+    }
+}
+
+// Load Dashboard detection summary
+async function loadDashboardDetection() {
+    try {
+        const response = await fetch("/api/report/detection");
+
+        if (!response.ok) {
+            throw new Error(`HTTP error: ${response.status}`);
+        }
+
+        const data = await response.json();
+
+        document.getElementById("alertsPerAsset").textContent =
+            Number(data.alerts_per_asset_per_week).toFixed(5);
+
+        document.getElementById("detectedCount").textContent =
+            data.detected;
+
+        document.getElementById("failuresCount").textContent =
+            data.failures;
+
+    } catch (error) {
+        console.error("Dashboard detection loading error:", error);
+
+        document.getElementById("alertsPerAsset").textContent = "Unavailable";
+        document.getElementById("detectedCount").textContent = "Unavailable";
+        document.getElementById("failuresCount").textContent = "Unavailable";
+    }
+}

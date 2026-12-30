@@ -81,7 +81,7 @@ def create_app(test_config: dict[str, Any] | None = None) -> Flask:
 
     @app.get("/")
     def home():
-        return redirect("/assets")
+        return render_template("dashboard.html")
 
     @app.get("/assets")
     def assets_page():

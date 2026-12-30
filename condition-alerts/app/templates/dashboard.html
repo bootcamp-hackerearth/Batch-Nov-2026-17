@@ -1,0 +1,145 @@
+
+{% extends "base.html" %}
+
+{% block title %}Dashboard | Condition Monitoring{% endblock %}
+
+{% block content %}
+
+<!-- Dashboard Hero Section -->
+<section class="dashboard-hero mb-4">
+    <div class="hero-content">
+        <span class="hero-label">OPERATIONS AT A GLANCE</span>
+        <h1>Keep critical equipment reliable.</h1>
+        <p>
+            Monitor asset health, review alerts and ensure
+            smooth operations from one workspace.
+        </p>
+        <a href="/alerts" class="btn btn-info">
+            Review Open Alerts →
+        </a>
+    </div>
+</section>
+
+<!-- Asset Health Cards -->
+<section class="mb-4">
+    <div class="row g-3">
+
+        <div class="col-md-4">
+            <div class="content-card dashboard-health-card ok-card">
+                <div class="content-card-title">OK Assets</div>
+                <h2 id="okAssetsCount">--</h2>
+                <p>Operating normally</p>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="content-card dashboard-health-card watch-card">
+                <div class="content-card-title">WATCH Assets</div>
+                <h2 id="watchAssetsCount">--</h2>
+                <p>Require attention</p>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="content-card dashboard-health-card silent-card">
+                <div class="content-card-title">SILENT Assets</div>
+                <h2 id="silentAssetsCount">--</h2>
+                <p>No recent sensor readings</p>
+            </div>
+        </div>
+
+    </div>
+</section>
+
+<!-- Detection Summary -->
+<section class="content-card dashboard-detection mb-4">
+
+    <div class="dashboard-section-heading">
+        <h2>Detection Summary</h2>        
+    </div>
+
+    <div class="row g-3">
+
+        <div class="col-md-4">
+            <div class="detection-metric">
+                <p>Detected Failures</p>
+                <h2 id="detectedCount">--</h2>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="detection-metric">
+                <p>Total Failures</p>
+                <h2 id="failuresCount">--</h2>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="detection-metric">
+                <p>Alerts per Asset / Week</p>
+                <h2 id="alertsPerAsset">--</h2>
+            </div>
+        </div>
+
+    </div>
+
+</section>
+
+
+
+
+
+<!-- Quick Navigation -->
+<section class="content-card dashboard-quick-navigation mb-4">
+
+    <h2 class="mb-4">Quick Navigation</h2>
+
+    <div class="row g-3">
+
+        <div class="col-md-6 col-xl-3">
+            <div class="quick-nav-card">
+                <h3>Assets</h3>
+                <p>View asset details and latest readings.</p>
+                <a href="/assets" class="btn btn-outline-primary">
+                    View Assets →
+                </a>
+            </div>
+        </div>
+
+        <div class="col-md-6 col-xl-3">
+            <div class="quick-nav-card">
+                <h3>Alerts</h3>
+                <p>Review and manage threshold and trend alerts.</p>
+                <a href="/alerts" class="btn btn-outline-primary">
+                    View Alerts →
+                </a>
+            </div>
+        </div>
+
+        <div class="col-md-6 col-xl-3">
+            <div class="quick-nav-card">
+                <h3>Work Orders</h3>
+                <p>Track maintenance work orders.</p>
+                <a href="/work-orders" class="btn btn-outline-primary">
+                    View Work Orders →
+                </a>
+            </div>
+        </div>
+
+        <div class="col-md-6 col-xl-3">
+            <div class="quick-nav-card">
+                <h3>Sensor Health</h3>
+                <p>Check sensor freshness and health status.</p>
+                <a href="/sensor-health" class="btn btn-outline-primary">
+                    View Sensor Health →
+                </a>
+            </div>
+        </div>
+
+    </div>
+
+</section>
+
+
+
+{% endblock %}
