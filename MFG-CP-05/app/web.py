@@ -22,3 +22,8 @@ def work_orders_page():
 @web.get("/health")
 def health_page():
     return render_template("health.html", page="health", page_title="Sensor health")
+
+
+@web.get("/detection-summary")
+def detection_summary_page():
+    return render_template("detection_summary.html", page="detection-summary", page_title="Detection Summary")
