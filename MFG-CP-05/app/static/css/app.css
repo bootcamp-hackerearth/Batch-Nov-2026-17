@@ -1,4 +1,3 @@
-
 /* ========================================
    1. Google Fonts
 ======================================== */
@@ -7,148 +6,93 @@
 
 
 /* ========================================
-   2. Root Variables - Light Theme
-======================================== */
-
-:root {
-    --font-body: "DM Sans", Arial, sans-serif;
-    --font-heading: "Space Grotesk", Arial, sans-serif;
-
-    --ink: #172b3a;
-    --muted: #526675;
-
-    --surface: #fff;
-    --canvas: #f3f6f8;
-    --line: #d9e2e8;
-
-    --brand: #075985;
-    --brand-strong: #0c4a6e;
-    --accent: #d8f1ed;
-
-    --success-bg: #d9f4e5;
-    --success-ink: #14532d;
-
-    --warning-bg: #fff1c7;
-    --warning-ink: #713f12;
-
-    --danger-bg: #ffe1e1;
-    --danger-ink: #7f1d1d;
-
-    --shadow: 0 12px 32px rgba(23, 43, 58, .07);
-}
-
-
-/* ========================================
-   3. Dark Theme Variables
-======================================== */
-
-[data-theme=dark] {
-    --ink: #e5eef4;
-    --muted: #b5c4cf;
-
-    --surface: #172733;
-    --canvas: #0e1b24;
-    --line: #344957;
-
-    --brand: #7dd3fc;
-    --brand-strong: #bae6fd;
-    --accent: #1e4547;
-
-    --success-bg: #17452e;
-    --success-ink: #bbf7d0;
-
-    --warning-bg: #513b13;
-    --warning-ink: #fde68a;
-
-    --danger-bg: #542525;
-    --danger-ink: #fecaca;
-
-    --shadow: 0 12px 32px rgba(0, 0, 0, .2);
-}
-
-
-/* ========================================
-   4. Global Styles
+   2. Global Styles
 ======================================== */
 
 * {
     box-sizing: border-box;
 }
 
+/* BODY BACKGROUND COLOR / BODY TEXT COLOR */
 body {
     margin: 0;
-    background: var(--canvas);
-    color: var(--ink);
-    font-family: var(--font-body);
-    font-size: 1rem;
+    background: #f6f8f3;
+    color: #0c4a6e;
+    font-family: "DM Sans", Arial, sans-serif;
+    font-size: 16px;
     line-height: 1.55;
 }
 
 
 /* ========================================
-   5. Typography
+   3. Typography
 ======================================== */
 
 h1,
 h2,
 h3,
+/* NAVBAR BRAND TEXT COLOR */
 .navbar-brand {
-    font-family: var(--font-heading);
+    font-family: "Space Grotesk", Arial, sans-serif;
     letter-spacing: -.035em;
 }
 
 h1 {
-    font-size: clamp(1.8rem, 3vw, 2.6rem);
+    font-size: clamp(28.8px, 3vw, 41.6px);
     font-weight: 700;
     margin: 0;
 }
 
 
 /* ========================================
-   6. Header and Navigation
+   4. Header and Navigation
 ======================================== */
 
+/* NAVBAR BACKGROUND COLOR / NAVBAR BORDER COLOR */
 .site-header {
-    background: var(--surface);
-    border-bottom: 1px solid var(--line);
+    background: #ffffff;
+    border-bottom: 1px solid #f3f3f3;
 }
 
 .navbar {
     min-height: 76px;
-    padding: .8rem clamp(1rem, 3vw, 2.5rem);
+    padding: 12.8px clamp(16px, 3vw, 40px);
 }
 
 .navbar-brand {
-    color: var(--ink);
-    font-size: 1.15rem;
+    color: #0c4a6e;
+    font-size: 18.4px;
 }
 
+/* NAVBAR SUBTITLE TEXT COLOR */
 .brand-subtitle {
     display: block;
-    color: var(--muted);
-    font: 500 .68rem var(--font-body);
+    color: #526075;
+    font: 500 10.88px "DM Sans", Arial, sans-serif;
     letter-spacing: .08em;
     text-transform: uppercase;
 }
 
+/* NAVBAR LINK TEXT COLOR */
 .nav-link {
-    color: var(--muted);
+    color: #526675;
     font-weight: 600;
-    padding: .65rem .8rem !important;
+    padding: 10.4px 12.8px !important;
 }
 
+/* NAVBAR HOVER AND ACTIVE LINK COLOR */
 .nav-link:hover,
 .nav-link.active {
-    color: var(--brand);
+    color: #00a1f8;
 }
 
 
 /* ========================================
-   7. Page Layout
+   5. Page Layout
 ======================================== */
 
 .page-container {
-    padding: clamp(1.1rem, 3vw, 2.5rem);
+    padding: clamp(17.6px, 3vw, 40px);
     min-height: calc(100vh - 150px);
 }
 
@@ -156,72 +100,80 @@ h1 {
     display: flex;
     align-items: end;
     justify-content: space-between;
-    gap: 1rem;
-    margin-bottom: 1.8rem;
+    gap: 16px;
+    margin-bottom: 28.8px;
 }
 
+/* SECTION ACCENT TEXT COLOR */
 .eyebrow,
 .card-kicker {
-    font-size: .7rem;
+    font-size: 11.2px;
     font-weight: 700;
     letter-spacing: .13em;
-    color: var(--brand);
-    margin: 0 0 .5rem;
+    color: #00a1f8;
+    margin: 0 0 8px;
 }
 
+/* SYSTEM STATUS TEXT COLOR */
 .system-status {
-    color: var(--muted);
-    font-size: .85rem;
+    color: #526675;
+    font-size: 13.6px;
 }
 
+/* SYSTEM STATUS DOT COLOR */
 .status-dot {
     display: inline-block;
-    width: .55rem;
-    height: .55rem;
+    width: 8.8px;
+    height: 8.8px;
     border-radius: 50%;
     background: #16a34a;
-    margin-right: .4rem;
+    margin-right: 6.4px;
 }
 
 
 /* ========================================
-   8. Hero Section
+   6. Hero Section
 ======================================== */
 
+/* HERO BACKGROUND COLOR / HERO TEXT COLOR */
 .hero-panel {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    gap: 2rem;
+    gap: 32px;
 
     background: linear-gradient(120deg, #0c3449, #075985);
-    color: #fff;
+    color: #ffffff;
 
-    border-radius: 1.1rem;
-    padding: clamp(1.5rem, 4vw, 3.5rem);
+    border-radius: 17.6px;
+    padding: clamp(24px, 4vw, 56px);
     overflow: hidden;
 }
 
+/* HERO EYEBROW TEXT COLOR */
 .hero-panel .eyebrow {
     color: #bae6fd;
 }
 
 .hero-panel h2 {
-    font-size: clamp(1.7rem, 4vw, 3rem);
+    font-size: clamp(27.2px, 4vw, 48px);
     max-width: 650px;
 }
 
+/* HERO DESCRIPTION TEXT COLOR */
 .lead-copy {
     color: #e0f2fe;
     max-width: 580px;
 }
 
+/* HERO DECORATIVE TEXT COLOR */
 .hero-mark {
-    font: 700 clamp(3rem, 8vw, 7rem) var(--font-heading);
+    font: 700 clamp(48px, 8vw, 112px) "Space Grotesk", Arial, sans-serif;
     color: #d8f1ed;
     opacity: .9;
 }
 
+/* HERO DECORATIVE ACCENT COLOR */
 .hero-mark span {
     font-size: .42em;
     color: #7dd3fc;
@@ -229,69 +181,74 @@ h1 {
 
 
 /* ========================================
-   9. Overview Cards and Content Panels
+   7. Overview Cards and Content Panels
 ======================================== */
 
+/* CARD AND CONTENT PANEL BACKGROUND / BORDER COLOR */
 .overview-card,
 .content-panel {
     display: block;
-    background: var(--surface);
-    border: 1px solid var(--line);
-    border-radius: 1rem;
-    box-shadow: var(--shadow);
+    background: #ffffff;
+    border: 1px solid #d9e2e8;
+    border-radius: 16px;
+    box-shadow: 0 12px 32px rgba(23, 43, 58, .07);
 }
 
+/* OVERVIEW CARD TEXT COLOR */
 .overview-card {
     height: 100%;
-    padding: 1.4rem;
+    padding: 22.4px;
 
     text-decoration: none;
-    color: var(--ink);
+    color: #0c4a6e;
 
     transition: transform .15s ease, border-color .15s ease;
 }
 
+/* OVERVIEW CARD HOVER BORDER COLOR */
 .overview-card:hover {
     transform: translateY(-3px);
-    border-color: var(--brand);
+    border-color: #00a1f8;
 }
 
 .overview-card h2 {
-    font-size: 1.35rem;
-    margin: .7rem 0;
+    font-size: 21.6px;
+    margin: 11.2px 0;
 }
 
+/* CARD DESCRIPTION TEXT COLOR */
 .overview-card p,
 .section-toolbar p {
-    color: var(--muted);
-    margin: 0 0 1.1rem;
+    color: #526675;
+    margin: 0 0 17.6px;
 }
 
+/* CARD LINK TEXT COLOR */
 .card-link {
     font-weight: 700;
-    color: var(--brand);
+    color: #00a1f8;
 }
 
 .content-panel {
-    padding: clamp(1rem, 2.5vw, 1.7rem);
+    padding: clamp(16px, 2.5vw, 27.2px);
 }
 
 
 /* ========================================
-   10. Section Toolbar and Filters
+   8. Section Toolbar and Filters
 ======================================== */
 
 .section-toolbar {
     display: flex;
     justify-content: space-between;
     align-items: end;
-    gap: 1rem;
-    margin-bottom: 1.2rem;
+    gap: 16px;
+    margin-bottom: 19.2px;
 }
 
 .section-toolbar h2 {
-    font-size: 1.35rem;
-    margin: 0 0 .25rem;
+    font-size: 21.6px;
+    margin: 0 0 4px;
 }
 
 .section-toolbar p {
@@ -302,36 +259,39 @@ h1 {
     min-width: 160px;
 }
 
+/* FORM LABEL TEXT COLOR */
 .form-label {
-    color: var(--muted);
-    font-size: .8rem;
+    color: #526675;
+    font-size: 12.8px;
     font-weight: 700;
 }
 
 
 /* ========================================
-   11. Tables
+   9. Tables
 ======================================== */
 
+/* TABLE BACKGROUND / TEXT / BORDER COLOR */
 .table {
-    --bs-table-bg: transparent;
-    --bs-table-color: var(--ink);
-    --bs-table-border-color: var(--line);
+    background-color: transparent;
+    color: #0c4a6e;
+    border-color: #d9e2e8;
 
     margin: 0;
 }
 
+/* TABLE HEADER TEXT COLOR */
 .table thead th {
-    font-size: .73rem;
+    font-size: 11.68px;
     letter-spacing: .06em;
     text-transform: uppercase;
-    color: var(--muted);
+    color: #526675;
     white-space: nowrap;
 }
 
 .table td,
 .table th {
-    padding: .9rem .75rem;
+    padding: 14.4px 12px;
     vertical-align: middle;
 }
 
@@ -339,60 +299,65 @@ h1 {
     font-weight: 600;
 }
 
+/* MUTED TEXT COLOR */
 .text-muted {
-    color: var(--muted) !important;
+    color: #526675 !important;
 }
 
 
 /* ========================================
-   12. Status Badges
+   10. Status Badges
 ======================================== */
 
+/* DEFAULT STATUS BADGE BACKGROUND / TEXT COLOR */
 .status-badge {
     display: inline-block;
 
-    border-radius: 50rem;
-    padding: .28rem .65rem;
+    border-radius: 800px;
+    padding: 4.48px 10.4px;
 
-    font-size: .72rem;
+    font-size: 11.52px;
     font-weight: 700;
     text-transform: capitalize;
 
-    background: var(--accent);
-    color: var(--brand-strong);
+    background: #d8f1df;
+    color: #0c4a6e;
 
     white-space: nowrap;
 }
 
+/* WARNING STATUS BADGE COLOR */
 .status-open,
 .status-watch {
-    background: var(--warning-bg);
-    color: var(--warning-ink);
+    background: #fff1c7;
+    color: #713f12;
 }
 
+/* SUCCESS STATUS BADGE COLOR */
 .status-confirmed,
 .status-ok,
 .status-closed {
-    background: var(--success-bg);
-    color: var(--success-ink);
+    background: #d9f4e5;
+    color: #14532d;
 }
 
+/* DANGER STATUS BADGE COLOR */
 .status-false-alarm,
 .status-silent {
-    background: var(--danger-bg);
-    color: var(--danger-ink);
+    background: #ffe1e1;
+    color: #7f1d1d;
 }
 
 
 /* ========================================
-   13. Action Buttons and Inputs
+   11. Action Buttons and Inputs
 ======================================== */
 
 .action-stack {
     display: grid;
 
     grid-template-columns: auto minmax(110px, 1fr) auto;
-    gap: .4rem;
+    gap: 6.4px;
     align-items: center;
 
     min-width: 280px;
@@ -402,34 +367,45 @@ h1 {
     min-width: 0;
 }
 
+/* PRIMARY BUTTON BACKGROUND / BORDER / TEXT COLOR */
 .btn-primary {
-    --bs-btn-bg: #075985;
-    --bs-btn-border-color: #075985;
-
-    --bs-btn-hover-bg: #0c4a6e;
-    --bs-btn-hover-border-color: #0c4a6e;
+    background-color: #075985;
+    border-color: #075985;
+    color: #ffffff;
 }
 
-.btn-outline-primary {
-    --bs-btn-color: var(--brand);
-    --bs-btn-border-color: var(--brand);
+/* PRIMARY BUTTON HOVER COLOR */
+.btn-primary:hover {
+    background-color: #0c4a6e;
+    border-color: #0c4a6e;
+}
 
-    --bs-btn-hover-bg: var(--brand-strong);
-    --bs-btn-hover-border-color: var(--brand-strong);
+/* OUTLINE BUTTON TEXT / BORDER COLOR */
+.btn-outline-primary {
+    color: #00a1f8;
+    border-color: #00a1f8;
+}
+
+/* OUTLINE BUTTON HOVER COLOR */
+.btn-outline-primary:hover {
+    background-color: #0c4a6e;
+    border-color: #0c4a6e;
+    color: #ffffff;
 }
 
 
 /* ========================================
-   14. Footer
+   12. Footer
 ======================================== */
 
+/* FOOTER TEXT COLOR */
 .site-footer {
-    padding: 1.1rem clamp(1rem, 3vw, 2.5rem);
+    padding: 17.6px clamp(16px, 3vw, 40px);
 
-    border-top: 1px solid var(--line);
+    border-top: 1px solid #d9e2e8;
 
-    color: var(--muted);
-    font-size: .8rem;
+    color: #526675;
+    font-size: 12.8px;
 }
 
 .site-footer span {
@@ -438,53 +414,129 @@ h1 {
 
 
 /* ========================================
-   15. Accessibility
+   13. Accessibility
 ======================================== */
 
+/* SKIP LINK BACKGROUND COLOR */
 .skip-link {
     position: absolute;
     left: -9999px;
     top: 0;
 
-    background: var(--surface);
-    padding: .7rem;
+    background: #ffffff;
+    padding: 11.2px;
 
     z-index: 1000;
 }
 
 .skip-link:focus {
-    left: 1rem;
-    top: 1rem;
+    left: 16px;
+    top: 16px;
 }
 
 .alert {
-    margin-bottom: 1rem;
+    margin-bottom: 16px;
 }
 
 
 /* ========================================
-   16. Dark Theme Form Controls
+   14. Dark Theme
 ======================================== */
 
+/* DARK THEME BODY BACKGROUND / TEXT COLOR */
+[data-theme=dark] body {
+    background: #0e1b24;
+    color: #e5eef4;
+}
+
+/* DARK THEME NAVBAR / CARD BACKGROUND AND BORDER COLOR */
+[data-theme=dark] .site-header,
+[data-theme=dark] .overview-card,
+[data-theme=dark] .content-panel,
+[data-theme=dark] .health-summary-card {
+    background: #172733;
+    border-color: #344957;
+    color: #e5eef4;
+}
+
+/* DARK THEME NAVBAR BRAND TEXT COLOR */
+[data-theme=dark] .navbar-brand {
+    color: #e5eef4;
+}
+
+/* DARK THEME NAVBAR LINK TEXT COLOR */
+[data-theme=dark] .nav-link {
+    color: #b5c4cf;
+}
+
+/* DARK THEME NAVBAR HOVER COLOR */
+[data-theme=dark] .nav-link:hover,
+[data-theme=dark] .nav-link.active {
+    color: #7dd3fc;
+}
+
+/* DARK THEME MUTED TEXT COLOR */
+[data-theme=dark] .brand-subtitle,
+[data-theme=dark] .system-status,
+[data-theme=dark] .overview-card p,
+[data-theme=dark] .section-toolbar p,
+[data-theme=dark] .text-muted {
+    color: #b5c4cf !important;
+}
+
+/* DARK THEME TABLE TEXT / BORDER COLOR */
+[data-theme=dark] .table {
+    color: #e5eef4;
+    border-color: #344957;
+}
+
+/* DARK THEME FORM BACKGROUND / TEXT / BORDER COLOR */
 [data-theme=dark] .form-control,
 [data-theme=dark] .form-select {
     background-color: #203542;
-    color: var(--ink);
-    border-color: var(--line);
+    color: #e5eef4;
+    border-color: #344957;
 }
 
+/* DARK THEME INPUT PLACEHOLDER COLOR */
 [data-theme=dark] .form-control::placeholder {
     color: #a8bac7;
 }
 
+/* DARK THEME SECONDARY BUTTON COLOR */
 [data-theme=dark] .btn-outline-secondary {
-    color: var(--ink);
-    border-color: var(--muted);
+    color: #e5eef4;
+    border-color: #b5c4cf;
+}
+
+/* DARK THEME FOOTER COLOR */
+[data-theme=dark] .site-footer {
+    border-color: #344957;
+    color: #b5c4cf;
+}
+
+/* DARK THEME METRIC CARD BACKGROUND COLOR */
+[data-theme=dark] /* DETECTION METRIC BACKGROUND COLOR */
+.detection-metric {
+    background: #0e1b24;
+}
+
+/* DARK THEME METRIC VALUE TEXT COLOR */
+[data-theme=dark] /* DETECTION METRIC VALUE TEXT COLOR */
+.detection-metric strong {
+    color: #e5eef4;
+}
+
+[data-theme=dark] /* HEALTH SUMMARY LABEL TEXT COLOR */
+.health-summary-label,
+[data-theme=dark] .health-summary-note,
+[data-theme=dark] .detection-metric span {
+    color: #b5c4cf;
 }
 
 
 /* ========================================
-   17. Responsive Design - Tablets and Mobile
+   15. Responsive Design - Tablets and Mobile
 ======================================== */
 
 @media (max-width: 767.98px) {
@@ -495,7 +547,7 @@ h1 {
     }
 
     .system-status {
-        font-size: .78rem;
+        font-size: 12.48px;
     }
 
     .hero-panel {
@@ -528,46 +580,46 @@ h1 {
     .site-footer span {
         display: block;
         float: none;
-        margin-top: .3rem;
+        margin-top: 4.8px;
     }
 }
 
 
 /* ========================================
-   18. Responsive Design - Small Mobile
+   16. Responsive Design - Small Mobile
 ======================================== */
 
 @media (max-width: 390px) {
 
     .page-container {
-        padding: 1rem .75rem;
+        padding: 16px 12px;
     }
 
     .content-panel {
-        padding: .8rem;
+        padding: 12.8px;
     }
 
     .navbar {
-        padding: .7rem .8rem;
+        padding: 11.2px 12.8px;
     }
 
     .hero-panel {
-        padding: 1.25rem;
+        padding: 20px;
     }
 
     .overview-card {
-        padding: 1.1rem;
+        padding: 17.6px;
     }
 
     .table td,
     .table th {
-        padding: .7rem .55rem;
+        padding: 11.2px 8.8px;
     }
 }
 
 
 /* ========================================
-   19. Reduced Motion Accessibility
+   17. Reduced Motion Accessibility
 ======================================== */
 
 @media (prefers-reduced-motion: reduce) {
@@ -580,79 +632,98 @@ h1 {
     }
 }
 
+
 /* ========================================
-   Sprint 3 W7D2 - Dashboard health grid
+   18. Sprint 3 W7D2 - Dashboard Health Grid
 ======================================== */
 
 .health-card-grid {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 1rem;
+    gap: 16px;
 }
 
 .health-summary-card {
     display: flex;
     flex-direction: column;
-    gap: .35rem;
+    gap: 5.6px;
     min-width: 0;
-    padding: 1.25rem;
-    border: 1px solid var(--line);
-    border-radius: .9rem;
-    background: var(--surface);
+    padding: 20px;
+    border: 1px solid #d9e2e8;
+    border-radius: 14.4px;
+    background: #ffffff;
 }
 
 .health-summary-label,
 .detection-metric span {
-    color: var(--muted);
-    font-size: .88rem;
+    color: #526675;
+    font-size: 14.08px;
     font-weight: 600;
 }
 
 .health-summary-count {
-    font: 700 2.25rem var(--font-heading);
+    font: 700 36px "Space Grotesk", Arial, sans-serif;
     line-height: 1.2;
 }
 
+/* HEALTH SUMMARY NOTE TEXT COLOR */
 .health-summary-note {
-    color: var(--muted);
-    font-size: .8rem;
+    color: #526675;
+    font-size: 12.8px;
 }
 
-.health-summary-ok { border-top: 4px solid var(--success-ink); }
-.health-summary-watch { border-top: 4px solid var(--warning-ink); }
-.health-summary-silent { border-top: 4px solid var(--danger-ink); }
+/* HEALTH OK BORDER COLOR */
+.health-summary-ok {
+    border-top: 4px solid #06e45f;
+}
+
+/* HEALTH WARNING BORDER COLOR */
+.health-summary-watch {
+    border-top: 4px solid #f88a04;
+}
+
+/* HEALTH SILENT BORDER COLOR */
+.health-summary-silent {
+    border-top: 4px solid #f50101;
+}
 
 .detection-metrics {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 1rem;
+    gap: 16px;
 }
 
 .detection-metric {
     display: flex;
     flex-direction: column;
-    gap: .4rem;
-    padding: 1rem;
-    border-radius: .75rem;
-    background: var(--canvas);
+    gap: 6.4px;
+    padding: 16px;
+    border-radius: 12px;
+    background: #f3f6f8;
 }
 
 .detection-metric strong {
-    color: var(--ink);
-    font: 700 1.65rem var(--font-heading);
+    color: #0c4a6e;
+    font: 700 26.4px "Space Grotesk", Arial, sans-serif;
 }
 
+/* DASHBOARD INLINE MESSAGE TEXT COLOR */
 .dashboard-inline-message {
-    min-height: 1.25rem;
-    margin: .65rem 0 0;
-    color: var(--muted);
-    font-size: .82rem;
+    min-height: 20px;
+    margin: 10.4px 0 0;
+    color: #526675;
+    font-size: 13.12px;
 }
+
+
+/* ========================================
+   19. Responsive Health Grid
+======================================== */
 
 @media (max-width: 767.98px) {
+
     .health-card-grid,
     .detection-metrics {
         grid-template-columns: 1fr;
     }
 }
-
