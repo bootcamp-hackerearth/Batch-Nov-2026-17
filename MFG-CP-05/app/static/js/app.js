@@ -162,6 +162,7 @@
   $("#refresh-orders")?.addEventListener("click", loadOrders);
   $("#refresh-health")?.addEventListener("click", loadHealth);
   $("#refresh-dashboard")?.addEventListener("click", loadDashboard);
+  $("#refresh-detection-summary")?.addEventListener("click", loadDetectionSummary);
   loadDashboard();
   loadAssets(); loadAlerts(); loadOrders(); loadHealth();
 })();
