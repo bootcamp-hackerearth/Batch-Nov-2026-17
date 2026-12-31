@@ -83,6 +83,30 @@ body {
   background: #f2f3f3;
 }
 
+.skip-link {
+  position: absolute;
+  z-index: 1100;
+  top: 0;
+  left: 1rem;
+  padding: .75rem;
+  background: #fff;
+  color: #121517;
+  transform: translateY(-115%);
+}
+
+.skip-link:focus {
+  transform: translateY(0);
+}
+
+:focus-visible {
+  outline: 3px solid var(--app-focus) !important;
+  outline-offset: 3px;
+}
+
+main:focus {
+  outline: none;
+}
+
 h1 {
   font-size: clamp(1.8rem, 3vw, 2.4rem);
   font-weight: 700;

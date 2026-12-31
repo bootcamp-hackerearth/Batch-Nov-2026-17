@@ -1,0 +1,57 @@
+[
+  {
+    "alert_id": 1,
+    "asset_id": "A-101",
+    "indicator": "vibration_rms",
+    "alert_type": "threshold",
+    "first_reading_time": "2026-06-12 08:00:00",
+    "raised_at": "2026-06-12 08:20:00",
+    "status": "open",
+    "work_order_id": null,
+    "false_alarm_reason": null
+  },
+  {
+    "alert_id": 2,
+    "asset_id": "A-102",
+    "indicator": "vibration_rms",
+    "alert_type": "trend",
+    "first_reading_time": "2026-06-27 14:00:00",
+    "raised_at": "2026-06-27 14:50:00",
+    "status": "open",
+    "work_order_id": null,
+    "false_alarm_reason": null
+  },
+  {
+    "alert_id": 3,
+    "asset_id": "A-201",
+    "indicator": "vibration_rms",
+    "alert_type": "trend",
+    "first_reading_time": "2026-06-19 08:00:00",
+    "raised_at": "2026-06-19 08:50:00",
+    "status": "open",
+    "work_order_id": null,
+    "false_alarm_reason": null
+  },
+  {
+    "alert_id": 4,
+    "asset_id": "A-103",
+    "indicator": "temperature",
+    "alert_type": "threshold",
+    "first_reading_time": "2026-06-18 10:00:00",
+    "raised_at": "2026-06-18 10:20:00",
+    "status": "confirmed",
+    "work_order_id": 1,
+    "false_alarm_reason": null
+  },
+  {
+    "alert_id": 5,
+    "asset_id": "A-203",
+    "indicator": "vibration_rms",
+    "alert_type": "trend",
+    "first_reading_time": "2026-06-21 09:00:00",
+    "raised_at": "2026-06-21 09:50:00",
+    "status": "false_alarm",
+    "work_order_id": null,
+    "false_alarm_reason": "Temporary vibration during maintenance"
+  }
+]

@@ -33,5 +33,36 @@ class TestSprint3(unittest.TestCase):
         self.assertNotIn("/api/", js)
 
 
+    def test_alert_table(self):
+        html = (APP / "templates/alerts.html").read_text(encoding="utf-8")
+        self.assertIn('id="alerts-table"', html)
+        self.assertIn('for="status-filter"', html)
+        self.assertIn('id="refresh-alerts"', html)
+        self.assertEqual(html.count("<th "), html.count('scope="col"'))
+        for status in ("open", "confirmed", "false_alarm"):
+            self.assertIn(f'value="{status}"', html)
+
+    def test_dummy_alerts(self):
+        rows = json.loads((APP / "static/data/alerts.json").read_text(encoding="utf-8"))
+        assets = json.loads((APP / "static/data/assets.json").read_text(encoding="utf-8"))
+        asset_ids = {row["asset_id"] for row in assets}
+        self.assertEqual(len({row["alert_id"] for row in rows}), len(rows))
+        self.assertTrue(all(row["asset_id"] in asset_ids for row in rows))
+        self.assertEqual({row["status"] for row in rows}, {"open", "confirmed", "false_alarm"})
+        self.assertEqual({row["asset_id"] for row in rows if row["status"] == "open"},
+                         {row["asset_id"] for row in assets if row["health"] == "watch"})
+
+    def test_skip_links(self):
+        for page in (APP / "templates").glob("*.html"):
+            html = page.read_text(encoding="utf-8")
+            self.assertIn('class="skip-link" href="#main"', html)
+            self.assertIn('id="main"', html)
+
+    def test_alert_data_source(self):
+        js = (APP / "static/js/api.js").read_text(encoding="utf-8")
+        self.assertIn("../data/alerts.json", js)
+        self.assertNotIn("/api/", js)
+
+
 if __name__ == "__main__":
     unittest.main()
