@@ -79,8 +79,8 @@ function utcTime(date) {
   return date.toISOString().slice(0, 19).replace("T", " ");
 }
 
-export async function post(path) {
-  const match = path.match(/^\/alerts\/(\d+)\/confirm$/);
+export async function post(path, data = {}) {
+  const match = path.match(/^\/alerts\/(\d+)\/(confirm|false-alarm)$/);
   if (!match) throw new ApiError("Unknown demo action.", 404);
 
   const initialAlerts = await loadData("/alerts");
@@ -91,6 +91,23 @@ export async function post(path) {
   if (!alert) throw new ApiError("Unknown alert.", 404);
   if (alert.status !== "open") {
     throw new ApiError("Alert has already been reviewed.", 409);
+  }
+
+  if (match[2] === "false-alarm") {
+    const reason = typeof data?.reason === "string" ? data.reason.trim() : "";
+    if (!reason || [...reason].length > 200) {
+      throw new ApiError("Enter a reason between 1 and 200 characters.", 422);
+    }
+
+    reviews.push({
+      alert_id: alert.alert_id,
+      asset_id: alert.asset_id,
+      status: "false_alarm",
+      work_order_id: null,
+      false_alarm_reason: reason
+    });
+    localStorage.setItem(storageKey, JSON.stringify(reviews));
+    return { status: "false_alarm" };
   }
 
   const terms = orderTerms[criticality[alert.asset_id]];

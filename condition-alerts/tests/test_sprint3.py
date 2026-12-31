@@ -98,5 +98,32 @@ class TestSprint3(unittest.TestCase):
         self.assertIn("localStorage.setItem", api)
 
 
+    def test_false_alarm_form(self):
+        html = (APP / "templates/alerts.html").read_text(encoding="utf-8")
+        alerts = (APP / "static/js/alerts.js").read_text(encoding="utf-8")
+        self.assertIn('id="false-alarm-form"', html)
+        self.assertIn('for="false-alarm-reason"', html)
+        self.assertIn('name="reason" rows="3" required', html)
+        self.assertIn('reject.textContent = "False alarm"', alerts)
+        self.assertIn("reason.value.trim()", alerts)
+
+    def test_false_alarm_mock_review(self):
+        api = (APP / "static/js/api.js").read_text(encoding="utf-8")
+        self.assertIn("confirm|false-alarm", api)
+        self.assertIn('status: "false_alarm"', api)
+        self.assertIn("work_order_id: null", api)
+        self.assertIn("false_alarm_reason: reason", api)
+        self.assertIn("422", api)
+        self.assertIn("409", api)
+        self.assertNotIn("/api/", api)
+
+    def test_review_action_layout(self):
+        css = (APP / "static/css/styles.css").read_text(encoding="utf-8")
+        self.assertIn(".action-group", css)
+        self.assertIn("display: flex;", css)
+        self.assertIn("flex-wrap: wrap;", css)
+        self.assertIn("justify-self: start;", css)
+
+
 if __name__ == "__main__":
     unittest.main()

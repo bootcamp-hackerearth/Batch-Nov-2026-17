@@ -7,6 +7,12 @@ let rows = [];
 let latest = 0;
 let returnTo;
 let reviewing = false;
+let selectedAlert;
+
+const modal = byId("review-modal");
+const dialog = new bootstrap.Modal(modal);
+const reason = byId("false-alarm-reason");
+const submit = byId("review-submit");
 
 function setReviewPending(pending) {
   reviewing = pending;
@@ -34,7 +40,14 @@ function reviewCell(alert) {
   button.textContent = "Confirm";
   Object.assign(button.dataset, { action: "confirm", alertId: String(alert.alert_id) });
   button.setAttribute("aria-label", `Confirm alert ${alert.alert_id} for ${alert.asset_id}`);
-  group.append(button);
+  const reject = document.createElement("button");
+  reject.type = "button";
+  reject.disabled = reviewing;
+  reject.className = "btn btn-outline-primary btn-sm";
+  reject.textContent = "False alarm";
+  Object.assign(reject.dataset, { action: "false-alarm", alertId: String(alert.alert_id) });
+  reject.setAttribute("aria-label", `Mark alert ${alert.alert_id} for ${alert.asset_id} as false alarm`);
+  group.append(button, reject);
   return group;
 }
 
@@ -94,6 +107,10 @@ async function handle(button) {
   const alert = rows.find(row => String(row.alert_id) === button.dataset.alertId);
   if (!alert || reviewing || alert.status !== "open") return;
   returnTo = button;
+  if (button.dataset.action === "false-alarm") {
+    openFalseAlarm(alert);
+    return;
+  }
   if (!window.confirm(`Confirm alert #${alert.alert_id} for ${alert.asset_id} and create a work order?`)) return;
   setReviewPending(true);
   try {
@@ -103,6 +120,104 @@ async function handle(button) {
     restoreFocus();
   }
 }
+
+function clearReasonError() {
+  show("reason-error", "");
+  reason.classList.remove("is-invalid");
+  reason.removeAttribute("aria-invalid");
+}
+
+function showReasonError(message) {
+  show("reason-error", message);
+  reason.classList.add("is-invalid");
+  reason.setAttribute("aria-invalid", "true");
+  reason.focus();
+}
+
+function openFalseAlarm(alert) {
+  clearMessages();
+  selectedAlert = alert;
+  reason.value = "";
+  clearReasonError();
+  byId("review-description").textContent =
+    `Mark alert #${alert.alert_id} for ${alert.asset_id} as a false alarm. No work order will be created.`;
+  dialog.show();
+}
+
+function setFormPending(pending) {
+  if (pending) modal.focus();
+  reason.disabled = pending;
+  submit.disabled = pending;
+  byId("review-close").disabled = pending;
+  byId("review-cancel").disabled = pending;
+}
+
+modal.addEventListener("shown.bs.modal", () => reason.focus());
+modal.addEventListener("hide.bs.modal", event => {
+  if (reviewing) event.preventDefault();
+});
+modal.addEventListener("hidden.bs.modal", () => {
+  selectedAlert = undefined;
+  clearReasonError();
+  restoreFocus();
+});
+
+modal.addEventListener("keydown", event => {
+  if (event.key !== "Tab") return;
+  const controls = [...modal.querySelectorAll("button:not(:disabled), textarea:not(:disabled)")];
+  const first = controls[0];
+  const last = controls[controls.length - 1];
+  if (!first) {
+    event.preventDefault();
+    modal.focus();
+  } else if (event.shiftKey && (document.activeElement === first || !controls.includes(document.activeElement))) {
+    event.preventDefault();
+    last.focus();
+  } else if (!event.shiftKey && document.activeElement === last) {
+    event.preventDefault();
+    first.focus();
+  }
+});
+
+reason.addEventListener("input", clearReasonError);
+byId("false-alarm-form").addEventListener("submit", async event => {
+  event.preventDefault();
+  if (!selectedAlert || reviewing) return;
+
+  const value = reason.value.trim();
+  if (!value || [...value].length > 200) {
+    showReasonError("Enter a reason between 1 and 200 characters.");
+    return;
+  }
+
+  clearReasonError();
+  setReviewPending(true);
+  setFormPending(true);
+  let close = false;
+  let errorMessage = "";
+  try {
+    await post(`/alerts/${selectedAlert.alert_id}/false-alarm`, { reason: value });
+    show("message", `Alert #${selectedAlert.alert_id}: Marked as false alarm.`);
+    await loadAlerts();
+    returnTo = status;
+    close = true;
+  } catch (error) {
+    const text = `${error.status ?? ""} ${error.message}`.trim();
+    if (error.status === 409) {
+      await loadAlerts();
+      show("error", text);
+      returnTo = status;
+      close = true;
+    } else {
+      errorMessage = text;
+    }
+  } finally {
+    setFormPending(false);
+    setReviewPending(false);
+    if (close) dialog.hide();
+    else showReasonError(errorMessage);
+  }
+});
 
 byId("alerts-table").addEventListener("click", event => {
   const button = event.target.closest("button[data-action]");
