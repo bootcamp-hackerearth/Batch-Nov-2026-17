@@ -24,8 +24,7 @@
         <li class="nav-item"><a class="nav-link {% if page == 'health' %}active{% endif %}" {% if page == 'health' %}aria-current="page"{% endif %} href="{{ url_for('web.health_page') }}">Sensor health</a></li>
         <li class="nav-item"><a class="nav-link {% if page == 'detection-summary' %}active{% endif %}" {% if page == 'detection-summary' %}aria-current="page"{% endif %} href="{{ url_for('web.detection_summary_page') }}">Detection Summary</a></li>
       </ul>
-      <button class="btn btn-outline-secondary btn-sm theme-toggle ms-lg-3" id="theme-toggle" type="button" aria-pressed="false">Dark mode</button>
-    </div>
+      </div>
   </nav>
 </header>
 <main id="main-content" class="container-fluid page-container">
