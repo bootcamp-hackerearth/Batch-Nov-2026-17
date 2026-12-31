@@ -124,15 +124,55 @@ h3 {
   font-weight: 650;
 }
 
-[hidden] {
-  display: none !important;
-}
-
 .card,
 .data-panel {
   background: #fff;
   border: 1px solid var(--app-line);
   border-radius: .2rem;
+}
+
+.btn-primary {
+  --bs-btn-bg: var(--app-primary);
+  --bs-btn-border-color: var(--app-primary);
+  --bs-btn-hover-bg: var(--app-primary-hover);
+  --bs-btn-hover-border-color: var(--app-primary-hover);
+  --bs-btn-active-bg: var(--app-primary-hover);
+  --bs-btn-active-border-color: var(--app-primary-hover);
+  --bs-btn-disabled-bg: #5d656b;
+  --bs-btn-disabled-border-color: #5d656b;
+}
+
+.btn-outline-primary {
+  --bs-btn-color: #2b3136;
+  --bs-btn-border-color: #2b3136;
+  --bs-btn-hover-bg: #2b3136;
+  --bs-btn-hover-border-color: #2b3136;
+  --bs-btn-active-bg: #121517;
+  --bs-btn-active-border-color: #121517;
+  --bs-btn-disabled-color: #5d656b;
+  --bs-btn-disabled-border-color: #5d656b;
+}
+
+.form-control,
+.form-select {
+  background-color: #fff;
+  color: var(--app-text);
+  border-color: #80878d;
+  min-width: 0;
+}
+
+.form-control[type="datetime-local"] {
+  width: 100%;
+  max-width: 100%;
+}
+
+.form-label {
+  font-weight: 600;
+  font-size: .95rem;
+}
+
+.form-text {
+  color: var(--app-muted);
 }
 
 .table {
@@ -200,13 +240,30 @@ h3 {
   color: #3a4045;
 }
 
-.btn-outline-primary {
-  --bs-btn-color: #2b3136;
-  --bs-btn-border-color: #2b3136;
-  --bs-btn-hover-bg: #2b3136;
-  --bs-btn-hover-border-color: #2b3136;
-  --bs-btn-active-bg: #121517;
-  --bs-btn-active-border-color: #121517;
-  --bs-btn-disabled-color: #5d656b;
-  --bs-btn-disabled-border-color: #5d656b;
+[hidden] {
+  display: none !important;
+}
+
+.data-panel {
+  overflow: visible;
+}
+
+@media (min-width: 992px) {
+  .responsive-table {
+    table-layout: fixed;
+  }
+
+  .responsive-table thead th:first-child {
+    border-top-left-radius: .2rem;
+  }
+
+  .responsive-table thead th:last-child {
+    border-top-right-radius: .2rem;
+  }
+}
+
+.alert {
+  margin-block: .75rem;
+  padding: .75rem 1rem;
+  border-width: 1px 1px 1px .35rem;
 }

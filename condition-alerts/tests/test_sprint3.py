@@ -64,5 +64,39 @@ class TestSprint3(unittest.TestCase):
         self.assertNotIn("/api/", js)
 
 
+    def test_confirm_action(self):
+        js = (APP / "static/js/alerts.js").read_text(encoding="utf-8")
+        self.assertIn('button.textContent = "Confirm"', js)
+        self.assertIn("window.confirm(", js)
+        self.assertIn("result.work_order_id", js)
+        self.assertIn("result.due_by", js)
+
+    def test_local_review_storage(self):
+        js = (APP / "static/js/api.js").read_text(encoding="utf-8")
+        self.assertIn("mfg-cp-05-demo-reviews", js)
+        self.assertIn("localStorage.setItem", js)
+        self.assertNotIn("/api/", js)
+        self.assertNotIn('method: "POST"', js)
+
+
+    def test_frontend_entry(self):
+        html = (APP / "templates/assets.html").read_text(encoding="utf-8")
+        self.assertIn('id="assets-table"', html)
+        self.assertIn('src="../static/js/assets.js"', html)
+        self.assertNotIn("url_for", html)
+
+    def test_only_required_alert_controls(self):
+        html = (APP / "templates/alerts.html").read_text(encoding="utf-8")
+        alerts = (APP / "static/js/alerts.js").read_text(encoding="utf-8")
+        api = (APP / "static/js/api.js").read_text(encoding="utf-8")
+        for name in ("export-alerts", "reset-demo", "Export current JSON", "Reset demo"):
+            self.assertNotIn(name, html)
+        for name in ("getCurrentAlerts", "resetDemo", "exportCurrentAlerts", "resetAlerts", "alerts-current.json"):
+            self.assertNotIn(name, alerts)
+            self.assertNotIn(name, api)
+        self.assertIn('id="refresh-alerts"', html)
+        self.assertIn("localStorage.setItem", api)
+
+
 if __name__ == "__main__":
     unittest.main()

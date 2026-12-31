@@ -57,5 +57,13 @@
     <footer class="container-xl py-3 border-top">
         <p class="mb-0">MFG-CP-05 · Predictive maintenance &amp; condition monitoring · All times are UTC</p>
     </footer>
+    <script>
+        if (location.protocol === "file:") {
+            const error = document.getElementById("error");
+            error.textContent = "Start the frontend server and open http://127.0.0.1:5500/ to load the dummy data.";
+            error.hidden = false;
+            document.getElementById("alerts-table-state").textContent = "Waiting for the local frontend server.";
+        }
+    </script>
 </body>
 </html>
