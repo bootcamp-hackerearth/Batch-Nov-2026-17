@@ -1,0 +1,26 @@
+[
+  {
+    "asset_id": "A-101",
+    "health": "watch"
+  },
+  {
+    "asset_id": "A-102",
+    "health": "watch"
+  },
+  {
+    "asset_id": "A-103",
+    "health": "ok"
+  },
+  {
+    "asset_id": "A-201",
+    "health": "watch"
+  },
+  {
+    "asset_id": "A-202",
+    "health": "silent"
+  },
+  {
+    "asset_id": "A-203",
+    "health": "ok"
+  }
+]

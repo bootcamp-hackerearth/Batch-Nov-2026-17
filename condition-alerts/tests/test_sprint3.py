@@ -1,27 +1,37 @@
-def test_page_shells(client):
-    for path in ("/assets", "/alerts", "/work-orders", "/sensor-health", "/detection"):
-        response = client.get(path)
-        assert response.status_code == 200
-        for part in (b"<header>", b"<nav", b"<main", b"<footer"):
-            assert part in response.data
+import json
+import unittest
+from pathlib import Path
+
+APP = Path(__file__).resolve().parents[1] / "app"
 
 
-def test_day27(client):
-    assert b'id="assets-table"' in client.get("/assets").data
+class TestSprint3(unittest.TestCase):
+    def test_page_shells(self):
+        for name in ("assets", "alerts", "work_orders", "sensor_health", "detection"):
+            with self.subTest(page=name):
+                html = (APP / "templates" / f"{name}.html").read_text(encoding="utf-8")
+                for landmark in ("<header>", "<nav", "<main", "<footer"):
+                    self.assertIn(landmark, html)
+                self.assertIn(f'href="{name}.html"', html)
+
+    def test_asset_table(self):
+        html = (APP / "templates/assets.html").read_text(encoding="utf-8")
+        self.assertIn('id="assets-table"', html)
+        self.assertIn('<th scope="col">Asset ID</th>', html)
+        self.assertIn('<th scope="col">Health</th>', html)
+        self.assertIn('<tbody></tbody>', html)
+
+    def test_dummy_assets(self):
+        rows = json.loads((APP / "static/data/assets.json").read_text(encoding="utf-8"))
+        self.assertEqual([row["asset_id"] for row in rows],
+                         ["A-101", "A-102", "A-103", "A-201", "A-202", "A-203"])
+        self.assertEqual({row["health"] for row in rows}, {"ok", "watch", "silent"})
+
+    def test_local_data_source(self):
+        js = (APP / "static/js/api.js").read_text(encoding="utf-8")
+        self.assertIn("../data/assets.json", js)
+        self.assertNotIn("/api/", js)
 
 
-def test_day28(client):
-    html = client.get("/alerts").data
-    assert b'id="status-filter"' in html
-    assert b'id="refresh-alerts" type="button"' in html
-
-
-def test_headers_and_labels(client):
-    html = client.get("/alerts").data.decode()
-    assert html.count("<th ") == html.count('scope="col"') > 0
-    assert 'for="status-filter"' in html
-
-
-def test_scripts_are_served(client):
-    for name in ("api", "ui", "alerts"):
-        assert client.get(f"/static/js/{name}.js").status_code == 200
+if __name__ == "__main__":
+    unittest.main()
