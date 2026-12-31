@@ -1,6 +1,7 @@
 const files = {
   "/assets": "../data/assets.json",
-  "/alerts": "../data/alerts.json"
+  "/alerts": "../data/alerts.json",
+  "/report/detection": "../data/detection.json"
 };
 
 const storageKey = "mfg-cp-05-demo-reviews";
@@ -38,9 +39,17 @@ async function loadData(resource, params = new URLSearchParams(), signal) {
   const response = await fetch(url, { signal, cache: "no-store" });
   if (!response.ok) throw new Error("Could not load dummy data.");
 
-  const rows = await response.json();
-  if (!Array.isArray(rows)) throw new Error("Invalid dummy data.");
-  return rows;
+  const data = await response.json();
+  if (resource === "/report/detection") {
+    if (!data || !Number.isInteger(data.failures) || !Number.isInteger(data.detected) ||
+        data.failures < 0 || data.detected < 0 || data.detected > data.failures ||
+        !Number.isFinite(data.alerts_per_asset_per_week) || data.alerts_per_asset_per_week < 0) {
+      throw new Error("Invalid detection summary.");
+    }
+  } else if (!Array.isArray(data)) {
+    throw new Error("Invalid dummy data.");
+  }
+  return data;
 }
 
 function applyReviews(alerts, reviews) {
@@ -54,6 +63,8 @@ export async function get(path, signal) {
   const [resource, query] = path.split("?");
   const params = new URLSearchParams(query);
   const rows = await loadData(resource, params, signal);
+  if (resource === "/report/detection") return rows;
+
   const reviews = readReviews();
 
   if (resource === "/alerts") {

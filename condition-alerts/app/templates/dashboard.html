@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Dashboard | Condition Monitoring</title>
+    <link rel="stylesheet" href="../static/vendor/bootstrap/bootstrap.min.css">
+    <link rel="stylesheet" href="../static/css/styles.css">
+    <script defer src="../static/vendor/bootstrap/bootstrap.bundle.min.js"></script>
+    <script type="module" src="../static/js/dashboard.js"></script>
+</head>
+<body>
+    <a class="skip-link" href="#main">Skip to main content</a>
+    <header>
+        <nav class="navbar" aria-label="Main navigation">
+            <div class="container-xl">
+                <span class="navbar-brand">Condition Monitoring</span>
+                <ul class="nav">
+                <li class="nav-item"><a class="nav-link active" aria-current="page" href="dashboard.html">Dashboard</a></li>
+                <li class="nav-item"><a class="nav-link" href="assets.html">Assets</a></li>
+                <li class="nav-item"><a class="nav-link" href="alerts.html">Alerts</a></li>
+                <li class="nav-item"><a class="nav-link" href="work_orders.html">Work orders</a></li>
+                <li class="nav-item"><a class="nav-link" href="sensor_health.html">Sensor health</a></li>
+                <li class="nav-item"><a class="nav-link" href="detection.html">Detection summary</a></li>
+                </ul>
+            </div>
+        </nav>
+    </header>
+
+    <main id="main" class="container-xl py-4" tabindex="-1">
+        <h1>Dashboard</h1>
+        <div id="message" role="status" class="alert alert-success" hidden></div>
+        <div id="error" role="alert" class="alert alert-danger" hidden></div>
+        <section aria-labelledby="health-heading">
+            <div class="d-flex flex-wrap gap-2 justify-content-between align-items-center mb-2">
+                <h2 id="health-heading">Asset health</h2>
+                <button class="btn btn-outline-primary btn-sm" id="refresh-dashboard" type="button">Refresh dashboard</button>
+            </div>
+            <p id="health-counts" role="status">Loading dashboard overview…</p>
+            <div id="asset-grid" class="dashboard-grid mb-3"></div>
+        </section>
+        <section class="card mb-3" aria-labelledby="summary-heading">
+            <div class="card-body">
+                <h2 id="summary-heading">Detection summary</h2>
+                <p id="summary-state" role="status" class="text-secondary mb-2">Loading detection summary…</p>
+                <dl class="result-grid">
+                    <div><dt>Detected failures</dt><dd id="detected">—</dd></div>
+                    <div><dt>Total failures</dt><dd id="failures">—</dd></div>
+                    <div><dt>Alerts per asset per week</dt><dd id="rate">—</dd></div>
+                </dl>
+            </div>
+        </section>
+    </main>
+
+    <footer class="container-xl py-3 border-top">
+        <p class="mb-0">MFG-CP-05 · Predictive maintenance &amp; condition monitoring · All times are UTC</p>
+    </footer>
+    <script>
+        if (location.protocol === "file:") {
+            const error = document.getElementById("error");
+            error.textContent = "Start the frontend server and open http://127.0.0.1:5500/templates/dashboard.html to load the dummy data.";
+            error.hidden = false;
+            document.getElementById("summary-state").textContent = "Waiting for the local frontend server.";
+            const counts = document.getElementById("health-counts");
+            if (counts) counts.textContent = "Waiting for the local frontend server.";
+        }
+    </script>
+</body>
+</html>

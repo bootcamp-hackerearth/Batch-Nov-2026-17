@@ -7,7 +7,7 @@ APP = Path(__file__).resolve().parents[1] / "app"
 
 class TestSprint3(unittest.TestCase):
     def test_page_shells(self):
-        for name in ("assets", "alerts", "work_orders", "sensor_health", "detection"):
+        for name in ("dashboard", "assets", "alerts", "work_orders", "sensor_health", "detection"):
             with self.subTest(page=name):
                 html = (APP / "templates" / f"{name}.html").read_text(encoding="utf-8")
                 for landmark in ("<header>", "<nav", "<main", "<footer"):
@@ -123,6 +123,43 @@ class TestSprint3(unittest.TestCase):
         self.assertIn("display: flex;", css)
         self.assertIn("flex-wrap: wrap;", css)
         self.assertIn("justify-self: start;", css)
+
+
+    def test_dashboard_page(self):
+        html = (APP / "templates/dashboard.html").read_text(encoding="utf-8")
+        self.assertIn('id="asset-grid"', html)
+        self.assertIn('class="dashboard-grid mb-3"', html)
+        self.assertIn('id="health-counts"', html)
+        self.assertIn('id="refresh-dashboard"', html)
+        self.assertIn('href="dashboard.html"', html)
+        self.assertNotIn("url_for", html)
+        for page in (APP / "templates").glob("*.html"):
+            self.assertIn('href="dashboard.html"', page.read_text(encoding="utf-8"))
+
+    def test_detection_summary(self):
+        data = json.loads((APP / "static/data/detection.json").read_text(encoding="utf-8"))
+        self.assertTrue(0 <= data["detected"] <= data["failures"])
+        self.assertGreaterEqual(data["alerts_per_asset_per_week"], 0)
+        for name in ("dashboard", "detection"):
+            html = (APP / "templates" / f"{name}.html").read_text(encoding="utf-8")
+            for field in ("failures", "detected", "rate", "summary-state"):
+                self.assertIn(f'id="{field}"', html)
+
+    def test_dashboard_data_source(self):
+        api = (APP / "static/js/api.js").read_text(encoding="utf-8")
+        dashboard = (APP / "static/js/dashboard.js").read_text(encoding="utf-8")
+        detection = (APP / "static/js/detection.js").read_text(encoding="utf-8")
+        self.assertIn("../data/detection.json", api)
+        self.assertIn('get("/assets")', dashboard)
+        self.assertIn('badge(health)', dashboard)
+        self.assertIn('get("/report/detection")', detection)
+        self.assertNotIn("/api/", api)
+
+    def test_dashboard_grid(self):
+        css = (APP / "static/css/styles.css").read_text(encoding="utf-8")
+        self.assertIn(".dashboard-grid", css)
+        self.assertIn(".result-grid", css)
+        self.assertIn("grid-template-columns: repeat(auto-fit", css)
 
 
 if __name__ == "__main__":
