@@ -1,4 +1,35 @@
-{% extends "base.html" %}
-{% block title %}Detection summary{% endblock %}
-{% block content %}
-{% endblock %}
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Detection summary | Condition Monitoring</title>
+    <link rel="stylesheet" href="../static/vendor/bootstrap/bootstrap.min.css">
+    <link rel="stylesheet" href="../static/css/styles.css">
+    <script defer src="../static/vendor/bootstrap/bootstrap.bundle.min.js"></script>
+</head>
+<body>
+    <header>
+        <nav class="navbar" aria-label="Main navigation">
+            <div class="container-xl">
+                <span class="navbar-brand">Condition Monitoring</span>
+                <ul class="nav">
+                <li class="nav-item"><a class="nav-link" href="assets.html">Assets</a></li>
+                <li class="nav-item"><a class="nav-link" href="alerts.html">Alerts</a></li>
+                <li class="nav-item"><a class="nav-link" href="work_orders.html">Work orders</a></li>
+                <li class="nav-item"><a class="nav-link" href="sensor_health.html">Sensor health</a></li>
+                <li class="nav-item"><a class="nav-link active" aria-current="page" href="detection.html">Detection summary</a></li>
+                </ul>
+            </div>
+        </nav>
+    </header>
+
+    <main id="main" class="container-xl py-4" tabindex="-1">
+        <h1>Detection summary</h1>
+    </main>
+
+    <footer class="container-xl py-3 border-top">
+        <p class="mb-0">MFG-CP-05 · Predictive maintenance &amp; condition monitoring · All times are UTC</p>
+    </footer>
+</body>
+</html>
