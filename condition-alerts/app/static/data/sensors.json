@@ -1,0 +1,110 @@
+[
+  {
+    "sensor_id": "S-A101-CUR",
+    "asset_id": "A-101",
+    "last_reading_time": "2026-06-30 09:50:00",
+    "status": "ok"
+  },
+  {
+    "sensor_id": "S-A101-TMP",
+    "asset_id": "A-101",
+    "last_reading_time": "2026-06-30 09:50:00",
+    "status": "ok"
+  },
+  {
+    "sensor_id": "S-A101-VIB",
+    "asset_id": "A-101",
+    "last_reading_time": "2026-06-30 09:50:00",
+    "status": "ok"
+  },
+  {
+    "sensor_id": "S-A102-CUR",
+    "asset_id": "A-102",
+    "last_reading_time": "2026-06-30 09:50:00",
+    "status": "ok"
+  },
+  {
+    "sensor_id": "S-A102-TMP",
+    "asset_id": "A-102",
+    "last_reading_time": "2026-06-30 09:50:00",
+    "status": "ok"
+  },
+  {
+    "sensor_id": "S-A102-VIB",
+    "asset_id": "A-102",
+    "last_reading_time": "2026-06-30 09:50:00",
+    "status": "ok"
+  },
+  {
+    "sensor_id": "S-A103-CUR",
+    "asset_id": "A-103",
+    "last_reading_time": "2026-06-30 09:50:00",
+    "status": "ok"
+  },
+  {
+    "sensor_id": "S-A103-TMP",
+    "asset_id": "A-103",
+    "last_reading_time": "2026-06-30 09:50:00",
+    "status": "ok"
+  },
+  {
+    "sensor_id": "S-A103-VIB",
+    "asset_id": "A-103",
+    "last_reading_time": "2026-06-30 09:50:00",
+    "status": "ok"
+  },
+  {
+    "sensor_id": "S-A201-CUR",
+    "asset_id": "A-201",
+    "last_reading_time": "2026-06-30 09:50:00",
+    "status": "ok"
+  },
+  {
+    "sensor_id": "S-A201-TMP",
+    "asset_id": "A-201",
+    "last_reading_time": "2026-06-30 09:50:00",
+    "status": "ok"
+  },
+  {
+    "sensor_id": "S-A201-VIB",
+    "asset_id": "A-201",
+    "last_reading_time": "2026-06-30 09:50:00",
+    "status": "ok"
+  },
+  {
+    "sensor_id": "S-A202-CUR",
+    "asset_id": "A-202",
+    "last_reading_time": "2026-06-30 09:50:00",
+    "status": "ok"
+  },
+  {
+    "sensor_id": "S-A202-TMP",
+    "asset_id": "A-202",
+    "last_reading_time": "2026-06-30 09:20:00",
+    "status": "silent"
+  },
+  {
+    "sensor_id": "S-A202-VIB",
+    "asset_id": "A-202",
+    "last_reading_time": "2026-06-30 09:50:00",
+    "status": "ok"
+  },
+  {
+    "sensor_id": "S-A203-CUR",
+    "asset_id": "A-203",
+    "last_reading_time": "2026-06-30 09:50:00",
+    "status": "ok"
+  },
+  {
+    "sensor_id": "S-A203-TMP",
+    "asset_id": "A-203",
+    "last_reading_time": "2026-06-30 09:50:00",
+    "status": "ok"
+  },
+  {
+    "sensor_id": "S-A203-VIB",
+    "asset_id": "A-203",
+    "last_reading_time": "2026-06-30 09:50:00",
+    "status": "ok"
+  }
+]

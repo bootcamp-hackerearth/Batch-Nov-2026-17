@@ -1,7 +1,8 @@
 const files = {
   "/assets": "../data/assets.json",
   "/alerts": "../data/alerts.json",
-  "/report/detection": "../data/detection.json"
+  "/report/detection": "../data/detection.json",
+  "/health/sensors": "../data/sensors.json"
 };
 
 const storageKey = "mfg-cp-05-demo-reviews";
@@ -63,7 +64,7 @@ export async function get(path, signal) {
   const [resource, query] = path.split("?");
   const params = new URLSearchParams(query);
   const rows = await loadData(resource, params, signal);
-  if (resource === "/report/detection") return rows;
+  if (resource === "/report/detection" || resource === "/health/sensors") return rows;
 
   const reviews = readReviews();
 

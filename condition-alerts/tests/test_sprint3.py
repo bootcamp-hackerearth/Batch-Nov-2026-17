@@ -159,7 +159,43 @@ class TestSprint3(unittest.TestCase):
         css = (APP / "static/css/styles.css").read_text(encoding="utf-8")
         self.assertIn(".dashboard-grid", css)
         self.assertIn(".result-grid", css)
-        self.assertIn("grid-template-columns: repeat(auto-fit", css)
+        self.assertIn("grid-template-columns: minmax(0, 1fr)", css)
+        self.assertIn("grid-template-columns: repeat(2, minmax(0, 1fr))", css)
+        self.assertIn("grid-template-columns: repeat(3, minmax(0, 1fr))", css)
+
+
+    def test_sensor_health_page(self):
+        html = (APP / "templates/sensor_health.html").read_text(encoding="utf-8")
+        self.assertIn('id="sensors-table"', html)
+        self.assertIn('id="silent-list"', html)
+        self.assertIn('id="refresh"', html)
+        self.assertIn('<th scope="col">Sensor ID</th>', html)
+        self.assertIn('<th scope="col">Latest reading (UTC)</th>', html)
+        self.assertIn('<th scope="col">Status</th>', html)
+
+    def test_dummy_sensor_health(self):
+        rows = json.loads((APP / "static/data/sensors.json").read_text(encoding="utf-8"))
+        assets = json.loads((APP / "static/data/assets.json").read_text(encoding="utf-8"))
+        self.assertEqual(len(rows), 18)
+        self.assertEqual(len({row["sensor_id"] for row in rows}), 18)
+        self.assertEqual({row["asset_id"] for row in rows}, {row["asset_id"] for row in assets})
+        self.assertEqual({row["sensor_id"] for row in rows if row["status"] == "silent"}, {"S-A202-TMP"})
+        self.assertEqual({row["asset_id"] for row in rows if row["status"] == "silent"},
+                         {row["asset_id"] for row in assets if row["health"] == "silent"})
+
+    def test_sensor_data_source(self):
+        api = (APP / "static/js/api.js").read_text(encoding="utf-8")
+        js = (APP / "static/js/sensor_health.js").read_text(encoding="utf-8")
+        self.assertIn("../data/sensors.json", api)
+        self.assertIn('get("/health/sensors")', js)
+        self.assertIn('r.status === "silent"', js)
+        self.assertNotIn("/api/", api)
+
+    def test_responsive_grid(self):
+        css = (APP / "static/css/styles.css").read_text(encoding="utf-8")
+        for breakpoint in ("max-width: 991.98px", "min-width: 576px", "min-width: 992px"):
+            self.assertIn(breakpoint, css)
+        self.assertIn("justify-self: start;", css)
 
 
 if __name__ == "__main__":
