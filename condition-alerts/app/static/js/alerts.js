@@ -1,4 +1,5 @@
 import { get, post } from "./api.js";
+import { normalizeReason, validateReason } from "./validation.js";
 import { byId, show, clearMessages, badge, readable, clearTable, renderRows, tableState } from "./ui.js";
 
 const status = byId("status-filter");
@@ -210,9 +211,10 @@ byId("false-alarm-form").addEventListener("submit", async event => {
   event.preventDefault();
   if (!selectedAlert || reviewing) return;
 
-  const value = reason.value.trim();
-  if (!value || [...value].length > 200) {
-    showReasonError("Enter a reason between 1 and 200 characters.");
+  const value = normalizeReason(reason.value);
+  const problem = validateReason(value);
+  if (problem) {
+    showReasonError(problem);
     return;
   }
 

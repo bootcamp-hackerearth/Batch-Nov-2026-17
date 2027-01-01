@@ -106,7 +106,7 @@ class TestSprint3(unittest.TestCase):
         self.assertIn('for="false-alarm-reason"', html)
         self.assertIn('name="reason" rows="3" required', html)
         self.assertIn('reject.textContent = "False alarm"', alerts)
-        self.assertIn("reason.value.trim()", alerts)
+        self.assertIn("normalizeReason(reason.value)", alerts)
 
     def test_false_alarm_mock_review(self):
         api = (APP / "static/js/api.js").read_text(encoding="utf-8")
@@ -318,6 +318,44 @@ class TestSprint3(unittest.TestCase):
         self.assertIn('"No alerts match."', js)
         self.assertIn("search.disabled = pending", js)
         self.assertIn("available = false", js)
+
+
+    def test_rule_date_range_form(self):
+        html = (APP / "templates/dashboard.html").read_text(encoding="utf-8")
+        self.assertIn('id="run-form" novalidate', html)
+        for field in ("from", "to"):
+            self.assertIn(f'for="{field}"', html)
+            self.assertIn(f'id="{field}" name="{field}"', html)
+        self.assertEqual(html.count('type="datetime-local"'), 2)
+        self.assertIn('id="range-error"', html)
+        self.assertIn('id="range-message"', html)
+        self.assertIn("Check date range", html)
+
+    def test_date_range_validation(self):
+        js = (APP / "static/js/validation.js").read_text(encoding="utf-8")
+        self.assertIn("export function validateDateRange({ from, to })", js)
+        self.assertIn("Expected ISO datetime", js)
+        self.assertIn("from must not be after to", js)
+        self.assertIn('Date.parse(from + "Z") > Date.parse(to + "Z")', js)
+        dashboard = (APP / "static/js/dashboard.js").read_text(encoding="utf-8")
+        self.assertIn("validateDateRange(range)", dashboard)
+        self.assertIn('show("range-error", problem)', dashboard)
+        self.assertIn('show("range-message", "Date range is valid.")', dashboard)
+        self.assertIn('input.removeAttribute("aria-invalid")', dashboard)
+        self.assertNotIn('post("/rules/run"', dashboard)
+
+    def test_shared_reason_validation(self):
+        js = (APP / "static/js/validation.js").read_text(encoding="utf-8")
+        self.assertIn("Reason must contain 1 to 200 characters", js)
+        self.assertIn("[...normalizeReason(reason)].length", js)
+        alerts = (APP / "static/js/alerts.js").read_text(encoding="utf-8")
+        api = (APP / "static/js/api.js").read_text(encoding="utf-8")
+        self.assertIn('from "./validation.js"', alerts)
+        self.assertIn('from "./validation.js"', api)
+        self.assertIn("validateReason(value)", alerts)
+        self.assertIn("showReasonError(problem)", alerts)
+        self.assertIn("validateReason(reason)", api)
+        self.assertIn("new ApiError(problem, 422)", api)
 
 
 if __name__ == "__main__":

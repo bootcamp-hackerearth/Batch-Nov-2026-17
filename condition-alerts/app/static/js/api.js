@@ -1,3 +1,5 @@
+import { normalizeReason, validateReason } from "./validation.js";
+
 const files = {
   "/assets": "../data/assets.json",
   "/alerts": "../data/alerts.json",
@@ -133,10 +135,9 @@ export async function post(path, data = {}) {
   }
 
   if (match[2] === "false-alarm") {
-    const reason = typeof data?.reason === "string" ? data.reason.trim() : "";
-    if (!reason || [...reason].length > 200) {
-      throw new ApiError("Enter a reason between 1 and 200 characters.", 422);
-    }
+    const reason = normalizeReason(data?.reason);
+    const problem = validateReason(reason);
+    if (problem) throw new ApiError(problem, 422);
 
     reviews.push({
       alert_id: alert.alert_id,

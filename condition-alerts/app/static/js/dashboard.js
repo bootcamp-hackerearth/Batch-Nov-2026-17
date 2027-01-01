@@ -1,6 +1,7 @@
 import { get } from "./api.js";
 import { byId, show, badge } from "./ui.js";
 import { loadSummary } from "./detection.js";
+import { isValidDateTime, validateDateRange } from "./validation.js";
 
 function resetOverview(message = "Loading dashboard overview…") {
   byId("asset-grid").replaceChildren();
@@ -34,6 +35,41 @@ async function loadOverview() {
     return false;
   }
 }
+
+const fromInput = byId("from");
+const toInput = byId("to");
+
+function clearRangeMessages() {
+  show("range-error", "");
+  show("range-message", "");
+  [fromInput, toInput].forEach(input => {
+    input.classList.remove("is-invalid");
+    input.removeAttribute("aria-invalid");
+  });
+}
+
+[fromInput, toInput].forEach(input => {
+  input.addEventListener("input", clearRangeMessages);
+});
+
+byId("run-form").addEventListener("submit", event => {
+  event.preventDefault();
+  clearRangeMessages();
+  const range = { from: fromInput.value, to: toInput.value };
+  const problem = validateDateRange(range);
+  if (problem) {
+    const fromInvalid = !isValidDateTime(range.from) || problem === "from must not be after to";
+    const toInvalid = !isValidDateTime(range.to);
+    fromInput.classList.toggle("is-invalid", fromInvalid);
+    toInput.classList.toggle("is-invalid", toInvalid);
+    fromInput.setAttribute("aria-invalid", String(fromInvalid));
+    toInput.setAttribute("aria-invalid", String(toInvalid));
+    show("range-error", problem);
+    (fromInvalid ? fromInput : toInput).focus();
+    return;
+  }
+  show("range-message", "Date range is valid.");
+});
 
 const refresh = byId("refresh-dashboard");
 async function refreshDashboard() {
