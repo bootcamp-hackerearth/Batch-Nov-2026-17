@@ -294,5 +294,31 @@ class TestSprint3(unittest.TestCase):
         self.assertEqual((icons / "fonts/bootstrap-icons.woff2").read_bytes()[:4], b"wOF2")
 
 
+    def test_alert_search_field(self):
+        html = (APP / "templates/alerts.html").read_text(encoding="utf-8")
+        self.assertIn('for="search">Search by asset ID or indicator', html)
+        self.assertIn('id="search" type="search"', html)
+        self.assertIn('role="search"', html)
+
+    def test_alert_search_debounce(self):
+        js = (APP / "static/js/alerts.js").read_text(encoding="utf-8")
+        self.assertIn('search.addEventListener("input"', js)
+        self.assertIn("clearTimeout(searchTimer)", js)
+        self.assertIn("searchTimer = setTimeout(", js)
+        self.assertIn("}, 300);", js)
+        self.assertIn("if (available && !reviewing) draw()", js)
+
+    def test_alert_search_filter(self):
+        js = (APP / "static/js/alerts.js").read_text(encoding="utf-8")
+        self.assertIn("search.value.trim().toLowerCase()", js)
+        self.assertIn("rows.filter(", js)
+        self.assertIn("rowStatus === status.value", js)
+        self.assertIn("[asset_id, indicator, readable(indicator)]", js)
+        self.assertIn(".includes(renderedTerm)", js)
+        self.assertIn('"No alerts match."', js)
+        self.assertIn("search.disabled = pending", js)
+        self.assertIn("available = false", js)
+
+
 if __name__ == "__main__":
     unittest.main()

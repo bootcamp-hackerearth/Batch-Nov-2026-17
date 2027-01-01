@@ -3,8 +3,12 @@ import { byId, show, clearMessages, badge, readable, clearTable, renderRows, tab
 
 const status = byId("status-filter");
 const refresh = byId("refresh-alerts");
+const search = byId("search");
 let rows = [];
 let latest = 0;
+let available = false;
+let searchTimer;
+let renderedTerm = "";
 let returnTo;
 let reviewing = false;
 let selectedAlert;
@@ -18,9 +22,14 @@ function setReviewPending(pending) {
   reviewing = pending;
   status.disabled = pending;
   refresh.disabled = pending;
+  search.disabled = pending;
+  if (pending) clearTimeout(searchTimer);
   byId("alerts-table").querySelectorAll("button[data-action]").forEach(button => {
     button.disabled = pending;
   });
+  if (!pending && available && search.value.trim().toLowerCase() !== renderedTerm) {
+    draw();
+  }
 }
 
 function restoreFocus() {
@@ -52,7 +61,14 @@ function reviewCell(alert) {
 }
 
 function draw() {
-  const visible = rows;
+  clearTimeout(searchTimer);
+  renderedTerm = search.value.trim().toLowerCase();
+  const visible = rows.filter(({ asset_id, indicator, status: rowStatus }) =>
+    rowStatus === status.value &&
+    [asset_id, indicator, readable(indicator)].some(text =>
+      text.toLowerCase().includes(renderedTerm)
+    )
+  );
   renderRows("alerts-table", visible, alert => [
     alert.alert_id, alert.asset_id, readable(alert.indicator), alert.alert_type,
     alert.first_reading_time, alert.raised_at, badge(alert.status), reviewCell(alert),
@@ -61,13 +77,16 @@ function draw() {
 
 async function loadAlerts() {
   const request = ++latest;
+  clearTimeout(searchTimer);
   rows = [];
+  available = false;
   clearTable("alerts-table", "Loading alerts…");
   try {
     const result = await get(`/alerts?status=${status.value}`);
     if (request !== latest) return;
     rows = result;
     draw();
+    available = true;
   } catch (error) {
     if (request !== latest) return;
     show("error", error.message);
@@ -84,6 +103,13 @@ function refreshAlerts() {
 status.addEventListener("change", refreshAlerts);
 refresh.addEventListener("click", refreshAlerts);
 byId("filter-form").addEventListener("submit", event => event.preventDefault());
+
+search.addEventListener("input", () => {
+  clearTimeout(searchTimer);
+  searchTimer = setTimeout(() => {
+    if (available && !reviewing) draw();
+  }, 300);
+});
 
 async function review(alert) {
   clearMessages();
