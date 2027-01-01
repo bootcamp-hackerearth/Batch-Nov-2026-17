@@ -245,5 +245,54 @@ class TestSprint3(unittest.TestCase):
         self.assertNotIn('method: "POST"', api)
 
 
+    def test_dashboard_stat_cards(self):
+        html = (APP / "templates/dashboard.html").read_text(encoding="utf-8")
+        for field in ("asset-count", "open-count", "order-count", "silent-count"):
+            self.assertIn(f'id="{field}"', html)
+        self.assertEqual(html.count('class="col-6 col-lg-3"'), 4)
+        self.assertIn('id="stats-heading"', html)
+        self.assertIn('class="alert alert-success" hidden', html)
+
+    def test_dashboard_stats_source(self):
+        js = (APP / "static/js/dashboard.js").read_text(encoding="utf-8")
+        self.assertIn('get("/assets")', js)
+        self.assertIn('get("/alerts?status=open")', js)
+        self.assertIn('get("/work-orders")', js)
+        self.assertIn('count("silent")', js)
+        self.assertIn('show("message", "Dashboard data loaded successfully.")', js)
+        self.assertIn('refreshed.every(Boolean)', js)
+        self.assertNotIn("/api/", js)
+
+    def test_responsive_navigation(self):
+        for page in (APP / "templates").glob("*.html"):
+            with self.subTest(page=page.name):
+                html = page.read_text(encoding="utf-8")
+                self.assertIn('class="navbar navbar-expand-lg"', html)
+                self.assertIn('data-bs-toggle="collapse"', html)
+                self.assertIn('data-bs-target="#navigation"', html)
+                self.assertIn('aria-controls="navigation"', html)
+                self.assertIn('aria-expanded="false"', html)
+                self.assertIn('aria-label="Toggle navigation"', html)
+                self.assertIn('class="collapse navbar-collapse" id="navigation"', html)
+                self.assertIn('class="navbar-nav ms-lg-auto"', html)
+                self.assertIn('bootstrap.bundle.min.js', html)
+
+    def test_health_badge_icons(self):
+        js = (APP / "static/js/ui.js").read_text(encoding="utf-8")
+        icons = APP / "static/vendor/bootstrap-icons"
+        css = (icons / "bootstrap-icons.min.css").read_text(encoding="utf-8")
+        for icon in ("check-circle", "eye", "volume-mute"):
+            self.assertIn(f'"{icon}"', js)
+            self.assertIn(f".bi-{icon}::before", css)
+        self.assertIn('icon.setAttribute("aria-hidden", "true")', js)
+        self.assertIn("span.append(readable(value))", js)
+        for page in (APP / "templates").glob("*.html"):
+            self.assertIn('href="../static/vendor/bootstrap-icons/bootstrap-icons.min.css"',
+                          page.read_text(encoding="utf-8"))
+        self.assertTrue((icons / "LICENSE").is_file())
+        self.assertEqual((icons / "fonts/bootstrap-icons.woff").read_bytes()[:4], b"wOFF")
+        self.assertEqual((icons / "fonts/bootstrap-icons.woff2").read_bytes()[:4], b"wOF2")
+
+
 if __name__ == "__main__":
     unittest.main()

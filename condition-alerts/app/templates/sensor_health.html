@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Sensor health | Condition Monitoring</title>
     <link rel="stylesheet" href="../static/vendor/bootstrap/bootstrap.min.css">
+    <link rel="stylesheet" href="../static/vendor/bootstrap-icons/bootstrap-icons.min.css">
     <link rel="stylesheet" href="../static/css/styles.css">
     <script defer src="../static/vendor/bootstrap/bootstrap.bundle.min.js"></script>
     <script type="module" src="../static/js/sensor_health.js"></script>
@@ -12,17 +13,22 @@
 <body>
     <a class="skip-link" href="#main">Skip to main content</a>
     <header>
-        <nav class="navbar" aria-label="Main navigation">
+        <nav class="navbar navbar-expand-lg" aria-label="Main navigation">
             <div class="container-xl">
                 <span class="navbar-brand">Condition Monitoring</span>
-                <ul class="nav">
-                <li class="nav-item"><a class="nav-link" href="dashboard.html">Dashboard</a></li>
-                <li class="nav-item"><a class="nav-link" href="assets.html">Assets</a></li>
-                <li class="nav-item"><a class="nav-link" href="alerts.html">Alerts</a></li>
-                <li class="nav-item"><a class="nav-link" href="work_orders.html">Work orders</a></li>
-                <li class="nav-item"><a class="nav-link active" aria-current="page" href="sensor_health.html">Sensor health</a></li>
-                <li class="nav-item"><a class="nav-link" href="detection.html">Detection summary</a></li>
-                </ul>
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navigation" aria-controls="navigation" aria-expanded="false" aria-label="Toggle navigation">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+                <div class="collapse navbar-collapse" id="navigation">
+                    <ul class="navbar-nav ms-lg-auto">
+                        <li class="nav-item"><a class="nav-link" href="dashboard.html">Dashboard</a></li>
+                        <li class="nav-item"><a class="nav-link" href="assets.html">Assets</a></li>
+                        <li class="nav-item"><a class="nav-link" href="alerts.html">Alerts</a></li>
+                        <li class="nav-item"><a class="nav-link" href="work_orders.html">Work orders</a></li>
+                        <li class="nav-item"><a class="nav-link active" aria-current="page" href="sensor_health.html">Sensor health</a></li>
+                        <li class="nav-item"><a class="nav-link" href="detection.html">Detection summary</a></li>
+                    </ul>
+                </div>
             </div>
         </nav>
     </header>

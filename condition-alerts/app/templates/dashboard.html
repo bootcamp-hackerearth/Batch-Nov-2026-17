@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Dashboard | Condition Monitoring</title>
     <link rel="stylesheet" href="../static/vendor/bootstrap/bootstrap.min.css">
+    <link rel="stylesheet" href="../static/vendor/bootstrap-icons/bootstrap-icons.min.css">
     <link rel="stylesheet" href="../static/css/styles.css">
     <script defer src="../static/vendor/bootstrap/bootstrap.bundle.min.js"></script>
     <script type="module" src="../static/js/dashboard.js"></script>
@@ -12,17 +13,22 @@
 <body>
     <a class="skip-link" href="#main">Skip to main content</a>
     <header>
-        <nav class="navbar" aria-label="Main navigation">
+        <nav class="navbar navbar-expand-lg" aria-label="Main navigation">
             <div class="container-xl">
                 <span class="navbar-brand">Condition Monitoring</span>
-                <ul class="nav">
-                <li class="nav-item"><a class="nav-link active" aria-current="page" href="dashboard.html">Dashboard</a></li>
-                <li class="nav-item"><a class="nav-link" href="assets.html">Assets</a></li>
-                <li class="nav-item"><a class="nav-link" href="alerts.html">Alerts</a></li>
-                <li class="nav-item"><a class="nav-link" href="work_orders.html">Work orders</a></li>
-                <li class="nav-item"><a class="nav-link" href="sensor_health.html">Sensor health</a></li>
-                <li class="nav-item"><a class="nav-link" href="detection.html">Detection summary</a></li>
-                </ul>
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navigation" aria-controls="navigation" aria-expanded="false" aria-label="Toggle navigation">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+                <div class="collapse navbar-collapse" id="navigation">
+                    <ul class="navbar-nav ms-lg-auto">
+                        <li class="nav-item"><a class="nav-link active" aria-current="page" href="dashboard.html">Dashboard</a></li>
+                        <li class="nav-item"><a class="nav-link" href="assets.html">Assets</a></li>
+                        <li class="nav-item"><a class="nav-link" href="alerts.html">Alerts</a></li>
+                        <li class="nav-item"><a class="nav-link" href="work_orders.html">Work orders</a></li>
+                        <li class="nav-item"><a class="nav-link" href="sensor_health.html">Sensor health</a></li>
+                        <li class="nav-item"><a class="nav-link" href="detection.html">Detection summary</a></li>
+                    </ul>
+                </div>
             </div>
         </nav>
     </header>
@@ -31,6 +37,43 @@
         <h1>Dashboard</h1>
         <div id="message" role="status" class="alert alert-success" hidden></div>
         <div id="error" role="alert" class="alert alert-danger" hidden></div>
+        <section aria-labelledby="stats-heading">
+            <h2 id="stats-heading">Key figures</h2>
+            <div class="row g-3 mb-3">
+                <div class="col-6 col-lg-3">
+                    <div class="card h-100">
+                        <div class="card-body">
+                            <h3 class="metric-label">Monitored assets</h3>
+                            <p class="metric-value" id="asset-count">—</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-6 col-lg-3">
+                    <div class="card h-100">
+                        <div class="card-body">
+                            <h3 class="metric-label">Open alerts</h3>
+                            <p class="metric-value" id="open-count">—</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-6 col-lg-3">
+                    <div class="card h-100">
+                        <div class="card-body">
+                            <h3 class="metric-label">Work orders</h3>
+                            <p class="metric-value" id="order-count">—</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-6 col-lg-3">
+                    <div class="card h-100">
+                        <div class="card-body">
+                            <h3 class="metric-label">Silent assets</h3>
+                            <p class="metric-value" id="silent-count">—</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
         <section aria-labelledby="health-heading">
             <div class="d-flex flex-wrap gap-2 justify-content-between align-items-center mb-2">
                 <h2 id="health-heading">Asset health</h2>

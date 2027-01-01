@@ -5,12 +5,17 @@ import { loadSummary } from "./detection.js";
 function resetOverview(message = "Loading dashboard overview…") {
   byId("asset-grid").replaceChildren();
   byId("health-counts").textContent = message;
+  ["asset-count", "open-count", "order-count", "silent-count"].forEach(id => {
+    byId(id).textContent = "—";
+  });
 }
 
 async function loadOverview() {
   resetOverview();
   try {
-    const assets = await get("/assets");
+    const [assets, alerts, orders] = await Promise.all([
+      get("/assets"), get("/alerts?status=open"), get("/work-orders"),
+    ]);
     byId("asset-grid").replaceChildren(...assets.map(({ asset_id, health }) => {
       const card = document.createElement("article");
       card.className = "card p-3";
@@ -21,6 +26,8 @@ async function loadOverview() {
     }));
     const count = state => assets.filter(({ health }) => health === state).length;
     byId("health-counts").textContent = `OK: ${count("ok")} · Watch: ${count("watch")} · Silent: ${count("silent")}`;
+    const figures = { "asset-count": assets.length, "open-count": alerts.length, "order-count": orders.length, "silent-count": count("silent") };
+    Object.entries(figures).forEach(([id, value]) => { byId(id).textContent = value; });
     return true;
   } catch (error) {
     resetOverview(`Dashboard overview unavailable. ${error.message}`);
@@ -37,6 +44,8 @@ async function refreshDashboard() {
     const refreshed = await Promise.all([loadOverview(), loadSummary()]);
     if (!refreshed.every(Boolean)) {
       show("error", "Dashboard data could not be fully refreshed. Please try again.");
+    } else {
+      show("message", "Dashboard data loaded successfully.");
     }
   } finally {
     refresh.disabled = false;

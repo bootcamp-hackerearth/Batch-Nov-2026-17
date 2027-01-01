@@ -22,7 +22,14 @@ export function badge(value) {
   const span = document.createElement("span");
   span.className = "status-pill";
   if (Object.hasOwn(labels, value)) span.classList.add(`status-${value}`);
-  span.textContent = readable(value);
+  const icons = { ok: "check-circle", watch: "eye", silent: "volume-mute" };
+  if (Object.hasOwn(icons, value)) {
+    const icon = document.createElement("i");
+    icon.className = `bi bi-${icons[value]} me-1`;
+    icon.setAttribute("aria-hidden", "true");
+    span.append(icon);
+  }
+  span.append(readable(value));
   return span;
 }
 
@@ -59,3 +66,4 @@ export function renderRows(id, rows, mapRow, emptyText = "No records found.") {
   table.tBodies[0].replaceChildren(fragment);
   tableState(id, rows.length ? "" : emptyText);
 }
+
