@@ -1,6 +1,7 @@
 import json
 import unittest
 from pathlib import Path
+from datetime import datetime, timedelta
 
 APP = Path(__file__).resolve().parents[1] / "app"
 
@@ -196,6 +197,52 @@ class TestSprint3(unittest.TestCase):
         for breakpoint in ("max-width: 991.98px", "min-width: 576px", "min-width: 992px"):
             self.assertIn(breakpoint, css)
         self.assertIn("justify-self: start;", css)
+
+
+    def test_work_orders_page(self):
+        html = (APP / "templates/work_orders.html").read_text(encoding="utf-8")
+        self.assertIn('id="orders-table"', html)
+        self.assertIn('id="orders-table-state"', html)
+        self.assertIn('id="refresh"', html)
+        self.assertIn('src="../static/js/work_orders.js"', html)
+        for column in ("Order ID", "Alert ID", "Asset", "Indicator",
+                       "Source reading (UTC)", "Priority", "Created (UTC)", "Due (UTC)", "Status"):
+            self.assertIn(f'<th scope="col">{column}</th>', html)
+        self.assertIn('class="table table-hover mb-0 responsive-table"', html)
+
+    def test_dummy_work_orders(self):
+        orders = json.loads((APP / "static/data/work_orders.json").read_text(encoding="utf-8"))
+        alerts = json.loads((APP / "static/data/alerts.json").read_text(encoding="utf-8"))
+        confirmed = {row["alert_id"]: row for row in alerts if row["status"] == "confirmed"}
+        self.assertEqual(len(orders), len(confirmed))
+        self.assertEqual(len({row["work_order_id"] for row in orders}), len(orders))
+        self.assertEqual(len({row["alert_id"] for row in orders}), len(orders))
+        hours = {"P1": 24, "P2": 72, "P3": 168}
+        priorities = {"A-101": "P1", "A-102": "P2", "A-103": "P3",
+                      "A-201": "P1", "A-202": "P2", "A-203": "P3"}
+        for order in orders:
+            alert = confirmed[order["alert_id"]]
+            self.assertEqual(order["asset_id"], alert["asset_id"])
+            self.assertEqual(order["work_order_id"], alert["work_order_id"])
+            self.assertEqual(order["priority"], priorities[order["asset_id"]])
+            created = datetime.fromisoformat(order["created_at"])
+            self.assertGreaterEqual(created, datetime.fromisoformat(alert["raised_at"]))
+            self.assertEqual(datetime.fromisoformat(order["due_by"]) - created,
+                             timedelta(hours=hours[order["priority"]]))
+            self.assertEqual(order["status"], "open")
+
+    def test_work_orders_data_source(self):
+        api = (APP / "static/js/api.js").read_text(encoding="utf-8")
+        js = (APP / "static/js/work_orders.js").read_text(encoding="utf-8")
+        self.assertIn("../data/work_orders.json", api)
+        self.assertIn('get("/work-orders")', js)
+        self.assertIn("readable(order.indicator)", js)
+        self.assertIn("order.first_reading_time", js)
+        self.assertIn("badge(order.status)", js)
+        self.assertIn("clearMessages()", js)
+        self.assertIn("Work orders unavailable.", js)
+        self.assertNotIn("/api/", api)
+        self.assertNotIn('method: "POST"', api)
 
 
 if __name__ == "__main__":

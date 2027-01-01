@@ -2,7 +2,8 @@ const files = {
   "/assets": "../data/assets.json",
   "/alerts": "../data/alerts.json",
   "/report/detection": "../data/detection.json",
-  "/health/sensors": "../data/sensors.json"
+  "/health/sensors": "../data/sensors.json",
+  "/work-orders": "../data/work_orders.json"
 };
 
 const storageKey = "mfg-cp-05-demo-reviews";
@@ -71,6 +72,32 @@ export async function get(path, signal) {
   if (resource === "/alerts") {
     const status = params.get("status") || "open";
     return applyReviews(rows, reviews).filter(alert => alert.status === status);
+  }
+
+  if (resource === "/work-orders") {
+    const alerts = await loadData("/alerts", new URLSearchParams(), signal);
+    const newOrders = reviews.filter(review => review.status === "confirmed")
+      .map(review => ({
+        work_order_id: review.work_order_id,
+        alert_id: review.alert_id,
+        asset_id: review.asset_id,
+        priority: review.priority,
+        created_at: review.created_at,
+        due_by: review.due_by,
+        status: "open"
+      }));
+
+    return [...rows, ...newOrders]
+      .sort((a, b) => a.work_order_id - b.work_order_id)
+      .map(order => {
+        const alert = alerts.find(row => row.alert_id === order.alert_id);
+        if (!alert) throw new Error("Work order alert not found.");
+        return {
+          ...order,
+          indicator: alert.indicator,
+          first_reading_time: alert.first_reading_time
+        };
+      });
   }
 
   if (resource === "/assets" && reviews.length) {

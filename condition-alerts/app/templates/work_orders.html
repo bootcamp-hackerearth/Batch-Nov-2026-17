@@ -7,6 +7,7 @@
     <link rel="stylesheet" href="../static/vendor/bootstrap/bootstrap.min.css">
     <link rel="stylesheet" href="../static/css/styles.css">
     <script defer src="../static/vendor/bootstrap/bootstrap.bundle.min.js"></script>
+    <script type="module" src="../static/js/work_orders.js"></script>
 </head>
 <body>
     <a class="skip-link" href="#main">Skip to main content</a>
@@ -28,10 +29,46 @@
 
     <main id="main" class="container-xl py-4" tabindex="-1">
         <h1>Work orders</h1>
+        <div id="message" role="status" class="alert alert-success" hidden></div>
+        <div id="error" role="alert" class="alert alert-danger" hidden></div>
+        <section aria-labelledby="orders-heading">
+            <div class="d-flex flex-wrap gap-2 justify-content-between align-items-center mb-2">
+                <h2 id="orders-heading">Maintenance summary</h2>
+                <button class="btn btn-outline-primary btn-sm" id="refresh" type="button">Refresh orders</button>
+            </div>
+            <div class="table-responsive data-panel">
+                <table id="orders-table" class="table table-hover mb-0 responsive-table">
+                    <caption class="visually-hidden">Maintenance work orders (dummy data)</caption>
+                    <thead>
+                        <tr>
+                            <th scope="col">Order ID</th>
+                            <th scope="col">Alert ID</th>
+                            <th scope="col">Asset</th>
+                            <th scope="col">Indicator</th>
+                            <th scope="col">Source reading (UTC)</th>
+                            <th scope="col">Priority</th>
+                            <th scope="col">Created (UTC)</th>
+                            <th scope="col">Due (UTC)</th>
+                            <th scope="col">Status</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+                <p id="orders-table-state" class="table-state" role="status">Loading data…</p>
+            </div>
+        </section>
     </main>
 
     <footer class="container-xl py-3 border-top">
         <p class="mb-0">MFG-CP-05 · Predictive maintenance &amp; condition monitoring · All times are UTC</p>
     </footer>
+    <script>
+        if (location.protocol === "file:") {
+            const error = document.getElementById("error");
+            error.textContent = "Start the frontend server and open http://127.0.0.1:5500/templates/work_orders.html to load the dummy data.";
+            error.hidden = false;
+            document.getElementById("orders-table-state").textContent = "Waiting for the local frontend server.";
+        }
+    </script>
 </body>
 </html>
