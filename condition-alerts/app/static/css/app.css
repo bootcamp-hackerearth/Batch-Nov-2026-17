@@ -1329,3 +1329,37 @@ button:focus-visible {
     font-weight: 600;
     border-radius: 6px;
 }
+
+
+/* Mobile Table - Prevent Text Wrapping */
+
+@media (max-width: 575px) {
+
+    /* Work Orders date and time */
+    #workOrdersTable th,
+    #workOrdersTable td {
+        white-space: nowrap;
+    }
+
+    /* Sensor ID */
+    #sensorHealthTable th:first-child,
+    #sensorHealthTable td:first-child {
+        white-space: nowrap;
+        min-width: 120px;
+    }
+
+}
+
+/* Work Order Dates - Keep on One Line on Tablet */
+
+@media (min-width: 576px) and (max-width: 991px) {
+
+    #workOrdersTable th:nth-child(5),
+    #workOrdersTable th:nth-child(6),
+    #workOrdersTable td:nth-child(5),
+    #workOrdersTable td:nth-child(6) {
+        white-space: nowrap;
+        min-width: 155px;
+    }
+
+}

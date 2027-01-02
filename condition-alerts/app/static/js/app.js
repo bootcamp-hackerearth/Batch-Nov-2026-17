@@ -57,12 +57,19 @@ async function loadAssets() {
                 silent: "bg-danger"
             }[health] || "bg-secondary";
 
+            const healthIcon = {
+                ok: "bi-check-circle-fill",
+                watch: "bi-exclamation-triangle-fill",
+                silent: "bi-exclamation-circle-fill"
+            }[health] || "bi-info-circle-fill";
+
             return `
                 <tr>
                     <td>${asset.asset_id}</td>
                     <td>${escapeAlertHTML(asset.name)}</td>
                     <td>
                         <span class="badge ${badgeClass}">
+                            <i class="bi ${healthIcon} me-1"></i>
                             ${health.toUpperCase()}
                         </span>
                     </td>
@@ -426,12 +433,19 @@ async function loadSensorHealth() {
                 silent: "bg-danger"
             }[status] || "bg-secondary";
 
+            const healthIcon = {
+                ok: "bi-check-circle-fill",
+                watch: "bi-exclamation-triangle-fill",
+                silent: "bi-exclamation-circle-fill"
+            }[status] || "bi-info-circle-fill";
+
             return `
                 <tr>
                     <td>${escapeAlertHTML(sensor.sensor_id)}</td>
                     <td>${escapeAlertHTML(sensor.last_reading_time)}</td>
                     <td>
                         <span class="badge ${badgeClass}">
+                            <i class="bi ${healthIcon} me-1"></i>
                             ${escapeAlertHTML(status.toUpperCase())}
                         </span>
                     </td>
@@ -451,7 +465,6 @@ async function loadSensorHealth() {
         `;
     }
 }
-
 
 // Load Work Orders data from the backend API
 document.addEventListener("DOMContentLoaded", () => {
