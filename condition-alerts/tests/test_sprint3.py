@@ -358,5 +358,39 @@ class TestSprint3(unittest.TestCase):
         self.assertIn("new ApiError(problem, 422)", api)
 
 
+    def test_alert_table_class(self):
+        js = (APP / "static/js/alert_table.js").read_text(encoding="utf-8")
+        self.assertIn("export class AlertTable", js)
+        self.assertIn("constructor(table, onAction)", js)
+        self.assertEqual(js.count('addEventListener("click"'), 1)
+        self.assertIn('event.target.closest("button[data-action]")', js)
+        self.assertIn("table.contains(button)", js)
+        self.assertIn("return onAction(button)", js)
+        self.assertIn('button[data-alert-id=', js)
+        self.assertIn('closest("tr")', js)
+        self.assertIn("row.cells[6].replaceChildren(badge(alert.status))", js)
+        self.assertIn("row.cells[7].textContent = note", js)
+        self.assertIn("row.cells[6].tabIndex = -1", js)
+
+    def test_in_place_alert_review(self):
+        js = (APP / "static/js/alerts.js").read_text(encoding="utf-8")
+        self.assertIn('import { AlertTable } from "./alert_table.js";', js)
+        self.assertIn('new AlertTable(byId("alerts-table"), handle)', js)
+        self.assertIn("Object.assign(alert, changes)", js)
+        self.assertIn("table.update(alert, note)", js)
+        self.assertIn("returnTo = updatedCell ?? status", js)
+        self.assertIn('rows = rows.filter(row => row.status === status.value)', js)
+        self.assertIn('status: "confirmed"', js)
+        self.assertIn('status: "false_alarm"', js)
+        self.assertIn("false_alarm_reason: value", js)
+        self.assertIn("Reviewed alerts remain visible until the next search, status change or refresh.", js)
+        confirm = js.split("async function review(alert) {", 1)[1].split("} catch (error)", 1)[0]
+        self.assertIn("updateReviewedAlert(alert", confirm)
+        self.assertNotIn("loadAlerts()", confirm)
+        reject = js.split('await post(`/alerts/${selectedAlert.alert_id}/false-alarm`', 1)[1].split("} catch (error)", 1)[0]
+        self.assertIn("updateReviewedAlert(selectedAlert", reject)
+        self.assertNotIn("loadAlerts()", reject)
+
+
 if __name__ == "__main__":
     unittest.main()

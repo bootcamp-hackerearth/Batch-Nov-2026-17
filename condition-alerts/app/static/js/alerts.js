@@ -1,5 +1,6 @@
 import { get, post } from "./api.js";
 import { normalizeReason, validateReason } from "./validation.js";
+import { AlertTable } from "./alert_table.js";
 import { byId, show, clearMessages, badge, readable, clearTable, renderRows, tableState } from "./ui.js";
 
 const status = byId("status-filter");
@@ -112,14 +113,26 @@ search.addEventListener("input", () => {
   }, 300);
 });
 
+function updateReviewedAlert(alert, changes, note) {
+  Object.assign(alert, changes);
+  const updatedCell = table.update(alert, note);
+  returnTo = updatedCell ?? status;
+  rows = rows.filter(row => row.status === status.value);
+  if (updatedCell) {
+    tableState("alerts-table", "Reviewed alerts remain visible until the next search, status change or refresh.");
+  }
+}
+
 async function review(alert) {
   clearMessages();
   try {
     const result = await post(`/alerts/${alert.alert_id}/confirm`);
     const note = `Work order #${result.work_order_id} (${result.priority}), due ${result.due_by} UTC`;
     show("message", `Alert #${alert.alert_id}: Confirmed. ${note}`);
-    await loadAlerts();
-    returnTo = status;
+    updateReviewedAlert(alert, {
+      status: "confirmed",
+      work_order_id: result.work_order_id
+    }, note);
   } catch (error) {
     if (error.status === 409) {
       await loadAlerts();
@@ -162,6 +175,7 @@ function showReasonError(message) {
 }
 
 function openFalseAlarm(alert) {
+  clearTimeout(searchTimer);
   clearMessages();
   selectedAlert = alert;
   reason.value = "";
@@ -186,6 +200,9 @@ modal.addEventListener("hide.bs.modal", event => {
 modal.addEventListener("hidden.bs.modal", () => {
   selectedAlert = undefined;
   clearReasonError();
+  if (available && search.value.trim().toLowerCase() !== renderedTerm) {
+    draw();
+  }
   restoreFocus();
 });
 
@@ -226,8 +243,11 @@ byId("false-alarm-form").addEventListener("submit", async event => {
   try {
     await post(`/alerts/${selectedAlert.alert_id}/false-alarm`, { reason: value });
     show("message", `Alert #${selectedAlert.alert_id}: Marked as false alarm.`);
-    await loadAlerts();
-    returnTo = status;
+    updateReviewedAlert(selectedAlert, {
+      status: "false_alarm",
+      false_alarm_reason: value,
+      work_order_id: null
+    }, value);
     close = true;
   } catch (error) {
     const text = `${error.status ?? ""} ${error.message}`.trim();
@@ -247,9 +267,6 @@ byId("false-alarm-form").addEventListener("submit", async event => {
   }
 });
 
-byId("alerts-table").addEventListener("click", event => {
-  const button = event.target.closest("button[data-action]");
-  if (button) return handle(button);
-});
+const table = new AlertTable(byId("alerts-table"), handle);
 
 loadAlerts();
