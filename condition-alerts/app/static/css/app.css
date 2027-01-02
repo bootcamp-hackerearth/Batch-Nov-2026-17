@@ -1311,3 +1311,21 @@ button:focus-visible {
     font-weight: 600;
     border-radius: 6px;
 }
+/* Work Order Status Badge - Same size as Sensor Health */
+#workOrdersTable th:last-child,
+#workOrdersTable td:last-child {
+    text-align: center;
+    vertical-align: middle;
+}
+
+#workOrdersTable .badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 75px;
+    height: 26px;
+    padding: 0 10px;
+    font-size: 12px;
+    font-weight: 600;
+    border-radius: 6px;
+}

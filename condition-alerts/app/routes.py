@@ -12,7 +12,7 @@ from .data import read_rows
 from .errors import APIError
 from .health import assets_health, sensors_health
 from .logic import RANGES
-from .models import Alert, Asset, db
+from .models import Alert, Asset, WorkOrder, db
 from .report import detection_summary
 from .rules import run_rules
 
@@ -115,6 +115,26 @@ def alerts() -> Response:
             for a in rows
         ]
     )
+    
+    
+@alerts_api.get("/work-orders")
+def work_orders() -> Response:
+    rows = db.session.scalars(
+        select(WorkOrder)
+        .join(Alert, WorkOrder.alert_id == Alert.alert_id)
+        .where(Alert.status == "confirmed")
+        .order_by(WorkOrder.created_at.desc())
+    )
+
+    return jsonify(
+        [
+            serial({
+                column.name: getattr(order, column.name)
+                for column in WorkOrder.__table__.columns
+            })
+            for order in rows
+        ]
+    )    
 
 
 @alerts_api.post("/alerts/<int:alert_id>/confirm")

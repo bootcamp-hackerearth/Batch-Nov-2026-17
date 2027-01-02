@@ -451,3 +451,85 @@ async function loadSensorHealth() {
         `;
     }
 }
+
+
+// Load Work Orders data from the backend API
+document.addEventListener("DOMContentLoaded", () => {
+    const workOrdersTableBody = document.getElementById(
+        "workOrdersTableBody"
+    );
+
+    if (workOrdersTableBody) {
+        loadWorkOrders();
+    }
+});
+
+async function loadWorkOrders() {
+    const tableBody = document.getElementById("workOrdersTableBody");
+
+    tableBody.innerHTML = `
+        <tr>
+            <td colspan="7" class="text-center">
+                Loading work orders...
+            </td>
+        </tr>
+    `;
+
+    try {
+        const response = await fetch("/api/work-orders");
+
+        if (!response.ok) {
+            throw new Error(`HTTP error: ${response.status}`);
+        }
+
+        const workOrders = await response.json();
+
+        if (!workOrders.length) {
+            tableBody.innerHTML = `
+                <tr>
+                    <td colspan="7" class="text-center">
+                        No work orders found.
+                    </td>
+                </tr>
+            `;
+            return;
+        }
+
+        tableBody.innerHTML = workOrders.map((order) => {
+            const status = order.status.toLowerCase();
+
+            const badgeClass = {
+                open: "bg-warning text-dark",
+                closed: "bg-success"
+            }[status] || "bg-secondary";
+
+            return `
+                <tr>
+                    <td>${escapeAlertHTML(order.work_order_id)}</td>
+                    <td>${escapeAlertHTML(order.alert_id)}</td>
+                    <td>${escapeAlertHTML(order.asset_id)}</td>
+                    <td>${escapeAlertHTML(order.priority)}</td>
+                    <td>${escapeAlertHTML(order.created_at)}</td>
+                    <td>${escapeAlertHTML(order.due_by)}</td>
+                    <td>
+                        <span class="badge ${badgeClass}">
+                            ${escapeAlertHTML(status.toUpperCase())}
+                        </span>
+                    </td>
+                </tr>
+            `;
+        }).join("");
+
+    } catch (error) {
+        console.error("Work order loading error:", error);
+
+        tableBody.innerHTML = `
+            <tr>
+                <td colspan="7" class="text-danger text-center">
+                    Unable to load work orders.
+                </td>
+            </tr>
+        `;
+    }
+}
+
